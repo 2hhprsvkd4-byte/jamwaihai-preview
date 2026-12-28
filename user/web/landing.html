@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>จำไว้ให้ AI — แค่ส่งเข้าแชต LINE ที่เหลือให้เราช่วยจำ</title>
 <meta name="description" content="ผู้ช่วยจดจำใน LINE เก็บสลิป คูปอง รูปภาพ เช็กลิสต์ และสรุปรายจ่ายให้อัตโนมัติ" />
-<link rel="icon" type="image/png" href="assets/brand/favicon-64.png" />
+<link rel="icon" type="image/png" href="../../assets/brand/favicon-64.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -25,7 +25,7 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--card)
 .logo img{width:36px;height:36px;object-fit:contain;display:block;flex:none;border:0;box-shadow:none}
 @media(min-width:768px){.logo img{width:40px;height:40px}}
 .rm-wrap{max-width:46rem;margin:0 auto}
-.rm{position:relative;width:100%;aspect-ratio:2500/1686;background:url('assets/brand/rich-menu-bg-2500x1686.jpg') center/cover no-repeat;border-radius:1rem;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
+.rm{position:relative;width:100%;aspect-ratio:2500/1686;background:url('../../assets/brand/rich-menu-bg-2500x1686.jpg') center/cover no-repeat;border-radius:1rem;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
 .rm a{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:clamp(.82rem,2.6vw,1.1rem);line-height:1.35;padding:.5rem;transition:background .15s}
 .rm a:hover{background:rgba(17,91,66,.08)}
 .rm a.rm-light{color:#FFFFFF}
@@ -114,12 +114,12 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--sub)}
 </head>
 <body>
 <header><div class="wrap hd">
-  <a href="#top" class="logo"><img src="assets/brand/logo-primary.png" alt="จำไว้ให้ AI" /><span>จำไว้ให้ AI</span></a>
+  <a href="#top" class="logo"><img src="../../assets/brand/logo-primary.png" alt="จำไว้ให้ AI" /><span>จำไว้ให้ AI</span></a>
   <nav class="nav"><a href="#features">ฟีเจอร์</a><a href="#pricing">ราคา</a><a href="#trust">ความปลอดภัย</a><a href="#faq">คำถามที่พบบ่อย</a></nav>
   <div class="tools">
     <button class="btn" id="fs" aria-label="ขยายตัวอักษร">ก+</button>
     <button class="btn" id="dk" aria-label="สลับโหมดสี">◐</button>
-    <a class="btn p" href="index.html">เปิดแอป</a>
+    <a class="btn p" href="../line-app/index.html">เปิดแอป</a>
   </div>
 </div></header>
 
@@ -132,7 +132,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--sub)}
       <p class="lead">สลิป รูปถ่าย โน้ต และรหัสสำคัญ ครบในแชตเดียว</p>
       <div class="cta">
         <a class="btn line lg" href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">เพิ่มเพื่อน LINE @jamwaihai</a>
-        <a class="btn lg" href="index.html">ลองดูหน้าแอป →</a>
+        <a class="btn lg" href="../line-app/index.html">ลองดูหน้าแอป →</a>
       </div>
     </div>
     <div class="phone" aria-hidden="true"><div class="screen">
@@ -175,7 +175,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--sub)}
   <div class="trust">
     <h2>ปลอดภัยตาม PDPA</h2>
     <ul><li>ไม่เทรน AI</li><li>ลบรูปทันทีได้</li><li>ล็อกด้วย PIN</li><li>ลบข้อมูลได้เอง</li></ul>
-    <a class="btn lg" href="index.html#trust">อ่านคู่มือ & PDPA →</a>
+    <a class="btn lg" href="../line-app/index.html#trust">อ่านคู่มือ & PDPA →</a>
   </div>
 </div></section>
 
@@ -183,12 +183,12 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--sub)}
   <h2>เมนูลัดในแชต LINE</h2>
   <p class="sec-sub">แตะเมนูได้จากหน้าแชต ไม่ต้องจำคำสั่ง</p>
   <div class="rm" role="navigation" aria-label="ตัวอย่างเมนูลัดใน LINE">
-    <a class="rm-light" href="index.html#board">จดสลิป / รูป</a>
-    <a class="rm-dark" href="index.html#board">บอร์ดความจำ</a>
-    <a class="rm-light" href="index.html#finance">สรุปการเงิน</a>
-    <a class="rm-dark" href="index.html#vault">ตู้นิรภัย PIN</a>
-    <a class="rm-light" href="index.html#share-ref">ชวนเพื่อน<br>+30 วัน</a>
-    <a class="rm-dark rm-avoid-bird" href="index.html#trust">คู่มือ &amp; PDPA</a>
+    <a class="rm-light" href="../line-app/index.html#board">จดสลิป / รูป</a>
+    <a class="rm-dark" href="../line-app/index.html#board">บอร์ดความจำ</a>
+    <a class="rm-light" href="../line-app/index.html#finance">สรุปการเงิน</a>
+    <a class="rm-dark" href="../line-app/index.html#vault">ตู้นิรภัย PIN</a>
+    <a class="rm-light" href="../line-app/index.html#share-ref">ชวนเพื่อน<br>+30 วัน</a>
+    <a class="rm-dark rm-avoid-bird" href="../line-app/index.html#trust">คู่มือ &amp; PDPA</a>
   </div>
 </div></section>
 
@@ -200,7 +200,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--sub)}
       <a class="btn lg" style="width:100%;margin-top:1rem" href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">เริ่มใช้ฟรี</a></div>
     <div class="card price-card pro"><span class="tag">แนะนำ</span><h3>Pro</h3><div class="price num">฿590 <small>/ ปี</small></div>
       <p>จ่ายครั้งเดียวผ่าน PromptPay · ไม่ตัดอัตโนมัติ · คืนเงินใน 7 วัน</p>
-      <a class="btn p lg" style="width:100%;margin-top:1rem" href="index.html#more">ดูแพ็กเกจในแอป</a></div>
+      <a class="btn p lg" style="width:100%;margin-top:1rem" href="../line-app/index.html#more">ดูแพ็กเกจในแอป</a></div>
   </div>
 </div></section>
 
@@ -210,13 +210,13 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--sub)}
   <details><summary>ข้อมูลปลอดภัยไหม?</summary><p>ไม่นำไปเทรน AI และลบข้อมูลได้เองทุกเมื่อ</p></details>
   <details><summary>Pro ตัดเงินอัตโนมัติไหม?</summary><p>ไม่ จ่ายครั้งเดียวต่อปี ขอคืนได้ใน 7 วัน</p></details>
   <details><summary>ใช้ยากไหม?</summary><p>แค่พิมพ์หรือส่งรูปในแชต และขยายตัวอักษรได้ด้วยปุ่ม ก+</p></details>
-  <p style="margin-top:1rem"><a href="index.html#trust" style="color:var(--brand);font-weight:700">ดูคู่มือ & PDPA ทั้งหมด →</a></p>
+  <p style="margin-top:1rem"><a href="../line-app/index.html#trust" style="color:var(--brand);font-weight:700">ดูคู่มือ & PDPA ทั้งหมด →</a></p>
 </div></section>
 </main>
 
 <footer><div class="wrap ft">
   <a href="#top" class="logo">จำไว้ให้ AI</a>
-  <nav><a href="index.html">หน้าแอป</a><a href="index.html#trust">นโยบาย PDPA & คู่มือ</a><a href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">LINE @jamwaihai</a></nav>
+  <nav><a href="../line-app/index.html">หน้าแอป</a><a href="../line-app/index.html#trust">นโยบาย PDPA & คู่มือ</a><a href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">LINE @jamwaihai</a></nav>
 </div></footer>
 
 <script>
