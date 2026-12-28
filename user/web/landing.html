@@ -6,6 +6,7 @@
 <title>จำไว้ให้ AI — แค่ส่งเข้าแชต LINE ที่เหลือให้เราช่วยจำ</title>
 <meta name="description" content="ผู้ช่วยจดจำใน LINE เก็บสลิป คูปอง รูปภาพ เช็กลิสต์ และสรุปรายจ่ายให้อัตโนมัติ" />
 <link rel="icon" type="image/png" href="../../assets/brand/favicon-64.png" />
+<script src="../../config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -131,7 +132,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--sub)}
       <h1>ส่งเข้าแชต LINE<br><em>ให้เราช่วยจำ</em></h1>
       <p class="lead">สลิป รูปถ่าย โน้ต และรหัสสำคัญ ครบในแชตเดียว</p>
       <div class="cta">
-        <a class="btn line lg" href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">เพิ่มเพื่อน LINE @jamwaihai</a>
+        <a class="btn line lg" data-oa-link href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">เพิ่มเพื่อน LINE <span data-oa-handle>@jamwaihai</span></a>
         <a class="btn lg" href="../line-app/index.html">ลองดูหน้าแอป →</a>
       </div>
     </div>
@@ -167,15 +168,16 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--sub)}
       <div><h3>ตู้นิรภัยล็อก PIN</h3><p>เก็บรหัส Wi-Fi และเลขบัญชีส่วนตัว</p></div></div>
     <div class="card feat">
       <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" style="width:100%;height:130px;display:block"><rect width="400" height="150" fill="#FDF3E1"/><rect x="150" y="12" width="100" height="126" rx="14" fill="#16211D"/><rect x="158" y="22" width="84" height="106" rx="8" fill="#0E5A42"/><rect x="168" y="38" width="64" height="10" rx="5" fill="#FFFDF9"/><rect x="168" y="60" width="44" height="8" rx="4" fill="#E59A2B"/><rect x="168" y="78" width="54" height="8" rx="4" fill="#ffffff88"/><rect x="168" y="96" width="34" height="8" rx="4" fill="#ffffff88"/></svg>
-      <div><h3>แชร์สรุป & ชวนเพื่อน</h3><p>รับ Pro ฟรี +30 วันทั้งคู่</p></div></div>
+      <div><h3>แชร์สรุป &amp; ชวนเพื่อน</h3><p>รับโควตาและสิทธิ์ Pro พิเศษทั้งคู่</p></div></div>
   </div>
 </div></section>
 
 <section id="trust" style="padding-top:1rem"><div class="wrap">
   <div class="trust">
     <h2>ปลอดภัยตาม PDPA</h2>
-    <ul><li>ไม่เทรน AI</li><li>ลบรูปทันทีได้</li><li>ล็อกด้วย PIN</li><li>ลบข้อมูลได้เอง</li></ul>
-    <a class="btn lg" href="../line-app/index.html#trust">อ่านคู่มือ & PDPA →</a>
+    <ul><li>ไม่เทรน AI</li><li>ลบรูปทันทีได้</li><li>ล็อกด้วย PIN (AES-256-GCM)</li><li>ลบข้อมูลได้เองทุกเมื่อ</li></ul>
+    <p id="trustMeta" style="margin:0 0 1.2rem;font-size:.92rem;opacity:.92">จัดเก็บบน Supabase (PostgreSQL + Private Storage Bucket: jamwaihai-media) · ติดต่อ DPO: privacy@jamwaihai.in.th</p>
+    <a class="btn lg" href="trust.html#pdpa-rights">อ่านคู่มือ &amp; PDPA →</a>
   </div>
 </div></section>
 
@@ -188,7 +190,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--sub)}
     <a class="rm-light" href="../line-app/index.html#finance">สรุปการเงิน</a>
     <a class="rm-dark" href="../line-app/index.html#vault">ตู้นิรภัย PIN</a>
     <a class="rm-light" href="../line-app/index.html#share-ref">ชวนเพื่อน<br>+30 วัน</a>
-    <a class="rm-dark rm-avoid-bird" href="../line-app/index.html#trust">คู่มือ &amp; PDPA</a>
+    <a class="rm-dark rm-avoid-bird" href="trust.html#help">คู่มือ &amp; PDPA</a>
   </div>
 </div></section>
 
@@ -196,9 +198,9 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--sub)}
   <h2>ราคา</h2>
   <div class="grid g2" style="padding-top:1.4rem">
     <div class="card price-card"><h3>ฟรี</h3><div class="price num">฿0</div>
-      <p>35 รายการ/เดือน · บอร์ดและตู้นิรภัยใช้ฟรี</p>
-      <a class="btn lg" style="width:100%;margin-top:1rem" href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">เริ่มใช้ฟรี</a></div>
-    <div class="card price-card pro"><span class="tag">แนะนำ</span><h3>Pro</h3><div class="price num">฿590 <small>/ ปี</small></div>
+      <p><span id="freeQuotaText">150</span> รายการ/เดือน · บอร์ดและตู้นิรภัยใช้ฟรี</p>
+      <a class="btn lg" style="width:100%;margin-top:1rem" data-oa-link href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">เริ่มใช้ฟรี</a></div>
+    <div class="card price-card pro"><span class="tag">แนะนำ</span><h3>Pro</h3><div class="price num">฿<span id="proPriceText">590</span> <small>/ ปี</small></div>
       <p>จ่ายครั้งเดียวผ่าน PromptPay · ไม่ตัดอัตโนมัติ · คืนเงินใน 7 วัน</p>
       <a class="btn p lg" style="width:100%;margin-top:1rem" href="../line-app/index.html#more">ดูแพ็กเกจในแอป</a></div>
   </div>
@@ -207,25 +209,36 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--sub)}
 <section id="faq" style="padding-top:1rem"><div class="wrap" style="max-width:46rem">
   <h2 style="margin-bottom:1rem">คำถามที่พบบ่อย</h2>
   <details><summary>ต้องโหลดแอปเพิ่มไหม?</summary><p>ไม่ต้อง ใช้ผ่าน LINE ที่มีอยู่แล้ว</p></details>
-  <details><summary>ข้อมูลปลอดภัยไหม?</summary><p>ไม่นำไปเทรน AI และลบข้อมูลได้เองทุกเมื่อ</p></details>
+  <details><summary>ข้อมูลปลอดภัยไหม?</summary><p id="faqSecurity">ไม่นำไปเทรน AI เก็บไฟล์แบบส่วนตัวบน Supabase (PostgreSQL + Private Storage Bucket: jamwaihai-media) และลบข้อมูลได้เองทุกเมื่อ</p></details>
   <details><summary>Pro ตัดเงินอัตโนมัติไหม?</summary><p>ไม่ จ่ายครั้งเดียวต่อปี ขอคืนได้ใน 7 วัน</p></details>
   <details><summary>ใช้ยากไหม?</summary><p>แค่พิมพ์หรือส่งรูปในแชต และขยายตัวอักษรได้ด้วยปุ่ม ก+</p></details>
-  <p style="margin-top:1rem"><a href="../line-app/index.html#trust" style="color:var(--brand);font-weight:700">ดูคู่มือ & PDPA ทั้งหมด →</a></p>
+  <p style="margin-top:1rem"><a href="trust.html#help" style="color:var(--brand);font-weight:700">ดูคู่มือ &amp; PDPA ทั้งหมด →</a></p>
 </div></section>
 </main>
 
 <footer><div class="wrap ft">
   <a href="#top" class="logo">จำไว้ให้ AI</a>
-  <nav><a href="../line-app/index.html">หน้าแอป</a><a href="../line-app/index.html#trust">นโยบาย PDPA & คู่มือ</a><a href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">LINE @jamwaihai</a></nav>
+  <nav><a href="../line-app/index.html">หน้าแอป</a><a href="trust.html">นโยบาย PDPA &amp; คู่มือ</a><a data-oa-link href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">LINE <span data-oa-handle>@jamwaihai</span></a></nav>
 </div></footer>
 
 <script>
-const R=document.documentElement,K='jam_landing_ui';
-let U={};try{U=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const CFG=window.JAMWAIHAI_CONFIG||{};
+const R=document.documentElement;
+const K=(CFG.STORAGE_KEYS&&CFG.STORAGE_KEYS.LANDING_PREFS)||'jamwaihai_landing_prefs_v1';
+let U={};
+try{U=JSON.parse(localStorage.getItem(K)||localStorage.getItem('jam_landing_ui')||'{}')||{}}catch(e){}
 const apply=()=>{R.classList.toggle('large',!!U.large);R.classList.toggle('dark',!!U.dark)};
 const sv=()=>{try{localStorage.setItem(K,JSON.stringify(U))}catch(e){}};
 document.getElementById('fs').onclick=()=>{U.large=!U.large;sv();apply()};
 document.getElementById('dk').onclick=()=>{U.dark=!U.dark;sv();apply()};
+if(CFG.LINE_OA_URL){document.querySelectorAll('[data-oa-link]').forEach(a=>a.setAttribute('href',CFG.LINE_OA_URL))}
+if(CFG.LINE_OA_HANDLE){document.querySelectorAll('[data-oa-handle]').forEach(el=>el.textContent=CFG.LINE_OA_HANDLE)}
+if(CFG.FREE_QUOTA_LIMIT){const fq=document.getElementById('freeQuotaText');if(fq)fq.textContent=String(CFG.FREE_QUOTA_LIMIT)}
+if(CFG.PRO_PRICE_THB){const pp=document.getElementById('proPriceText');if(pp)pp.textContent=String(CFG.PRO_PRICE_THB)}
+const tm=document.getElementById('trustMeta');
+if(tm&&CFG.STORAGE_BACKEND_NAME&&CFG.DPO_EMAIL){tm.textContent='จัดเก็บบน '+CFG.STORAGE_BACKEND_NAME+' · ติดต่อ DPO: '+CFG.DPO_EMAIL+' · '+(CFG.PDPA_SLA_TEXT||'')}
+const fs=document.getElementById('faqSecurity');
+if(fs&&CFG.STORAGE_BACKEND_NAME){fs.textContent='ไม่นำไปเทรน AI เก็บไฟล์แบบส่วนตัวบน '+CFG.STORAGE_BACKEND_NAME+' และลบข้อมูลได้เองทุกเมื่อ'}
 apply();
 </script>
 </body>

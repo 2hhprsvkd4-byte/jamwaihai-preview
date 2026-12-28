@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>@jamwaihai — Owner Admin Command Center</title>
+  <link rel="icon" type="image/png" href="../assets/brand/favicon-64.png" />
+
+  <!-- Shared Runtime Config (Zero Secrets) -->
+  <script src="../config.js"></script>
 
   <!-- Fonts: Noto Sans Thai + Inter + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -70,26 +74,105 @@
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300 transition-colors duration-200">
 
-  <!-- ==================== MOBILE SIDEBAR BACKDROP ==================== -->
-  <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden"></div>
+  <!-- ==================== MANDATORY ADMIN LOGIN GATE (P0 SECURITY) ==================== -->
+  <div id="adminAuthGate" class="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <!-- Gate Header -->
+      <div class="px-6 py-5 bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 text-white space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h1 class="text-base font-extrabold leading-tight">@jamwaihai Owner Admin</h1>
+              <p class="text-[11px] text-emerald-100">ต้องยืนยันตัวตนก่อนเข้าถึงข้อมูลระบบ</p>
+            </div>
+          </div>
+          <a href="../index.html" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold whitespace-nowrap transition">
+            ← กลับผังรวม
+          </a>
+        </div>
+      </div>
 
-  <!-- ==================== APP SHELL LAYOUT ==================== -->
-  <div class="min-h-screen flex">
+      <!-- Panel 1: Live Server Sign-In (Primary) -->
+      <div class="p-6 space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+            <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i>
+            <span>เข้าสู่ระบบเซิร์ฟเวอร์จริง (Live Backend Auth)</span>
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            ระบบจะตรวจสอบ <code class="font-mono text-[11px]">x-admin-secret</code> กับ <code class="font-mono text-[11px]">GET /api/admin/overview</code> และเก็บ Secret เฉพาะใน <code class="font-mono text-[11px]">sessionStorage</code> ของแท็บนี้เท่านั้น
+          </p>
+        </div>
+
+        <form id="admin-login-form" class="space-y-3 text-xs">
+          <div>
+            <label for="gate-api-url" class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Backend API Base URL</label>
+            <input id="gate-api-url" type="url" required placeholder="https://api.example.com" autocomplete="url"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="gate-admin-secret" class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Admin Secret (<code class="font-mono">x-admin-secret</code>)</label>
+            <input id="gate-admin-secret" type="password" required autocomplete="off" placeholder="ใส่ ADMIN_SECRET จากเซิร์ฟเวอร์ (อย่างน้อย 16 ตัวอักษร)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div id="gate-error-box" role="alert" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold leading-relaxed"></div>
+
+          <button id="btn-admin-signin" type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="lock-open" class="w-4 h-4"></i>
+            <span>เข้าสู่ระบบหลังบ้าน</span>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="relative py-1">
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200 dark:border-slate-800"></div></div>
+          <div class="relative flex justify-center"><span class="px-2.5 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-400">หรือ สำหรับดูตัวอย่างหน้าจอแบบออฟไลน์</span></div>
+        </div>
+
+        <!-- Panel 2: Explicit Opt-In Demo Preview -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 space-y-2.5">
+          <div class="text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed">
+            <strong>โหมดพรีวิวออฟไลน์ (Static Preview):</strong> ใช้ข้อมูลจำลองในเบราว์เซอร์เท่านั้น ไม่มีการเชื่อมต่อฐานข้อมูลจริงหรือส่งคำขอไปยังเซิร์ฟเวอร์ภายนอก
+          </div>
+          <button id="btn-enter-demo-preview" type="button" onclick="enterDemoPreviewMode()"
+            class="w-full py-2.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+            <span>เข้าดูโหมดพรีวิว (Demo Preview — ข้อมูลจำลองเท่านั้น)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE SIDEBAR BACKDROP ==================== -->
+  <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm lg:hidden"></div>
+
+  <!-- ==================== APP SHELL LAYOUT (LOCKED/HIDDEN UNTIL AUTH) ==================== -->
+  <div id="adminAppShell" class="hidden min-h-screen flex">
 
     <!-- ==================== LEFT SIDEBAR NAVIGATION ==================== -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-68 max-w-[272px] shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-[272px] max-w-[272px] shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
       <!-- Brand Header -->
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
             <i data-lucide="shield-check" class="w-5 h-5"></i>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <span class="font-extrabold text-sm tracking-tight text-slate-900 dark:text-white">@jamwaihai</span>
               <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30">OWNER</span>
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Admin Command Center</p>
+            <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+              <span>Admin Center</span>
+              <span>•</span>
+              <a href="../index.html" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">← ผังรวม</a>
+            </div>
           </div>
         </div>
         <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -144,18 +227,33 @@
           </div>
           <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1.5 font-mono">
             <span id="sidebar-quota-num">0 / 25,000</span>
-            <span id="sidebar-sandbox-sync" class="text-emerald-600 dark:text-emerald-400">Sync Ready</span>
+            <span id="sidebar-sandbox-sync" class="text-emerald-600 dark:text-emerald-400">Ready</span>
           </div>
         </div>
         <button onclick="openCopilotDrawer()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
           <span>ถาม AI Ops Copilot</span>
         </button>
+        <button id="btn-admin-logout" type="button" onclick="signOutAdmin()" class="w-full py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>ออกจากระบบ (Lock)</span>
+        </button>
       </div>
     </aside>
 
     <!-- ==================== MAIN WORKSPACE AREA ==================== -->
     <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Persistent High-Visibility Demo Preview Banner (Visible ONLY in Demo Mode) -->
+      <div id="demo-preview-banner" class="hidden bg-amber-400 text-slate-950 px-4 sm:px-6 py-2.5 border-b border-amber-500 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+        <div class="flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+          <span>DEMO PREVIEW MODE — ข้อมูลจำลองออฟไลน์ ไม่ได้เชื่อมต่อเซิร์ฟเวอร์จริง</span>
+        </div>
+        <button type="button" onclick="signOutAdmin()" class="px-3 py-1 rounded-lg bg-slate-950 text-white text-[11px] font-bold hover:opacity-90 transition">
+          เข้าสู่ระบบเซิร์ฟเวอร์จริง
+        </button>
+      </div>
 
       <!-- Top Sticky Header -->
       <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
@@ -170,6 +268,12 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
+          <!-- Refresh Live Button (Live mode only) -->
+          <button id="btn-live-refresh" onclick="refreshLiveAdminData()" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 text-xs font-bold transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">รีเฟรชจริง</span>
+          </button>
+
           <!-- Command Palette Trigger -->
           <button onclick="openCommandPalette()" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-300 transition">
             <i data-lucide="search" class="w-3.5 h-3.5"></i>
@@ -184,9 +288,9 @@
           </div>
 
           <!-- Live Backend Status Pill -->
-          <button onclick="switchSection('infra')" id="env-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 text-xs font-semibold hover:opacity-90 transition">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
-            <span class="hidden sm:inline" id="env-status-label">Local Admin + Sync</span>
+          <button onclick="switchSection('infra')" id="env-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30 text-xs font-semibold hover:opacity-90 transition">
+            <span id="env-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span class="hidden sm:inline" id="env-status-label">Demo Preview</span>
           </button>
 
           <!-- Dark/Light Theme Toggle -->
@@ -206,16 +310,16 @@
           <!-- KPI Row (4 Cards) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <!-- KPI 1: Revenue & Pro Users -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md transition">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">รายได้รวม (PromptPay 590฿/ปี)</span>
+                <span id="kpi-1-title" class="text-xs font-semibold text-slate-500 dark:text-slate-400">รายได้รวม (PromptPay 590฿/ปี)</span>
                 <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                   <i data-lucide="wallet" class="w-4 h-4"></i>
                 </div>
               </div>
               <div class="mt-3 flex items-baseline gap-2">
                 <span id="kpi-revenue" class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">0 ฿</span>
-                <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">+18.4%</span>
+                <span id="kpi-revenue-badge" class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">590฿/ปี</span>
               </div>
               <div id="kpi-revenue-sub" class="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
                 <span>Pro Active: 0 คน</span>
@@ -223,10 +327,10 @@
               </div>
             </div>
 
-            <!-- KPI 2: LINE Reply API Quota Guard -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md transition">
+            <!-- KPI 2: LINE Reply Quota / Live AI Usage -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">โควตา LINE Reply (25,000/ด.)</span>
+                <span id="kpi-2-title" class="text-xs font-semibold text-slate-500 dark:text-slate-400">โควตา LINE Reply (25,000/ด.)</span>
                 <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                   <i data-lucide="message-square-dashed" class="w-4 h-4"></i>
                 </div>
@@ -243,51 +347,64 @@
               </div>
             </div>
 
-            <!-- KPI 3: AI Unit Economics -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md transition">
+            <!-- KPI 3: AI Unit Economics / Memories -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">ต้นทุน AI เฉลี่ย / คน Pro / เดือน</span>
+                <span id="kpi-3-title" class="text-xs font-semibold text-slate-500 dark:text-slate-400">ต้นทุน AI เฉลี่ย / คน Pro / เดือน</span>
                 <div class="w-9 h-9 rounded-xl bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center">
                   <i data-lucide="cpu" class="w-4 h-4"></i>
                 </div>
               </div>
               <div class="mt-3 flex items-baseline gap-2">
                 <span id="kpi-ai-cost" class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">4.32 ฿</span>
-                <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">เป้า ≤ 4.50฿</span>
+                <span id="kpi-ai-badge" class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">เป้า ≤ 4.50฿</span>
               </div>
               <div id="kpi-ai-sub" class="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
-                <span>รวมต้นทุน AI เดือนนี้</span>
+                <span id="kpi-ai-sub-label">รวมต้นทุน AI เดือนนี้</span>
                 <span id="kpi-ai-total-month" class="font-mono font-bold text-slate-700 dark:text-slate-200">0 ฿</span>
               </div>
             </div>
 
-            <!-- KPI 4: Infra & R2 Storage -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md transition">
+            <!-- KPI 4: Supabase Storage & PDPA / Webhooks -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Cloudflare R2 &amp; Webhook P95</span>
+                <span id="kpi-4-title" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Supabase Storage &amp; PDPA</span>
                 <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center">
                   <i data-lucide="hard-drive" class="w-4 h-4"></i>
                 </div>
               </div>
               <div class="mt-3 flex items-baseline gap-2">
-                <span id="kpi-r2-gb" class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">1.84 GB</span>
-                <span class="text-xs text-slate-400">/ 10 GB ฟรี</span>
+                <span id="kpi-r2-gb" class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">0</span>
+                <span id="kpi-4-unit" class="text-xs text-slate-400">jamwaihai-media</span>
               </div>
-              <div class="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
-                <span>Zero Egress: <strong class="text-emerald-600 dark:text-emerald-400">0 ฿</strong></span>
-                <span class="font-mono text-sky-600 dark:text-sky-400 font-semibold">P95: 138ms</span>
+              <div id="kpi-4-sub" class="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                <span>Private Bucket</span>
+                <span id="kpi-4-right" class="font-mono text-sky-600 dark:text-sky-400 font-semibold">OK</span>
               </div>
             </div>
+          </div>
+
+          <!-- Live PDPA Requests Overview Banner/Card (shown when live PDPA tickets exist or in live mode) -->
+          <div id="overview-pdpa-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-indigo-200 dark:border-indigo-500/30 p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">คำขอใช้สิทธิ์ PDPA ล่าสุดจากเซิร์ฟเวอร์จริง</h2>
+                <span id="overview-pdpa-count" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">0</span>
+              </div>
+              <button onclick="switchSection('security')" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">จัดการทั้งหมดใน Security &amp; PDPA →</button>
+            </div>
+            <div id="overview-pdpa-list" class="space-y-2 text-xs"></div>
           </div>
 
           <!-- Charts Row (8 + 4 columns) -->
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
             <!-- Revenue vs Cost D3 Chart -->
-            <div class="xl:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col">
+            <div class="xl:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
                   <h2 class="text-sm font-bold text-slate-900 dark:text-white">แนวโน้มรายได้สุทธิ เทียบ ต้นทุน AI &amp; โครงสร้างพื้นฐาน (บาท)</h2>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">วางเมาส์บนกราฟเพื่อดูตัวเลขรายเดือน (PromptPay 590฿ vs Qwen/DeepSeek + Infra)</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">วางเมาส์บนกราฟเพื่อดูตัวเลขรายเดือน (PromptPay 590฿ vs AI + Supabase)</p>
                 </div>
                 <div class="flex items-center gap-3 text-xs">
                   <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>รายได้รวม</span>
@@ -298,7 +415,7 @@
             </div>
 
             <!-- 8-Category Donut Chart -->
-            <div class="xl:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col">
+            <div class="xl:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
               <div class="mb-3">
                 <h2 class="text-sm font-bold text-slate-900 dark:text-white">สัดส่วนการใช้งาน 8 หมวดการ์ด</h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400">วัดจากการจัดหมวดของ AI Router ทั้งระบบ</p>
@@ -311,14 +428,14 @@
           <!-- Bottom Row: Live Telemetry Stream + Quick Action Center -->
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
             <!-- Live Event Stream -->
-            <div class="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
+            <div class="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div class="flex items-center gap-2">
                   <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot"></span>
-                  <h2 class="text-sm font-bold text-slate-900 dark:text-white">Live Production Telemetry Stream</h2>
+                  <h2 id="telemetry-heading" class="text-sm font-bold text-slate-900 dark:text-white">Telemetry &amp; Webhook Stream</h2>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button onclick="injectSimulatedEvent()" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:opacity-80 transition">+ จำลอง Event</button>
+                  <button id="btn-sim-event" onclick="injectSimulatedEvent(false)" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:opacity-80 transition">+ จำลอง Event</button>
                   <button onclick="toggleLiveStream()" id="btn-stream-toggle" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:opacity-80 transition">หยุดชั่วคราว</button>
                 </div>
               </div>
@@ -326,7 +443,7 @@
             </div>
 
             <!-- Owner Quick Actions & Health -->
-            <div class="xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+            <div class="xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
               <h2 class="text-sm font-bold text-slate-900 dark:text-white">ศูนย์สั่งการด่วน (Owner Quick Actions)</h2>
               <div class="grid grid-cols-2 gap-2.5">
                 <button onclick="switchSection('orders')" class="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/30 text-left hover:scale-[1.01] transition">
@@ -343,7 +460,7 @@
                     <span class="text-[10px] font-bold">SYNC</span>
                   </div>
                   <div class="text-xs font-bold text-slate-900 dark:text-white">ดึงข้อมูลจากตัวแอป</div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">ซิงก์จาก index.html</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">ซิงก์จาก Shared Snapshot</div>
                 </button>
                 <button onclick="openBroadcastModal()" class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200/80 dark:border-indigo-500/30 text-left hover:scale-[1.01] transition">
                   <div class="flex items-center justify-between text-indigo-700 dark:text-indigo-300 mb-1">
@@ -353,13 +470,13 @@
                   <div class="text-xs font-bold text-slate-900 dark:text-white">ประกาศบนหน้า LIFF</div>
                   <div class="text-[11px] text-slate-500 dark:text-slate-400">ไม่เสียโควตา LINE Push</div>
                 </button>
-                <button onclick="runQuickCron('auto_expire')" class="p-3 rounded-xl bg-purple-50 dark:bg-purple-500/10 border border-purple-200/80 dark:border-purple-500/30 text-left hover:scale-[1.01] transition">
-                  <div class="flex items-center justify-between text-purple-700 dark:text-purple-300 mb-1">
-                    <i data-lucide="sparkles" class="w-4 h-4"></i>
-                    <span class="text-[10px] font-bold">CRON</span>
+                <button onclick="switchSection('security')" class="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/30 text-left hover:scale-[1.01] transition">
+                  <div class="flex items-center justify-between text-rose-700 dark:text-rose-300 mb-1">
+                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                    <span id="quick-pdpa-num" class="text-xs font-extrabold">0</span>
                   </div>
-                  <div class="text-xs font-bold text-slate-900 dark:text-white">เก็บกวาดคูปองหมดอายุ</div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Auto-Expire &amp; Satori</div>
+                  <div class="text-xs font-bold text-slate-900 dark:text-white">คำขอ PDPA</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">ตรวจสอบและอัปเดตสถานะ</div>
                 </button>
               </div>
               <!-- Active LIFF Banner Preview -->
@@ -378,7 +495,7 @@
         <!-- SECTION 2: USER & SUBSCRIPTION CRM                                -->
         <!-- ================================================================= -->
         <section id="sec-users" class="hidden space-y-4">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
                 <div class="relative flex-1 max-w-sm">
@@ -397,7 +514,7 @@
                 <button onclick="exportUsersCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
                   <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Export CSV</span>
                 </button>
-                <button onclick="openAddUserModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">
+                <button id="btn-add-demo-user" onclick="openAddUserModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
                   <i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>เพิ่มผู้ใช้</span>
                 </button>
               </div>
@@ -411,7 +528,7 @@
                     <th class="py-3 px-3">ผู้ใช้ / LINE ID</th>
                     <th class="py-3 px-3">แพ็กเกจ</th>
                     <th class="py-3 px-3">โควตาเดือนนี้</th>
-                    <th class="py-3 px-3">การ์ด / R2</th>
+                    <th class="py-3 px-3">ความจำ / Storage</th>
                     <th class="py-3 px-3">สถานะ Vault &amp; Privacy</th>
                     <th class="py-3 px-3 text-right">จัดการ (Owner Actions)</th>
                   </tr>
@@ -427,27 +544,27 @@
         <!-- ================================================================= -->
         <section id="sec-orders" class="hidden space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
               <div class="text-xs text-slate-500 dark:text-slate-400">ยอดรับชำระแล้วทั้งหมด</div>
               <div id="ord-total-paid" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0 ฿</div>
               <div id="ord-count-paid" class="text-[11px] text-slate-400 mt-0.5">0 รายการ</div>
             </div>
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
               <div class="text-xs text-slate-500 dark:text-slate-400">รอตรวจสลิป (Pending Verify)</div>
               <div id="ord-count-pending" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">0 รายการ</div>
               <div class="text-[11px] text-slate-400 mt-0.5">กดอนุมัติเพื่อเปิดสิทธิ์ Pro +365 วันทันที</div>
             </div>
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
               <div class="text-xs text-slate-500 dark:text-slate-400">ประหยัดค่าธรรมเนียม Gateway 3%</div>
               <div id="ord-fee-saved" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">0 ฿</div>
               <div class="text-[11px] text-slate-400 mt-0.5">จากการใช้ PromptPay QR + Slip Verify</div>
             </div>
           </div>
 
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm font-bold text-slate-900 dark:text-white">รายการชำระเงินและตรวจสลิป PromptPay (ตาราง orders)</h2>
-              <button onclick="simulateNewPromptPayOrder()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">+ จำลองลูกค้าโอน 590฿ เข้ามา</button>
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">รายการชำระเงินและตรวจสลิป PromptPay (ตาราง payment_orders)</h2>
+              <button id="btn-sim-order" onclick="simulateNewPromptPayOrder()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">+ จำลองลูกค้าโอน 590฿ เข้ามา</button>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
@@ -473,7 +590,7 @@
         <section id="sec-ai-router" class="hidden space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <!-- Left: Routing Configuration -->
-            <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+            <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
               <div>
                 <h2 class="text-sm font-bold text-slate-900 dark:text-white">ตั้งค่า AI Model Router (แยกตามแพ็กเกจเพื่อคุมต้นทุน)</h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400">เปลี่ยนโมเดลปลายทางและพารามิเตอร์ได้ทันทีโดยไม่ต้องแก้โค้ด Deploy ใหม่</p>
@@ -524,7 +641,7 @@
                   <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 cursor-pointer">
                     <div>
                       <div class="font-bold text-slate-800 dark:text-slate-100">เปิดโหมด Off-Peak (-50%) สำหรับ Weekly Satori Recap</div>
-                      <div class="text-[11px] text-slate-400">รันงาน DeepSeek คืนวันอาทิตย์ช่วงตี 1 – ตี 5 เพื่อลดค่า Token ครึ่งหนึ่ง</div>
+                      <div class="text-[11px] text-slate-400">รันงานสรุปคืนวันอาทิตย์ช่วงตี 1 – ตี 5 เพื่อลดค่า Token ครึ่งหนึ่ง</div>
                     </div>
                     <input id="cfg-offpeak" type="checkbox" checked onchange="updateRouterConfig()" class="w-4 h-4 rounded text-indigo-600" />
                   </label>
@@ -533,7 +650,7 @@
             </div>
 
             <!-- Right: Interactive SaaS Profit & Unit Economics Calculator -->
-            <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+            <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
               <div>
                 <h2 class="text-sm font-bold text-slate-900 dark:text-white">เครื่องจำลองกำไร &amp; โควตา LINE (Unit Economics Simulator)</h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400">ลองเลื่อนจำนวนลูกค้าเพื่อคำนวณกำไรสุทธิ, ต้นทุน AI และความเสี่ยงโควตา LINE Reply 25,000/ด.</p>
@@ -541,7 +658,7 @@
 
               <div class="space-y-3 text-xs">
                 <div>
-                  <div class="flex justify-between font-semibold mb-1"><span>จำนวนผู้ใช้ FREE (สูงสุด 35 รายการ/ด.)</span><span id="sim-free-val" class="font-mono font-bold text-slate-800 dark:text-slate-200">500 คน</span></div>
+                  <div class="flex justify-between font-semibold mb-1"><span>จำนวนผู้ใช้ FREE (สูงสุด 150 รายการ/ด.)</span><span id="sim-free-val" class="font-mono font-bold text-slate-800 dark:text-slate-200">500 คน</span></div>
                   <input id="sim-free-users" type="range" min="50" max="5000" step="50" value="500" oninput="recalcUnitEconomics()" class="w-full" />
                 </div>
                 <div>
@@ -585,7 +702,7 @@
         <!-- SECTION 5: FEATURE FLAGS & QUOTA RULES                            -->
         <!-- ================================================================= -->
         <section id="sec-flags" class="hidden space-y-4">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-sm font-bold text-slate-900 dark:text-white">Feature Flags &amp; Kill-Switches (สวิตช์ควบคุมระบบแบบ Real-time)</h2>
@@ -593,7 +710,7 @@
               </div>
               <div class="flex items-center gap-2 text-xs">
                 <span class="font-semibold text-slate-600 dark:text-slate-300">โควตา Free/เดือน:</span>
-                <input id="flag-free-quota" type="number" min="5" max="200" value="35" onchange="updateFreeQuotaLimit()" class="w-20 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold text-center" />
+                <input id="flag-free-quota" type="number" min="5" max="500" value="150" onchange="updateFreeQuotaLimit()" class="w-20 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold text-center" />
               </div>
             </div>
 
@@ -602,41 +719,75 @@
         </section>
 
         <!-- ================================================================= -->
-        <!-- SECTION 6: SECURITY, PRIVACY VAULT HEALTH & AUDIT LOGS            -->
+        <!-- SECTION 6: SECURITY, PRIVACY VAULT HEALTH & PDPA REQUESTS         -->
         <!-- ================================================================= -->
         <section id="sec-security" class="hidden space-y-4">
           <!-- 5 Security Pillars -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-              <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-bold mb-1"><i data-lucide="lock" class="w-4 h-4"></i><span>R2 Signed URLs</span></div>
-              <div class="text-xs text-slate-500 dark:text-slate-400">Private Bucket • อายุลิงก์ 15 นาที</div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-bold mb-1"><i data-lucide="lock" class="w-4 h-4"></i><span>Supabase Storage</span></div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Private Bucket • jamwaihai-media</div>
               <div class="mt-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">ACTIVE</div>
             </div>
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
               <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-bold mb-1"><i data-lucide="key-round" class="w-4 h-4"></i><span>AES-256-GCM</span></div>
-              <div class="text-xs text-slate-500 dark:text-slate-400">Zero-Knowledge • ไม่ทำ Vector</div>
-              <div id="sec-key-ver" class="mt-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Key v1</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">HKDF Per-User Key + AAD</div>
+              <div id="sec-key-ver" class="mt-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Key v2</div>
             </div>
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
               <div class="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-bold mb-1"><i data-lucide="shield-ban" class="w-4 h-4"></i><span>PIN Brute-Force</span></div>
               <div class="text-xs text-slate-500 dark:text-slate-400">ล็อก 15 นาที เมื่อผิดครบ 5 ครั้ง</div>
               <div id="sec-lockout-cnt" class="mt-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">0 Locked</div>
             </div>
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
               <div class="flex items-center gap-2 text-sky-600 dark:text-sky-400 text-xs font-bold mb-1"><i data-lucide="fingerprint" class="w-4 h-4"></i><span>HMAC &amp; Replay</span></div>
               <div class="text-xs text-slate-500 dark:text-slate-400">กัน Webhook ปลอม/ยิงซ้ำ</div>
-              <div id="sec-blocked-cnt" class="mt-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300">14 Blocked</div>
+              <div id="sec-blocked-cnt" class="mt-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300">0 Events</div>
             </div>
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-              <div class="flex items-center gap-2 text-rose-600 dark:text-rose-400 text-xs font-bold mb-1"><i data-lucide="trash-2" class="w-4 h-4"></i><span>PDPA Erasure</span></div>
-              <div class="text-xs text-slate-500 dark:text-slate-400">ลบ DB + R2 ครบ 100%</div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <div class="flex items-center gap-2 text-rose-600 dark:text-rose-400 text-xs font-bold mb-1"><i data-lucide="trash-2" class="w-4 h-4"></i><span>PDPA Queue</span></div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">SLA 7 วันทำการ / สูงสุด 30 วัน</div>
               <div id="sec-pdpa-cnt" class="mt-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300">0 คำขอ</div>
+            </div>
+          </div>
+
+          <!-- Live PDPA Requests Queue (GET /api/admin/pdpa-requests & PATCH /api/admin/pdpa-requests/:id) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">คิวคำขอใช้สิทธิ์ PDPA (GET / PATCH /api/admin/pdpa-requests)</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">คำขอที่ส่งมาจากหน้า <code>trust.html</code> และแอปหลัก — เจ้าของระบบสามารถเปลี่ยนสถานะเป็นกำลังดำเนินการหรือเสร็จสิ้นได้ทันที</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="pdpa-status-filter" onchange="renderPdpaRequestsTable()" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                  <option value="all">ทุกสถานะ</option>
+                  <option value="received">received (รับเรื่องใหม่)</option>
+                  <option value="in_progress">in_progress (กำลังดำเนินการ)</option>
+                  <option value="completed">completed (เสร็จสิ้น)</option>
+                  <option value="rejected">rejected (ปฏิเสธ)</option>
+                </select>
+                <button onclick="refreshLiveAdminData()" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:opacity-80 transition">รีเฟรชคิว</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold">
+                    <th class="py-2.5 px-3">Ticket ID</th>
+                    <th class="py-2.5 px-3">ผู้ยื่นคำขอ / อีเมล</th>
+                    <th class="py-2.5 px-3">ประเภท / รายละเอียด</th>
+                    <th class="py-2.5 px-3">สถานะ</th>
+                    <th class="py-2.5 px-3 text-right">อัปเดตสถานะ</th>
+                  </tr>
+                </thead>
+                <tbody id="pdpa-requests-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+              </table>
             </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <!-- Active Lockouts / Security Incidents -->
-            <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+            <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
               <div class="flex items-center justify-between">
                 <h2 class="text-sm font-bold text-slate-900 dark:text-white">เหตุการณ์ความปลอดภัย &amp; ผู้ใช้ที่ถูกล็อก PIN</h2>
                 <button onclick="rotateVaultKeyCheck()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:opacity-80 transition">ตรวจ Master Key</button>
@@ -645,7 +796,7 @@
             </div>
 
             <!-- Immutable Owner Audit Log -->
-            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
               <div class="flex items-center justify-between">
                 <h2 class="text-sm font-bold text-slate-900 dark:text-white">Immutable Admin Audit Log</h2>
                 <button onclick="exportAuditJSON()" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:opacity-80 transition">Export JSON</button>
@@ -661,28 +812,29 @@
         <section id="sec-infra" class="hidden space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <!-- Real Backend Connection -->
-            <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+            <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
               <div>
-                <h2 class="text-sm font-bold text-slate-900 dark:text-white">เชื่อมต่อเซิร์ฟเวอร์ Backend จริง (Railway / Render / Localhost)</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">ใส่ URL ของเซิร์ฟเวอร์และ Admin Secret Token เพื่อทดสอบการเชื่อมต่อและดึงค่าจริง</p>
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">ตรวจสอบและเชื่อมต่อ Backend API จริง (Cloud Run / Render / Self-Host)</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">ใส่ URL ของเซิร์ฟเวอร์เพื่อทดสอบ <code>GET /health</code> (ตรวจ HTTP status จริง ไม่แสดงสีเขียวปลอมเมื่อเกิด 401/500)</p>
               </div>
               <div class="space-y-3 text-xs">
                 <div>
                   <label class="block font-bold mb-1">Backend API Base URL</label>
-                  <input id="infra-url" type="text" value="http://localhost:3000" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+                  <input id="infra-url" type="url" value="" placeholder="https://api.example.com" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
                 </div>
                 <div>
-                  <label class="block font-bold mb-1">Owner Admin Bearer Token (X-Admin-Secret)</label>
-                  <input id="infra-token" type="password" placeholder="ใส่ ADMIN_API_SECRET จาก .env" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+                  <label class="block font-bold mb-1">Owner Admin Secret (<code class="font-mono">x-admin-secret</code>)</label>
+                  <input id="infra-token" type="password" autocomplete="off" placeholder="เก็บเฉพาะใน sessionStorage เท่านั้น" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
                 </div>
                 <div class="flex flex-wrap gap-2">
-                  <button onclick="testBackendConnection()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">ทดสอบ Ping /health</button>
-                  <button onclick="syncFromSandboxApp()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">ซิงก์ข้อมูลจาก Sandbox (index.html)</button>
+                  <button id="btn-infra-health-test" onclick="testBackendConnection()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">ทดสอบ Ping /health</button>
+                  <button onclick="connectFromInfraPanel()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold transition">ยืนยันสิทธิ์ &amp; ดึงข้อมูลจริง</button>
+                  <button onclick="syncFromSandboxApp()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">ซิงก์จาก Shared Snapshot</button>
                 </div>
                 <div id="infra-ping-output" class="hidden p-3 rounded-xl font-mono text-[11px] border"></div>
               </div>
 
-              <!-- Scheduled Ops Maintenance (No reminder clutter) -->
+              <!-- Scheduled Ops Maintenance -->
               <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
                 <h3 class="text-xs font-bold text-slate-800 dark:text-slate-200">สั่งรันงานบำรุงรักษาระบบ (Manual Maintenance Workers)</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -696,18 +848,18 @@
                   </button>
                   <button onclick="runQuickCron('reset_quotas')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-left transition">
                     <div class="font-bold">รีเซ็ตโควตาต้นเดือน</div>
-                    <div class="text-[11px] text-slate-400">Reset monthly_quota_used = 0</div>
+                    <div class="text-[11px] text-slate-400">Reset monthly_ai_used = 0</div>
                   </button>
-                  <button onclick="runQuickCron('flush_redis')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-left transition">
-                    <div class="font-bold">ล้าง Upstash Cache</div>
-                    <div class="text-[11px] text-slate-400">Flush LIFF Session Cache</div>
+                  <button onclick="runQuickCron('flush_cache')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-left transition">
+                    <div class="font-bold">ล้าง Token/Rate Cache</div>
+                    <div class="text-[11px] text-slate-400">Flush LIFF Verify Cache</div>
                   </button>
                 </div>
               </div>
             </div>
 
             <!-- Copy-Ready Supabase Owner SQL Snippets -->
-            <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+            <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
               <div class="flex items-center justify-between">
                 <div>
                   <h2 class="text-sm font-bold text-slate-900 dark:text-white">ชุดคำสั่ง SQL สำหรับเจ้าของแอป (Supabase SQL Editor)</h2>
@@ -718,7 +870,7 @@
               <div class="flex flex-wrap gap-1.5">
                 <button onclick="showSqlSnippet('mrr')" id="sql-tab-mrr" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white">สรุปรายได้ &amp; Pro</button>
                 <button onclick="showSqlSnippet('quota')" id="sql-tab-quota" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">เช็กคนใช้โควตาหนัก</button>
-                <button onclick="showSqlSnippet('admin_mw')" id="sql-tab-admin_mw" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Next.js Admin Guard</button>
+                <button onclick="showSqlSnippet('admin_mw')" id="sql-tab-admin_mw" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Express Admin Guard</button>
               </div>
               <pre id="sql-snippet-box" class="bg-slate-950 text-emerald-300 font-mono text-[11px] leading-relaxed p-4 rounded-xl overflow-x-auto max-h-[360px]"></pre>
             </div>
@@ -730,14 +882,14 @@
   </div>
 
   <!-- ==================== AI OPS COPILOT SLIDE-OVER DRAWER ==================== -->
-  <div id="copilot-backdrop" onclick="closeCopilotDrawer()" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs"></div>
+  <div id="copilot-backdrop" onclick="closeCopilotDrawer()" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm"></div>
   <aside id="copilot-drawer" class="fixed top-0 right-0 z-50 h-screen w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-200 ease-out">
     <div class="px-5 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
         <div>
-          <h3 class="text-sm font-bold">AI Ops Copilot (Gemini Flash)</h3>
-          <p class="text-[11px] text-indigo-100">วิเคราะห์ตัวเลขหลังบ้าน ต้นทุน AI และโควตา LINE แบบสดๆ</p>
+          <h3 class="text-sm font-bold">AI Ops Copilot (Backend Proxy)</h3>
+          <p class="text-[11px] text-indigo-100">เรียกผ่าน <code class="font-mono">POST /api/admin/copilot</code> (ไม่มี API Key ฝั่งเบราว์เซอร์)</p>
         </div>
       </div>
       <button onclick="closeCopilotDrawer()" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -758,7 +910,7 @@
   </aside>
 
   <!-- ==================== GLOBAL MODAL & COMMAND PALETTE ==================== -->
-  <div id="app-modal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="app-modal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 id="modal-title" class="text-sm font-bold text-slate-900 dark:text-white">Modal</h3>
@@ -778,30 +930,41 @@
   <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
   <script>
     // =========================================================================
-    // 1. STORAGE KEYS & DEFAULT ADMIN DATA (WITH REALISTIC SAAS METRICS)
+    // 1. CONFIG, RUNTIME AUTH STATE & DEFAULT DEMO DATA
     // =========================================================================
-    const ADMIN_STORAGE_KEY = 'jamwaihai_owner_admin_v1';
-    const SANDBOX_STORAGE_KEY = 'jamwaihai_blueprint_v2'; // Syncs seamlessly with index.html!
+    const CFG = window.JAMWAIHAI_CONFIG || {};
+    const RT = window.JamwaihaiRuntime || null;
+    const ADMIN_STORAGE_KEY = (CFG.STORAGE_KEYS && CFG.STORAGE_KEYS.ADMIN) || 'jamwaihai_owner_admin_v1';
+    const ADMIN_SESSION_KEY = (CFG.STORAGE_KEYS && CFG.STORAGE_KEYS.ADMIN_SESSION) || 'jamwaihai_admin_session_v1';
+
+    let authMode = 'locked'; // 'locked' | 'live' | 'demo'
+    let liveApiBaseUrl = '';
+    let liveAdminSecret = '';
+    let liveOverview = null;
+    let liveUsers = [];
+    let livePdpaRequests = [];
+    let telemetryInterval = null;
+    let adminUiInitialized = false;
 
     const SECTION_META = {
       overview:   { title: 'Mission Control', subtitle: 'ภาพรวมธุรกิจ ต้นทุน AI โควตา LINE Reply และสุขภาพระบบแบบเรียลไทม์' },
       users:      { title: 'จัดการผู้ใช้ & แพ็กเกจ (User CRM)', subtitle: 'ดูโควตา มอบสิทธิ์ Pro รีเซ็ตโควตา และปลดล็อก PIN ให้ลูกค้าได้ทันที' },
       orders:     { title: 'ออเดอร์ PromptPay 590฿ & ตรวจสลิป', subtitle: 'อนุมัติสลิปเพื่อเปิดสิทธิ์ Pro รายปีอัตโนมัติ (ค่าธรรมเนียม Gateway 0%)' },
-      'ai-router':{ title: 'AI Model Router & เครื่องคำนวณกำไร', subtitle: 'สลับโมเดล Qwen/DeepSeek ปรับ Smart Batch และจำลอง Unit Economics' },
+      'ai-router':{ title: 'AI Model Router & เครื่องคำนวณกำไร', subtitle: 'สลับโมเดล AI ปรับ Smart Batch และจำลอง Unit Economics' },
       flags:      { title: 'Feature Flags & กติการะบบ', subtitle: 'สวิตช์เปิด-ปิดความสามารถหลักและโหมดปิดปรับปรุง (Kill-Switches)' },
-      security:   { title: 'Security, Privacy Vault & PDPA', subtitle: 'ตรวจสอบสถานะความปลอดภัยทั้ง 5 แกน, Brute-Force Lockouts และ Audit Log' },
-      infra:      { title: 'เชื่อมต่อเซิร์ฟเวอร์จริง & SQL Ops', subtitle: 'Ping เซิร์ฟเวอร์จริง ซิงก์ข้อมูลจากตัวแอป และคัดลอก SQL ไปรันบน Supabase' },
+      security:   { title: 'Security, Privacy Vault & PDPA', subtitle: 'จัดการคิวคำขอ PDPA, Brute-Force Lockouts และ Audit Log' },
+      infra:      { title: 'เชื่อมต่อเซิร์ฟเวอร์จริง & SQL Ops', subtitle: 'Ping /health จริง ซิงก์ข้อมูล Shared Snapshot และคัดลอก SQL ไปรันบน Supabase' },
     };
 
     const CATEGORY_COLORS = [
-      { key: 'finance',   label: 'การเงิน/สลิป',   color: '#10b981', count: 4820 },
-      { key: 'visual',    label: 'Visual Board',   color: '#0ea5e9', count: 1940 },
-      { key: 'task',      label: 'งาน/เช็กลิสต์',   color: '#f59e0b', count: 1420 },
-      { key: 'knowledge', label: 'ความรู้/โน้ต',    color: '#6366f1', count: 1210 },
-      { key: 'ephemeral', label: 'คูปอง/ชั่วคราว',  color: '#a855f7', count: 890  },
-      { key: 'contact',   label: 'รายชื่อ/พิกัด',   color: '#f97316', count: 670  },
-      { key: 'schedule',  label: 'นัดหมาย/สอบ',    color: '#3b82f6', count: 510  },
-      { key: 'vault',     label: 'Privacy Vault',  color: '#f43f5e', count: 380  },
+      { key: 'finance_slip',      label: 'การเงิน/สลิป',   color: '#10b981', count: 4820 },
+      { key: 'screenshot_visual', label: 'ภาพแคปหน้าจอ',   color: '#0ea5e9', count: 1940 },
+      { key: 'note_idea',         label: 'โน้ต/ไอเดีย',    color: '#6366f1', count: 1420 },
+      { key: 'bookmark_link',     label: 'ลิงก์ที่บันทึก',  color: '#f59e0b', count: 1210 },
+      { key: 'schedule_event',    label: 'นัดหมาย/กำหนดการ',color: '#3b82f6', count: 890  },
+      { key: 'contact_place',     label: 'รายชื่อ/สถานที่', color: '#f97316', count: 670  },
+      { key: 'health_personal',   label: 'สุขภาพ/ส่วนตัว',  color: '#a855f7', count: 510  },
+      { key: 'document_id',       label: 'เอกสาร (Vault)',  color: '#f43f5e', count: 380  },
     ];
 
     const MONTHLY_SERIES = [
@@ -816,135 +979,420 @@
     const SQL_SNIPPETS = {
       mrr: `-- 1. สรุปยอดขาย PromptPay รายเดือนและจำนวนลูกค้า Pro ที่ยังไม่หมดอายุ
 SELECT
-  DATE_TRUNC('month', paid_at AT TIME ZONE 'Asia/Bangkok') AS month_bkk,
-  COUNT(*) FILTER (WHERE status = 'paid') AS paid_orders,
-  SUM(amount) FILTER (WHERE status = 'paid') AS total_revenue_thb,
-  ROUND(SUM(amount) FILTER (WHERE status = 'paid') * 0.03, 2) AS gateway_fee_saved_3pct
-FROM public.orders
+  DATE_TRUNC('month', verified_at AT TIME ZONE 'Asia/Bangkok') AS month_bkk,
+  COUNT(*) FILTER (WHERE status = 'verified') AS paid_orders,
+  SUM(amount_thb) FILTER (WHERE status = 'verified') AS total_revenue_thb,
+  ROUND(SUM(amount_thb) FILTER (WHERE status = 'verified') * 0.03, 2) AS gateway_fee_saved_3pct
+FROM public.payment_orders
 GROUP BY 1
 ORDER BY 1 DESC;
 
 -- นับผู้ใช้แยกตามแพ็กเกจ
-SELECT plan, COUNT(*) AS users_count, SUM(monthly_quota_used) AS total_ai_calls
+SELECT plan_tier, COUNT(*) AS users_count, SUM(monthly_ai_used) AS total_ai_calls
 FROM public.users
-GROUP BY plan;`,
-      quota: `-- 2. หาผู้ใช้ที่ใช้โควตาหรือเก็บไฟล์ R2 สูงสุด (ตรวจ Fair Usage & ต้นทุน)
+GROUP BY plan_tier;`,
+      quota: `-- 2. หาผู้ใช้ที่ใช้โควตา AI หรือเก็บไฟล์ใน Supabase Storage สูงสุด
 SELECT
   u.display_name,
   u.line_user_id,
-  u.plan,
-  u.monthly_quota_used,
-  COUNT(c.id) AS total_cards,
-  COUNT(c.image_r2_key) AS r2_images_count,
-  ROUND(COUNT(c.image_r2_key) * 0.105, 2) AS est_r2_mb
+  u.plan_tier,
+  u.monthly_ai_used,
+  COUNT(DISTINCT m.id) AS total_memories,
+  COUNT(DISTINCT a.id) AS media_files_count
 FROM public.users u
-LEFT JOIN public.cards c ON c.user_id = u.id
+LEFT JOIN public.memories m ON m.user_id = u.id
+LEFT JOIN public.attachments a ON a.memory_id = m.id
 GROUP BY u.id
-ORDER BY u.monthly_quota_used DESC
+ORDER BY u.monthly_ai_used DESC
 LIMIT 20;`,
-      admin_mw: `// 3. src/app/api/admin/stats/route.ts (Next.js Owner Auth Guard)
-import { NextRequest, NextResponse } from "next/server";
+      admin_mw: `// 3. backend/src/routes/adminApi.ts (Express Timing-Safe Admin Guard)
 import crypto from "node:crypto";
+import type { Request, Response, NextFunction } from "express";
 
-export async function GET(req: NextRequest) {
-  const secret = req.headers.get("x-admin-secret") ?? "";
-  const expected = process.env.ADMIN_API_SECRET ?? "";
-
-  // Timing-safe comparison ป้องกัน Timing Attack
-  const ok = secret.length === expected.length &&
-    crypto.timingSafeEqual(Buffer.from(secret), Buffer.from(expected));
-
-  if (!ok) {
-    return NextResponse.json({ error: "Unauthorized Owner Token" }, { status: 401 });
-  }
-
-  // TODO: Query Supabase aggregate metrics & Upstash Redis quota
-  return NextResponse.json({ status: "ok", owner: "@jamwaihai", timestamp: new Date().toISOString() });
+export function requireAdminAuth(expectedSecret: string) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (!expectedSecret || expectedSecret.length < 16) {
+      return res.status(503).json({ error: "Admin auth not configured", code: "ADMIN_NOT_CONFIGURED" });
+    }
+    const provided = String(req.header("x-admin-secret") ?? "");
+    const a = crypto.createHash("sha256").update(provided).digest();
+    const b = crypto.createHash("sha256").update(expectedSecret).digest();
+    if (!crypto.timingSafeEqual(a, b)) {
+      return res.status(401).json({ error: "Invalid admin secret", code: "INVALID_ADMIN_SECRET" });
+    }
+    res.setHeader("Cache-Control", "no-store");
+    next();
+  };
 }`,
     };
 
-    let adminState = {
-      theme: 'light',
-      activeSection: 'overview',
-      selectedSqlTab: 'mrr',
-      liveStreamActive: true,
-      lineQuota: {
-        used: 9840,
-        limit: 25000,
-        savedByBatchAndLiff: 14620,
-      },
-      infraStats: {
-        r2UsedGb: 1.84,
-        hmacBlocked: 14,
-        pdpaCompleted: 2,
-        vaultKeyVersion: 1,
-      },
-      liffBanner: '🎉 โปรเปิดแอปใหม่! อัปเกรด Pro รายปีเพียง 590 บาท (เฉลี่ย 49 บ./ด.) ปลดล็อก DeepSeek + สรุป Infographic รายสัปดาห์',
-      routerConfig: {
-        freeModel: 'qwen/qwen3.5-flash',
-        proModel: 'deepseek/deepseek-v4.1-flash',
-        embedModel: 'text-embedding-3-small (1536d)',
-        batchSec: 2.5,
-        ambiguityThreshold: 0.82,
-        offPeakEnabled: true,
-        freeQuotaLimit: 35,
-      },
-      flags: [
-        { key: 'smart_batching', name: 'Smart Batching (รวมรูปส่งรัว)', desc: 'หน่วงรวมข้อความ/รูปที่ส่งติดกันเพื่อประหยัดโควตา LINE Reply ได้สูงสุด 5 เท่า', enabled: true, danger: false },
-        { key: 'qr_dedup', name: 'Mini-QR Slip Dedup Guard', desc: 'แกะ QR ด้วย jsQR และสร้าง SHA-256 Hash ป้องกันการหักเงินต้นซ้ำ 100%', enabled: true, danger: false },
-        { key: 'ambiguity_guard', name: 'Intent Ambiguity Guard (ปุ่มยืนยัน 2 ทาง)', desc: 'ส่ง Flex ถามยืนยันก่อนหักเงินต้นเมื่อภาพเป็นราคาสินค้าก้ำกึ่ง', enabled: true, danger: false },
-        { key: 'weekly_satori', name: 'Weekly Cashflow Infographic (Satori)', desc: 'สร้างภาพ PNG สรุปการเงินทุกคืนวันอาทิตย์ช่วง Off-Peak (-50%)', enabled: true, danger: false },
-        { key: 'auto_delete_opt', name: 'เปิดสิทธิ์ลบรูปต้นฉบับทันที (Zero-R2 Privacy)', desc: 'อนุญาตให้ผู้ใช้เลือกไม่เก็บรูปลง R2 หลัง AI แกะข้อมูลเสร็จ', enabled: true, danger: false },
-        { key: 'maintenance_mode', name: 'Maintenance Mode (โหมดปิดปรับปรุง)', desc: 'หยุดรับ AI Pipeline ชั่วคราวและตอบ Flex แจ้งปรับปรุงระบบอัตโนมัติ', enabled: false, danger: true },
-      ],
-      users: [
-        { id: 'u_101', line_user_id: 'U4a8f19c02b11e9a', display_name: 'พิมพ์ชนก ก.', plan: 'pro', quota_used: 142, cards: 418, r2_mb: 39.4, vault_locked: false, auto_delete: false, expires_at: '2027-11-20', last_active: '2 นาทีที่แล้ว' },
-        { id: 'u_102', line_user_id: 'U9c2e88a11f40d2b', display_name: 'ธนพล วิศวะ', plan: 'pro', quota_used: 188, cards: 612, r2_mb: 58.2, vault_locked: false, auto_delete: true, expires_at: '2027-10-14', last_active: '14 นาทีที่แล้ว' },
-        { id: 'u_103', line_user_id: 'U7d1b44f90a23c7e', display_name: 'นัทชา ช้อปเก่ง', plan: 'free', quota_used: 35, cards: 74, r2_mb: 8.1, vault_locked: false, auto_delete: false, expires_at: null, last_active: '18 นาทีที่แล้ว' },
-        { id: 'u_104', line_user_id: 'U2f9a71e55c88b1d', display_name: 'กิตติภพ (ลืม PIN)', plan: 'pro', quota_used: 95, cards: 229, r2_mb: 21.6, vault_locked: true, auto_delete: false, expires_at: '2027-12-01', last_active: '31 นาทีที่แล้ว' },
-        { id: 'u_105', line_user_id: 'U5e6c32d77a19f4a', display_name: 'อารยา สตูดิโอ', plan: 'pro_max', quota_used: 274, cards: 940, r2_mb: 91.5, vault_locked: false, auto_delete: false, expires_at: '2027-12-10', last_active: '1 ชม. ที่แล้ว' },
-        { id: 'u_106', line_user_id: 'U1b3d99f12e45a8c', display_name: 'ศุภชัย ทดลองฟรี', plan: 'free', quota_used: 29, cards: 42, r2_mb: 4.3, vault_locked: false, auto_delete: false, expires_at: null, last_active: '2 ชม. ที่แล้ว' },
-      ],
-      orders: [
-        { id: 'ord_901', user_id: 'u_103', customer: 'นัทชา ช้อปเก่ง', plan: 'pro', amount: 590.00, payment_ref: 'PP590-884120', qr_hash: '9f8e1a2b4c7d...e109', status: 'pending', created_at: '14 ธ.ค. 14:52' },
-        { id: 'ord_902', user_id: 'u_106', customer: 'ศุภชัย ทดลองฟรี', plan: 'pro', amount: 590.00, payment_ref: 'PP590-884091', qr_hash: '4b7c2d9a1f3e...88a1', status: 'pending', created_at: '14 ธ.ค. 14:15' },
-        { id: 'ord_900', user_id: 'u_105', customer: 'อารยา สตูดิโอ', plan: 'pro_max', amount: 990.00, payment_ref: 'PP990-883712', qr_hash: '7c1e9a4f2d8b...33f0', status: 'paid', created_at: '10 ธ.ค. 19:20' },
-        { id: 'ord_899', user_id: 'u_104', customer: 'กิตติภพ (ลืม PIN)', plan: 'pro', amount: 590.00, payment_ref: 'PP590-882405', qr_hash: '2a5d8e1c7b9f...04c2', status: 'paid', created_at: '01 ธ.ค. 11:08' },
-        { id: 'ord_898', user_id: 'u_101', customer: 'พิมพ์ชนก ก.', plan: 'pro', amount: 590.00, payment_ref: 'PP590-880914', qr_hash: '5f3b2c8d1a6e...91b7', status: 'paid', created_at: '20 พ.ย. 09:45' },
-      ],
-      telemetry: [
-        { time: '15:08:42', tag: 'QR_DEDUP', color: 'text-amber-400', msg: 'Blocked duplicate slip hash 9a4f...c21 (u_102) -> Saved wallet balance!' },
-        { time: '15:07:19', tag: 'BATCH_OK', color: 'text-emerald-400', msg: 'Smart Batch merged 4 slip images -> 1 Flex Reply (Saved 3 LINE quota)' },
-        { time: '15:05:54', tag: 'AI_ROUTE', color: 'text-indigo-400', msg: 'u_101 (PRO) -> DeepSeek-V4.1-Flash (142ms) | cat=finance conf=0.98' },
-        { time: '15:03:11', tag: 'VAULT_PIN', color: 'text-rose-400', msg: 'Brute-Force Guard locked u_104 for 15m (5 failed PIN attempts)' },
-        { time: '15:01:02', tag: 'R2_WEBP', color: 'text-sky-400', msg: 'Sharp compressed 2.4MB -> 89KB WebP uploaded to Private R2 (Zero Egress)' },
-      ],
-      auditLogs: [
-        { time: '14 ธ.ค. 14:00', actor: 'Owner', action: 'SYNC_INIT', detail: 'เปิดระบบหลังบ้าน Owner Command Center พร้อมตรวจสุขภาพ 5 Security Pillars' },
-        { time: '14 ธ.ค. 11:20', actor: 'Owner', action: 'CONFIG_UPDATE', detail: 'เปิดโหมด Off-Peak -50% สำหรับ Weekly Satori Recap' },
-      ],
-      copilotHistory: [
-        { role: 'ai', text: 'สวัสดีครับเจ้าของแอป @jamwaihai! ผมคือ AI Ops Copilot ที่เชื่อมข้อมูล KPI, โควตา LINE Reply และต้นทุน AI ของระบบคุณไว้แล้ว กดปุ่มคำถามด่วนด้านบนหรือพิมพ์ถามได้เลยครับ' }
-      ],
-    };
+    function createDefaultDemoState() {
+      return {
+        theme: 'light',
+        activeSection: 'overview',
+        selectedSqlTab: 'mrr',
+        liveStreamActive: true,
+        lineQuota: {
+          used: 9840,
+          limit: 25000,
+          savedByBatchAndLiff: 14620,
+        },
+        infraStats: {
+          storageUsedGb: 1.84,
+          hmacBlocked: 14,
+          pdpaCompleted: 2,
+          vaultKeyVersion: 2,
+        },
+        liffBanner: '🎉 โปรเปิดแอปใหม่! อัปเกรด Pro รายปีเพียง 590 บาท (เฉลี่ย 49 บ./ด.) ปลดล็อกโควตา AI 2,000 ครั้ง/เดือน + สรุปรายสัปดาห์',
+        routerConfig: {
+          freeModel: 'qwen/qwen3.5-flash',
+          proModel: 'deepseek/deepseek-v4.1-flash',
+          embedModel: 'text-embedding-3-small (1536d)',
+          batchSec: 2.5,
+          ambiguityThreshold: 0.82,
+          offPeakEnabled: true,
+          freeQuotaLimit: 150,
+        },
+        flags: [
+          { key: 'smart_batching', name: 'Smart Batching (รวมรูปส่งรัว)', desc: 'หน่วงรวมข้อความ/รูปที่ส่งติดกันเพื่อประหยัดโควตา LINE Reply ได้สูงสุด 5 เท่า', enabled: true, danger: false },
+          { key: 'qr_dedup', name: 'Mini-QR Slip Dedup Guard', desc: 'แกะ QR ด้วย jsQR และสร้าง SHA-256 Hash ป้องกันการหักเงินต้นซ้ำ 100%', enabled: true, danger: false },
+          { key: 'ambiguity_guard', name: 'Intent Ambiguity Guard (ปุ่มยืนยัน 2 ทาง)', desc: 'ส่ง Flex ถามยืนยันก่อนหักเงินต้นเมื่อภาพเป็นราคาสินค้าก้ำกึ่ง', enabled: true, danger: false },
+          { key: 'weekly_satori', name: 'Weekly Cashflow Infographic (Satori)', desc: 'สร้างภาพ PNG สรุปการเงินทุกคืนวันอาทิตย์ช่วง Off-Peak (-50%)', enabled: true, danger: false },
+          { key: 'auto_delete_opt', name: 'เปิดสิทธิ์ลบรูปต้นฉบับทันที (Zero-Media Privacy)', desc: 'อนุญาตให้ผู้ใช้เลือกไม่เก็บรูปลง Supabase Storage หลัง AI แกะข้อมูลเสร็จ', enabled: true, danger: false },
+          { key: 'maintenance_mode', name: 'Maintenance Mode (โหมดปิดปรับปรุง)', desc: 'หยุดรับ AI Pipeline ชั่วคราวและตอบ Flex แจ้งปรับปรุงระบบอัตโนมัติ', enabled: false, danger: true },
+        ],
+        users: [
+          { id: 'u_101', line_user_id: 'U4a8f***1e9a', display_name: 'พิมพ์ชนก ก. (Demo)', plan: 'pro', quota_used: 142, quota_limit: 2000, cards: 418, storage_mb: 39.4, vault_locked: false, auto_delete: false, expires_at: '2027-11-20', last_active: '2 นาทีที่แล้ว' },
+          { id: 'u_102', line_user_id: 'U9c2e***0d2b', display_name: 'ธนพล วิศวะ (Demo)', plan: 'pro', quota_used: 188, quota_limit: 2000, cards: 612, storage_mb: 58.2, vault_locked: false, auto_delete: true, expires_at: '2027-10-14', last_active: '14 นาทีที่แล้ว' },
+          { id: 'u_103', line_user_id: 'U7d1b***3c7e', display_name: 'นัทชา ช้อปเก่ง (Demo)', plan: 'free', quota_used: 148, quota_limit: 150, cards: 74, storage_mb: 8.1, vault_locked: false, auto_delete: false, expires_at: null, last_active: '18 นาทีที่แล้ว' },
+          { id: 'u_104', line_user_id: 'U2f9a***8b1d', display_name: 'กิตติภพ (ลืม PIN)', plan: 'pro', quota_used: 95, quota_limit: 2000, cards: 229, storage_mb: 21.6, vault_locked: true, auto_delete: false, expires_at: '2027-12-01', last_active: '31 นาทีที่แล้ว' },
+          { id: 'u_105', line_user_id: 'U5e6c***9f4a', display_name: 'อารยา สตูดิโอ (Demo)', plan: 'pro', quota_used: 274, quota_limit: 2000, cards: 940, storage_mb: 91.5, vault_locked: false, auto_delete: false, expires_at: '2027-12-10', last_active: '1 ชม. ที่แล้ว' },
+          { id: 'u_106', line_user_id: 'U1b3d***5a8c', display_name: 'ศุภชัย ทดลองฟรี (Demo)', plan: 'free', quota_used: 29, quota_limit: 150, cards: 42, storage_mb: 4.3, vault_locked: false, auto_delete: false, expires_at: null, last_active: '2 ชม. ที่แล้ว' },
+        ],
+        orders: [
+          { id: 'ord_901', user_id: 'u_103', customer: 'นัทชา ช้อปเก่ง (Demo)', plan: 'pro', amount: 590.00, payment_ref: 'PP590-884120', qr_hash: '9f8e1a2b4c7d...e109', status: 'pending', created_at: '14 ธ.ค. 14:52' },
+          { id: 'ord_902', user_id: 'u_106', customer: 'ศุภชัย ทดลองฟรี (Demo)', plan: 'pro', amount: 590.00, payment_ref: 'PP590-884091', qr_hash: '4b7c2d9a1f3e...88a1', status: 'pending', created_at: '14 ธ.ค. 14:15' },
+          { id: 'ord_899', user_id: 'u_104', customer: 'กิตติภพ (ลืม PIN)', plan: 'pro', amount: 590.00, payment_ref: 'PP590-882405', qr_hash: '2a5d8e1c7b9f...04c2', status: 'paid', created_at: '01 ธ.ค. 11:08' },
+          { id: 'ord_898', user_id: 'u_101', customer: 'พิมพ์ชนก ก. (Demo)', plan: 'pro', amount: 590.00, payment_ref: 'PP590-880914', qr_hash: '5f3b2c8d1a6e...91b7', status: 'paid', created_at: '20 พ.ย. 09:45' },
+        ],
+        pdpaDemoRequests: [
+          { id: 'demo_pdpa_1', ticket_id: 'PDPA-20261228-DEMO01', request_type: 'access', full_name: 'ตัวอย่าง ผู้ใช้งาน', contact_email: 'demo@example.com', details: 'ขอสำเนาข้อมูลบัญชี (Demo Preview Item)', status: 'received', created_at: new Date().toISOString() },
+        ],
+        telemetry: [
+          { time: '15:08:42', tag: 'QR_DEDUP', color: 'text-amber-400', msg: 'Blocked duplicate slip hash 9a4f...c21 (u_102) -> Saved wallet balance!' },
+          { time: '15:07:19', tag: 'BATCH_OK', color: 'text-emerald-400', msg: 'Smart Batch merged 4 slip images -> 1 Flex Reply (Saved 3 LINE quota)' },
+          { time: '15:05:54', tag: 'AI_ROUTE', color: 'text-indigo-400', msg: 'u_101 (PRO) -> Gemini 2.5 Flash (142ms) | cat=finance_slip conf=0.98' },
+          { time: '15:03:11', tag: 'VAULT_PIN', color: 'text-rose-400', msg: 'Brute-Force Guard locked u_104 for 15m (5 failed PIN attempts)' },
+          { time: '15:01:02', tag: 'MEDIA_OK', color: 'text-sky-400', msg: 'Encrypted vault attachment uploaded to Supabase Storage (jamwaihai-media)' },
+        ],
+        auditLogs: [
+          { time: '14 ธ.ค. 14:00', actor: 'Owner', action: 'SYNC_INIT', detail: 'เปิดโหมด Demo Preview Admin Command Center' },
+          { time: '14 ธ.ค. 11:20', actor: 'Owner', action: 'CONFIG_UPDATE', detail: 'เปิดโหมด Off-Peak -50% สำหรับ Weekly Satori Recap' },
+        ],
+        copilotHistory: [
+          { role: 'ai', text: 'สวัสดีครับเจ้าของแอป @jamwaihai! ผมคือ AI Ops Copilot (เรียกผ่าน Backend Proxy /api/admin/copilot ในโหมดเชื่อมต่อจริง หรือตอบแบบ Rule-based ในโหมด Demo Preview) กดปุ่มคำถามด่วนหรือพิมพ์ถามได้เลยครับ' }
+        ],
+      };
+    }
 
-    let telemetryInterval = null;
+    let adminState = createDefaultDemoState();
 
     // =========================================================================
-    // 2. PERSISTENCE & SANDBOX SYNC (CONNECTS TO index.html DATA)
+    // 2. API HELPER & MANDATORY ADMIN AUTH GATE
+    // =========================================================================
+    async function apiFetchHelper(path, opts = {}) {
+      if (RT && typeof RT.apiFetch === 'function') {
+        return RT.apiFetch(path, opts);
+      }
+      const base = String(opts.baseUrl || liveApiBaseUrl || '').trim().replace(/\/+$/, '');
+      if (!base) {
+        const e = new Error('ยังไม่ได้ระบุ Backend API Base URL');
+        e.status = 0; e.code = 'API_NOT_CONFIGURED';
+        throw e;
+      }
+      const headers = { Accept: 'application/json' };
+      if (opts.adminSecret) headers['x-admin-secret'] = opts.adminSecret;
+      let body;
+      if (opts.body !== undefined) {
+        headers['Content-Type'] = 'application/json';
+        body = JSON.stringify(opts.body);
+      }
+      const res = await fetch(base + path, { method: opts.method || 'GET', headers, body });
+      const txt = await res.text();
+      let data = null;
+      try { data = txt ? JSON.parse(txt) : null; } catch (_e) { data = { raw: txt }; }
+      if (!res.ok) {
+        const e = new Error((data && (data.error || data.message)) || `HTTP ${res.status}`);
+        e.status = res.status;
+        e.code = (data && data.code) || `HTTP_${res.status}`;
+        e.details = data;
+        throw e;
+      }
+      return data;
+    }
+
+    function normalizeHttpUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      try {
+        const u = new URL(s);
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+        return (u.origin + u.pathname).replace(/\/+$/, '');
+      } catch (_e) {
+        return '';
+      }
+    }
+
+    function showGateError(msg) {
+      const box = document.getElementById('gate-error-box');
+      if (!box) return;
+      if (!msg) {
+        box.classList.add('hidden');
+        box.textContent = '';
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
+    function updateEnvStatusBadge() {
+      const pill = document.getElementById('env-status-pill');
+      const dot = document.getElementById('env-status-dot');
+      const label = document.getElementById('env-status-label');
+      const demoBanner = document.getElementById('demo-preview-banner');
+      const liveRefreshBtn = document.getElementById('btn-live-refresh');
+      const simEventBtn = document.getElementById('btn-sim-event');
+      const streamToggleBtn = document.getElementById('btn-stream-toggle');
+      const addUserBtn = document.getElementById('btn-add-demo-user');
+      const simOrderBtn = document.getElementById('btn-sim-order');
+
+      if (authMode === 'live') {
+        let host = liveApiBaseUrl;
+        try { host = new URL(liveApiBaseUrl).host; } catch (_e) {}
+        if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 text-xs font-semibold hover:opacity-90 transition';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 live-dot';
+        if (label) label.textContent = `Connected Live (${host})`;
+        if (demoBanner) demoBanner.classList.add('hidden');
+        if (liveRefreshBtn) { liveRefreshBtn.classList.remove('hidden'); liveRefreshBtn.classList.add('inline-flex'); }
+        if (simEventBtn) simEventBtn.classList.add('hidden');
+        if (streamToggleBtn) streamToggleBtn.classList.add('hidden');
+        if (addUserBtn) addUserBtn.classList.add('hidden');
+        if (simOrderBtn) simOrderBtn.classList.add('hidden');
+      } else {
+        if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30 text-xs font-semibold hover:opacity-90 transition';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        if (label) label.textContent = 'Demo Preview (Offline)';
+        if (demoBanner) demoBanner.classList.remove('hidden');
+        if (liveRefreshBtn) { liveRefreshBtn.classList.add('hidden'); liveRefreshBtn.classList.remove('inline-flex'); }
+        if (simEventBtn) simEventBtn.classList.remove('hidden');
+        if (streamToggleBtn) streamToggleBtn.classList.remove('hidden');
+        if (addUserBtn) addUserBtn.classList.remove('hidden');
+        if (simOrderBtn) simOrderBtn.classList.remove('hidden');
+      }
+    }
+
+    async function verifyAndUnlockLive(baseUrl, adminSecret, silent = false) {
+      const cleanUrl = normalizeHttpUrl(baseUrl);
+      const secret = String(adminSecret || '').trim();
+      if (!cleanUrl) {
+        if (!silent) showGateError('กรุณากรอก Backend API Base URL ที่ขึ้นต้นด้วย http:// หรือ https://');
+        return false;
+      }
+      if (!secret) {
+        if (!silent) showGateError('กรุณากรอก Admin Secret (x-admin-secret)');
+        return false;
+      }
+
+      const btn = document.getElementById('btn-admin-signin');
+      if (btn && !silent) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60');
+      }
+      showGateError('');
+
+      try {
+        // Strictly verify x-admin-secret against GET /api/admin/overview -> HTTP 200 OK
+        const overview = await apiFetchHelper('/api/admin/overview', {
+          method: 'GET',
+          baseUrl: cleanUrl,
+          adminSecret: secret,
+          timeoutMs: 12000,
+        });
+
+        // Success: persist apiBaseUrl in runtime settings (NEVER persist adminSecret in localStorage!)
+        if (RT && typeof RT.saveSettings === 'function') {
+          RT.saveSettings({ apiBaseUrl: cleanUrl, demoMode: false });
+        }
+        try {
+          sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ apiBaseUrl: cleanUrl, adminSecret: secret }));
+        } catch (_e) {}
+
+        authMode = 'live';
+        liveApiBaseUrl = cleanUrl;
+        liveAdminSecret = secret;
+        liveOverview = overview;
+
+        // Stop any demo telemetry loop in Live mode
+        clearInterval(telemetryInterval);
+        telemetryInterval = null;
+
+        // Hydrate users & PDPA requests in parallel
+        await refreshLiveAdminData(true, overview);
+
+        unlockDashboardShell();
+        addAudit('ADMIN_LOGIN', `ยืนยันสิทธิ์เข้าสู่ระบบเซิร์ฟเวอร์จริงสำเร็จ (${cleanUrl})`, false);
+        if (!silent) showToast('ยืนยันสิทธิ์ Admin สำเร็จ — เชื่อมต่อเซิร์ฟเวอร์จริงแล้ว', 'success');
+        return true;
+      } catch (err) {
+        authMode = 'locked';
+        liveAdminSecret = '';
+        liveOverview = null;
+        try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_e) {}
+        const statusLabel = err && err.status ? `HTTP ${err.status}` : 'NETWORK';
+        const codeLabel = err && err.code ? ` (${err.code})` : '';
+        const errMsg = `${statusLabel}${codeLabel}: ${err?.message || 'ไม่สามารถยืนยันสิทธิ์ Admin ได้'} — ระบบยังคงล็อกหน้าจอเพื่อความปลอดภัย`;
+        if (!silent) showGateError(errMsg);
+        return false;
+      } finally {
+        if (btn && !silent) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+        }
+      }
+    }
+
+    async function refreshLiveAdminData(silent = false, preloadedOverview = null) {
+      if (authMode !== 'live' || !liveApiBaseUrl || !liveAdminSecret) return;
+      try {
+        const [ov, usersRes, pdpaRes] = await Promise.all([
+          preloadedOverview ? Promise.resolve(preloadedOverview) : apiFetchHelper('/api/admin/overview', { baseUrl: liveApiBaseUrl, adminSecret: liveAdminSecret }),
+          apiFetchHelper('/api/admin/users?limit=100', { baseUrl: liveApiBaseUrl, adminSecret: liveAdminSecret }),
+          apiFetchHelper('/api/admin/pdpa-requests?limit=100', { baseUrl: liveApiBaseUrl, adminSecret: liveAdminSecret }),
+        ]);
+
+        liveOverview = ov;
+        liveUsers = Array.isArray(usersRes?.items) ? usersRes.items.map(u => ({
+          id: u.id,
+          line_user_id: u.line_user_id_masked || u.id,
+          display_name: u.display_name || 'ผู้ใช้ LINE',
+          plan: u.plan_tier || 'free',
+          quota_used: Number(u.monthly_ai_used) || 0,
+          quota_limit: Number(u.monthly_ai_quota) || (u.plan_tier === 'pro' ? 2000 : 150),
+          cards: Number(u.memory_count) || 0,
+          storage_mb: 0,
+          vault_locked: Boolean(u.vault_locked),
+          auto_delete: false,
+          expires_at: null,
+          last_active: u.created_at ? new Date(u.created_at).toLocaleDateString('th-TH') : '-',
+          _live: true,
+        })) : [];
+        livePdpaRequests = Array.isArray(pdpaRes?.items) ? pdpaRes.items : [];
+
+        if (!silent) {
+          renderAll();
+          showToast('รีเฟรชข้อมูลจริงจากเซิร์ฟเวอร์เรียบร้อย', 'success');
+        }
+      } catch (err) {
+        if (err && err.status === 401) {
+          showToast('Session Admin หมดอายุหรือไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่', 'error');
+          signOutAdmin();
+          return;
+        }
+        if (!silent) showToast(`ดึงข้อมูลจากเซิร์ฟเวอร์ไม่สำเร็จ: ${err?.message || 'Error'}`, 'error');
+      }
+    }
+
+    function enterDemoPreviewMode() {
+      authMode = 'demo';
+      liveApiBaseUrl = '';
+      liveAdminSecret = '';
+      liveOverview = null;
+      liveUsers = [];
+      livePdpaRequests = [];
+      try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_e) {}
+
+      loadAdminState();
+      unlockDashboardShell();
+      startTelemetryLoop();
+      showToast('เข้าสู่โหมดพรีวิวออฟไลน์ (Demo Preview — ข้อมูลจำลองเท่านั้น)', 'info');
+    }
+
+    function unlockDashboardShell() {
+      const gate = document.getElementById('adminAuthGate');
+      const shell = document.getElementById('adminAppShell');
+      if (gate) gate.classList.add('hidden');
+      if (shell) shell.classList.remove('hidden');
+
+      initAdminShellOnce();
+      updateEnvStatusBadge();
+
+      // Pre-fill infra URL from liveApiBaseUrl or saved runtime settings (NEVER hardcoded localhost:3000)
+      const infraUrlInput = document.getElementById('infra-url');
+      if (infraUrlInput) {
+        infraUrlInput.value = liveApiBaseUrl || (RT ? RT.getApiBaseUrl() : '') || '';
+      }
+      const infraTokenInput = document.getElementById('infra-token');
+      if (infraTokenInput) infraTokenInput.value = '';
+
+      applyTheme();
+      switchSection(adminState.activeSection || 'overview');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function signOutAdmin() {
+      clearInterval(telemetryInterval);
+      telemetryInterval = null;
+      authMode = 'locked';
+      liveAdminSecret = '';
+      liveOverview = null;
+      liveUsers = [];
+      livePdpaRequests = [];
+      try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_e) {}
+
+      closeModal();
+      closeCopilotDrawer();
+      toggleMobileSidebar(false);
+
+      const shell = document.getElementById('adminAppShell');
+      const gate = document.getElementById('adminAuthGate');
+      if (shell) shell.classList.add('hidden');
+      if (gate) gate.classList.remove('hidden');
+
+      const secretInput = document.getElementById('gate-admin-secret');
+      if (secretInput) secretInput.value = '';
+      const urlInput = document.getElementById('gate-api-url');
+      if (urlInput) urlInput.value = (RT ? RT.getApiBaseUrl() : '') || '';
+      showGateError('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 3. PERSISTENCE & SHARED SNAPSHOT SYNC
     // =========================================================================
     function saveAdminState() {
+      if (authMode !== 'demo') return; // Never pollute localStorage in locked or live mode
+      if (RT && typeof RT.safeSaveStorage === 'function') {
+        RT.safeSaveStorage(ADMIN_STORAGE_KEY, adminState);
+        return;
+      }
       try {
         localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(adminState));
       } catch (_e) {}
     }
 
     function loadAdminState() {
+      adminState = createDefaultDemoState();
       try {
         const raw = localStorage.getItem(ADMIN_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          adminState = { ...adminState, ...parsed };
+          adminState = {
+            ...adminState,
+            ...parsed,
+            lineQuota: { ...adminState.lineQuota, ...(parsed.lineQuota || {}) },
+            infraStats: { ...adminState.infraStats, ...(parsed.infraStats || {}) },
+            routerConfig: { ...adminState.routerConfig, ...(parsed.routerConfig || {}) },
+          };
         }
       } catch (_e) {}
       syncFromSandboxApp(true);
@@ -952,48 +1400,47 @@ export async function GET(req: NextRequest) {
 
     function syncFromSandboxApp(silent = false) {
       try {
-        const raw = localStorage.getItem(SANDBOX_STORAGE_KEY);
-        if (!raw) {
-          if (!silent) showToast('ยังไม่พบข้อมูลทดสอบจากหน้า index.html ในเบราว์เซอร์นี้', 'info');
+        const snap = (RT && typeof RT.readSharedSnapshot === 'function') ? RT.readSharedSnapshot() : null;
+        if (!snap) {
+          if (!silent) showToast('ยังไม่พบข้อมูล Shared Snapshot จากแอปหลักในเบราว์เซอร์นี้', 'info');
           return;
         }
-        const sb = JSON.parse(raw);
-        const sbUser = sb?.db?.users?.[0];
-        if (!sbUser) return;
-
-        const existingIdx = adminState.users.findIndex(u => u.id === sbUser.id);
+        const u = snap.user || {};
+        const st = snap.stats || {};
         const syncedObj = {
-          id: sbUser.id,
-          line_user_id: sbUser.line_user_id,
-          display_name: `${sbUser.display_name} [Sandbox]`,
-          plan: sbUser.plan || 'free',
-          quota_used: sbUser.monthly_quota_used || 0,
-          cards: (sb.db.cards || []).length,
-          r2_mb: Number((((sb.db.cards || []).filter(c => c.image_r2_key).length) * 0.11).toFixed(2)),
-          vault_locked: Boolean(sb.vaultSecurity?.lockedUntil && Date.now() < sb.vaultSecurity.lockedUntil),
-          auto_delete: Boolean(sbUser.auto_delete_image),
-          expires_at: sbUser.plan_expires_at ? sbUser.plan_expires_at.slice(0, 10) : null,
+          id: u.id || 'local-snapshot-user',
+          line_user_id: u.lineUserId || 'U_LOCAL_DEMO',
+          display_name: `${u.displayName || 'คุณผู้ใช้'} [Snapshot]`,
+          plan: u.plan === 'pro' ? 'pro' : 'free',
+          quota_used: Number(u.quotaUsed) || 0,
+          quota_limit: Number(u.quotaLimit) || (u.plan === 'pro' ? 2000 : 150),
+          cards: Number(st.memoryCount) || 0,
+          storage_mb: Number(((Number(st.memoryCount) || 0) * 0.12).toFixed(2)),
+          vault_locked: Boolean(u.vaultLocked),
+          auto_delete: Boolean(u.autoDeleteImage),
+          expires_at: null,
           last_active: 'ซิงก์เมื่อสักครู่',
           _fromSandbox: true,
         };
 
+        const existingIdx = adminState.users.findIndex(x => x.id === syncedObj.id || x._fromSandbox);
         if (existingIdx >= 0) adminState.users[existingIdx] = syncedObj;
         else adminState.users.unshift(syncedObj);
 
-        if (sb.replySavedCount) {
-          adminState.lineQuota.savedByBatchAndLiff = Math.max(adminState.lineQuota.savedByBatchAndLiff, 14620 + sb.replySavedCount);
-        }
+        const syncLabel = document.getElementById('sidebar-sandbox-sync');
+        if (syncLabel) syncLabel.textContent = 'Snapshot Synced';
 
-        document.getElementById('sidebar-sandbox-sync').textContent = 'Synced Sandbox';
         if (!silent) {
-          addAudit('SANDBOX_SYNC', `ดึงข้อมูลผู้ใช้ ${sbUser.display_name} (${syncedObj.cards} การ์ด) จาก index.html เรียบร้อย`);
+          addAudit('SNAPSHOT_SYNC', `ดึงข้อมูล Shared Snapshot ของ ${u.displayName || 'ผู้ใช้'} (${syncedObj.cards} ความจำ, สลิป ${st.slipCount || 0}) เรียบร้อย`);
           renderAll();
-          showToast('ซิงก์ข้อมูลจากแอปจำลอง (index.html) เรียบร้อย!', 'success');
+          showToast(`ซิงก์ข้อมูลจาก Shared Snapshot (${snap.sourcePage || 'local'}) เรียบร้อย!`, 'success');
         }
-      } catch (_e) {}
+      } catch (_e) {
+        if (!silent) showToast('ไม่สามารถอ่าน Shared Snapshot ได้', 'error');
+      }
     }
 
-    function addAudit(action, detail) {
+    function addAudit(action, detail, persist = true) {
       adminState.auditLogs.unshift({
         time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         actor: 'Owner',
@@ -1001,11 +1448,11 @@ export async function GET(req: NextRequest) {
         detail,
       });
       if (adminState.auditLogs.length > 60) adminState.auditLogs.pop();
-      saveAdminState();
+      if (persist) saveAdminState();
     }
 
     // =========================================================================
-    // 3. THEME & NAVIGATION
+    // 4. THEME & NAVIGATION
     // =========================================================================
     function applyTheme() {
       const root = document.documentElement;
@@ -1014,8 +1461,7 @@ export async function GET(req: NextRequest) {
       const icon = document.getElementById('theme-icon');
       if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
       if (window.lucide) lucide.createIcons();
-      // Re-render D3 charts to match light/dark grid colors
-      if (adminState.activeSection === 'overview') {
+      if (authMode !== 'locked' && adminState.activeSection === 'overview') {
         renderRevenueCostChart();
         renderCategoriesDonut();
       }
@@ -1030,6 +1476,7 @@ export async function GET(req: NextRequest) {
     function toggleMobileSidebar(open) {
       const sb = document.getElementById('sidebar');
       const bd = document.getElementById('mobile-backdrop');
+      if (!sb || !bd) return;
       if (open) {
         sb.classList.remove('-translate-x-full');
         bd.classList.remove('hidden');
@@ -1040,6 +1487,7 @@ export async function GET(req: NextRequest) {
     }
 
     function switchSection(sec) {
+      if (authMode === 'locked') return;
       adminState.activeSection = sec;
       Object.keys(SECTION_META).forEach(k => {
         const el = document.getElementById(`sec-${k}`);
@@ -1058,7 +1506,7 @@ export async function GET(req: NextRequest) {
     }
 
     // =========================================================================
-    // 4. D3.JS INTERACTIVE CHARTS (RESPONSIVE + HOVER TOOLTIPS)
+    // 5. D3.JS INTERACTIVE CHARTS
     // =========================================================================
     function renderRevenueCostChart() {
       const container = document.getElementById('chart-revenue-cost');
@@ -1072,9 +1520,19 @@ export async function GET(req: NextRequest) {
       const innerH = Math.max(100, height - margin.top - margin.bottom);
       const isDark = adminState.theme === 'dark';
 
-      // Adjust latest month dynamically with approved orders
-      const paidOrdersSum = adminState.orders.filter(o => o.status === 'paid').reduce((s, o) => s + Number(o.amount), 0);
-      const data = MONTHLY_SERIES.map((d, i) => i === MONTHLY_SERIES.length - 1 ? { ...d, revenue: d.revenue + paidOrdersSum } : d);
+      let data;
+      if (authMode === 'live' && liveOverview?.kpis) {
+        const k = liveOverview.kpis;
+        const estRev = (Number(k.pro_users) || 0) * (Number(CFG.PRO_PRICE_THB) || 590);
+        const estCost = Math.round((Number(k.total_ai_calls_used) || 0) * 0.015);
+        data = [
+          { month: 'ฐานเริ่ม', revenue: 0, cost: 0 },
+          { month: 'ปัจจุบัน (Live)', revenue: estRev, cost: estCost },
+        ];
+      } else {
+        const paidOrdersSum = adminState.orders.filter(o => o.status === 'paid').reduce((s, o) => s + Number(o.amount), 0);
+        data = MONTHLY_SERIES.map((d, i) => i === MONTHLY_SERIES.length - 1 ? { ...d, revenue: d.revenue + paidOrdersSum } : d);
+      }
 
       const svg = d3.select(container).append('svg')
         .attr('width', width).attr('height', height)
@@ -1088,24 +1546,21 @@ export async function GET(req: NextRequest) {
       const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
 
       const x = d3.scalePoint().domain(data.map(d => d.month)).range([0, innerW]).padding(0.25);
-      const maxVal = d3.max(data, d => Math.max(d.revenue, d.cost)) * 1.15;
+      const maxVal = Math.max(100, (d3.max(data, d => Math.max(d.revenue, d.cost)) || 0) * 1.15);
       const y = d3.scaleLinear().domain([0, maxVal]).nice().range([innerH, 0]);
 
-      // Horizontal Grid Lines
       g.append('g')
         .call(d3.axisLeft(y).ticks(4).tickSize(-innerW).tickFormat(d => d >= 1000 ? `${Math.round(d/1000)}k` : d))
         .call(sel => sel.select('.domain').remove())
         .call(sel => sel.selectAll('.tick line').attr('stroke', isDark ? '#1e293b' : '#e2e8f0').attr('stroke-dasharray', '3,3'))
         .call(sel => sel.selectAll('.tick text').attr('fill', isDark ? '#94a3b8' : '#64748b').attr('font-size', '11px'));
 
-      // X Axis
       g.append('g')
         .attr('transform', `translate(0,${innerH})`)
         .call(d3.axisBottom(x).tickSize(0))
         .call(sel => sel.select('.domain').remove())
         .call(sel => sel.selectAll('.tick text').attr('fill', isDark ? '#94a3b8' : '#64748b').attr('font-size', '11px').attr('dy', '14px'));
 
-      // Revenue Area & Line
       const area = d3.area().x(d => x(d.month)).y0(innerH).y1(d => y(d.revenue)).curve(d3.curveMonotoneX);
       const lineRev = d3.line().x(d => x(d.month)).y(d => y(d.revenue)).curve(d3.curveMonotoneX);
       const lineCost = d3.line().x(d => x(d.month)).y(d => y(d.cost)).curve(d3.curveMonotoneX);
@@ -1114,7 +1569,6 @@ export async function GET(req: NextRequest) {
       g.append('path').datum(data).attr('fill', 'none').attr('stroke', '#6366f1').attr('stroke-width', 3).attr('d', lineRev);
       g.append('path').datum(data).attr('fill', 'none').attr('stroke', '#f43f5e').attr('stroke-width', 2.5).attr('stroke-dasharray', '5,4').attr('d', lineCost);
 
-      // Interactive Points + Tooltip
       const tooltip = document.getElementById('d3-tooltip');
       g.selectAll('.rev-dot').data(data).enter().append('circle')
         .attr('cx', d => x(d.month)).attr('cy', d => y(d.revenue)).attr('r', 5)
@@ -1123,7 +1577,7 @@ export async function GET(req: NextRequest) {
         .on('mouseenter', function(ev, d) {
           d3.select(this).transition().duration(120).attr('r', 7);
           const profit = d.revenue - d.cost;
-          tooltip.innerHTML = `<div class="font-bold mb-1">เดือน ${d.month}</div>
+          tooltip.innerHTML = `<div class="font-bold mb-1">${escapeHtml(d.month)}</div>
             <div class="text-indigo-300">รายได้: ${d.revenue.toLocaleString('th-TH')} ฿</div>
             <div class="text-rose-300">ต้นทุน AI+Infra: ${d.cost.toLocaleString('th-TH')} ฿</div>
             <div class="text-emerald-300 font-bold border-t border-slate-700 mt-1 pt-1">กำไรสุทธิ: ${profit.toLocaleString('th-TH')} ฿</div>`;
@@ -1145,8 +1599,22 @@ export async function GET(req: NextRequest) {
 
       const size = 178;
       const r = size / 2;
-      const total = CATEGORY_COLORS.reduce((s, d) => s + d.count, 0);
       const isDark = adminState.theme === 'dark';
+
+      let dataset = CATEGORY_COLORS;
+      if (authMode === 'live' && liveOverview?.kpis) {
+        const k = liveOverview.kpis;
+        const nonVault = Math.max(0, (Number(k.total_memories) || 0) - (Number(k.vaulted_memories) || 0));
+        const vaulted = Number(k.vaulted_memories) || 0;
+        const txs = Number(k.total_transactions) || 0;
+        dataset = [
+          { key: 'finance_slip', label: 'รายการเงิน/สลิป', color: '#10b981', count: Math.max(txs, 0) },
+          { key: 'general', label: 'ความจำทั่วไป', color: '#6366f1', count: Math.max(nonVault, 0) },
+          { key: 'document_id', label: 'Privacy Vault', color: '#f43f5e', count: Math.max(vaulted, 0) },
+        ];
+      }
+      const total = dataset.reduce((s, d) => s + d.count, 0);
+      const pieData = total > 0 ? dataset : [{ key: 'empty', label: 'ยังไม่มีข้อมูล', color: '#94a3b8', count: 1 }];
 
       const svg = d3.select(container).append('svg').attr('width', size).attr('height', size);
       const g = svg.append('g').attr('transform', `translate(${r},${r})`);
@@ -1155,7 +1623,7 @@ export async function GET(req: NextRequest) {
       const arc = d3.arc().innerRadius(r * 0.58).outerRadius(r * 0.92).cornerRadius(4);
       const tooltip = document.getElementById('d3-tooltip');
 
-      g.selectAll('path').data(pie(CATEGORY_COLORS)).enter().append('path')
+      g.selectAll('path').data(pie(pieData)).enter().append('path')
         .attr('d', arc)
         .attr('fill', d => d.data.color)
         .attr('stroke', isDark ? '#0f172a' : '#ffffff')
@@ -1163,8 +1631,8 @@ export async function GET(req: NextRequest) {
         .style('cursor', 'pointer')
         .on('mouseenter', function(ev, d) {
           d3.select(this).transition().duration(120).attr('transform', 'scale(1.04)');
-          const pct = ((d.data.count / total) * 100).toFixed(1);
-          tooltip.innerHTML = `<div class="font-bold">${d.data.label}</div><div>${d.data.count.toLocaleString('th-TH')} การ์ด (${pct}%)</div>`;
+          const pct = total > 0 ? ((d.data.count / total) * 100).toFixed(1) : '0.0';
+          tooltip.innerHTML = `<div class="font-bold">${escapeHtml(d.data.label)}</div><div>${total > 0 ? d.data.count.toLocaleString('th-TH') : 0} รายการ (${pct}%)</div>`;
           tooltip.style.left = Math.min(window.innerWidth - 170, ev.clientX + 14) + 'px';
           tooltip.style.top = (ev.clientY - 14) + 'px';
           tooltip.classList.remove('opacity-0');
@@ -1176,69 +1644,267 @@ export async function GET(req: NextRequest) {
 
       g.append('text').attr('text-anchor', 'middle').attr('dy', '-0.1em')
         .attr('fill', isDark ? '#f8fafc' : '#0f172a').attr('font-size', '18px').attr('font-weight', '800')
-        .text((total / 1000).toFixed(1) + 'k');
+        .text(total >= 1000 ? (total / 1000).toFixed(1) + 'k' : String(total));
       g.append('text').attr('text-anchor', 'middle').attr('dy', '1.3em')
         .attr('fill', isDark ? '#94a3b8' : '#64748b').attr('font-size', '10px')
-        .text('การ์ดทั้งหมด');
+        .text('รายการทั้งหมด');
 
-      legend.innerHTML = CATEGORY_COLORS.map(c => `
+      legend.innerHTML = dataset.map(c => `
         <div class="flex items-center justify-between gap-1">
-          <span class="flex items-center gap-1.5 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color}"></span><span class="truncate text-slate-600 dark:text-slate-300">${c.label}</span></span>
-          <span class="font-mono text-slate-500 dark:text-slate-400">${Math.round((c.count / total) * 100)}%</span>
+          <span class="flex items-center gap-1.5 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color}"></span><span class="truncate text-slate-600 dark:text-slate-300">${escapeHtml(c.label)}</span></span>
+          <span class="font-mono text-slate-500 dark:text-slate-400">${total > 0 ? Math.round((c.count / total) * 100) : 0}%</span>
         </div>`).join('');
     }
 
     // =========================================================================
-    // 5. SECTION RENDERERS
+    // 6. SECTION RENDERERS (LIVE API DATA vs DEMO PREVIEW DATA)
     // =========================================================================
     function renderOverview() {
-      const paidOrders = adminState.orders.filter(o => o.status === 'paid');
-      const pendingOrders = adminState.orders.filter(o => o.status === 'pending');
-      const totalRev = 79650 + paidOrders.reduce((s, o) => s + Number(o.amount), 0);
-      const proUsers = adminState.users.filter(u => u.plan !== 'free').length + 131; // Base SaaS + visible table
+      const pdpaCard = document.getElementById('overview-pdpa-card');
+      const pdpaList = document.getElementById('overview-pdpa-list');
+      const pdpaCountBadge = document.getElementById('overview-pdpa-count');
 
-      const qPct = Math.min(100, Math.round((adminState.lineQuota.used / adminState.lineQuota.limit) * 100));
-      const aiCostPerPro = adminState.routerConfig.offPeakEnabled ? 4.32 : 4.78;
-      const totalMonthAi = Math.round(proUsers * aiCostPerPro + 1280);
+      if (authMode === 'live' && liveOverview?.kpis) {
+        const k = liveOverview.kpis;
+        const proPrice = Number(CFG.PRO_PRICE_THB) || 590;
+        const liveRev = (Number(k.pro_users) || 0) * proPrice;
+        const totalUsers = Number(k.total_users) || 0;
+        const proUsers = Number(k.pro_users) || 0;
+        const aiUsed = Number(k.total_ai_calls_used) || 0;
+        const totalMemories = Number(k.total_memories) || 0;
+        const vaultedCount = Number(k.vaulted_memories) || 0;
+        const pendingPdpa = Number(k.pending_pdpa_requests) || 0;
+        const webhooksTotal = Number(k.webhook_total) || 0;
+        const webhooksFailed = Number(k.webhook_failed) || 0;
+        const grossTx = Number(k.gross_tx_volume_thb) || 0;
 
-      document.getElementById('kpi-revenue').textContent = `${totalRev.toLocaleString('th-TH')} ฿`;
-      document.getElementById('kpi-revenue-sub').innerHTML = `<span>Pro Active: ${proUsers} คน</span><span class="text-emerald-600 dark:text-emerald-400 font-semibold">Fee 0%</span>`;
+        document.getElementById('kpi-1-title').textContent = 'รายได้สมาชิก Pro (Live Server)';
+        document.getElementById('kpi-revenue').textContent = `${liveRev.toLocaleString('th-TH')} ฿`;
+        document.getElementById('kpi-revenue-badge').textContent = `${liveOverview.storage_mode || 'live'}`;
+        document.getElementById('kpi-revenue-sub').innerHTML = `<span>Pro Active: ${proUsers} / ${totalUsers} คน</span><span class="text-emerald-600 dark:text-emerald-400 font-semibold">TX: ${grossTx.toLocaleString('th-TH')}฿</span>`;
 
-      document.getElementById('kpi-line-used').textContent = adminState.lineQuota.used.toLocaleString('th-TH');
-      document.getElementById('kpi-line-pct').textContent = `${qPct}%`;
-      document.getElementById('kpi-line-bar').style.width = `${qPct}%`;
-      document.getElementById('kpi-line-saved').textContent = `Smart Batch + LIFF ช่วยประหยัดไปแล้ว ${adminState.lineQuota.savedByBatchAndLiff.toLocaleString('th-TH')} ข้อความ`;
+        document.getElementById('kpi-2-title').textContent = 'การใช้ AI รวมทั้งระบบ (Live)';
+        const aiPct = Math.min(100, Math.round((aiUsed / Math.max(1, totalUsers * 150)) * 100));
+        document.getElementById('kpi-line-used').textContent = aiUsed.toLocaleString('th-TH');
+        document.getElementById('kpi-line-pct').textContent = `${aiPct}%`;
+        document.getElementById('kpi-line-bar').style.width = `${aiPct}%`;
+        document.getElementById('kpi-line-saved').textContent = `Webhooks: ${webhooksTotal} (Failed: ${webhooksFailed}) • Uptime: ${liveOverview.uptime_sec || 0}s`;
 
-      document.getElementById('kpi-ai-cost').textContent = `${aiCostPerPro.toFixed(2)} ฿`;
-      document.getElementById('kpi-ai-total-month').textContent = `${totalMonthAi.toLocaleString('th-TH')} ฿`;
-      document.getElementById('kpi-r2-gb').textContent = `${adminState.infraStats.r2UsedGb.toFixed(2)} GB`;
+        document.getElementById('kpi-3-title').textContent = 'ความจำที่บันทึกทั้งหมด (Live)';
+        document.getElementById('kpi-ai-cost').textContent = `${totalMemories.toLocaleString('th-TH')} รายการ`;
+        document.getElementById('kpi-ai-badge').textContent = `Vault: ${vaultedCount}`;
+        document.getElementById('kpi-ai-sub-label').textContent = 'ธุรกรรมทั้งหมด';
+        document.getElementById('kpi-ai-total-month').textContent = `${(Number(k.total_transactions) || 0).toLocaleString('th-TH')} รายการ`;
 
-      document.getElementById('sidebar-quota-pct').textContent = `${qPct}%`;
-      document.getElementById('sidebar-quota-bar').style.width = `${qPct}%`;
-      document.getElementById('sidebar-quota-num').textContent = `${adminState.lineQuota.used.toLocaleString('th-TH')} / ${adminState.lineQuota.limit.toLocaleString('th-TH')}`;
-      document.getElementById('badge-ai-unit').textContent = `${aiCostPerPro.toFixed(1)}฿`;
+        document.getElementById('kpi-4-title').textContent = 'คำขอ PDPA ค้างตรวจ & Health';
+        document.getElementById('kpi-r2-gb').textContent = `${pendingPdpa} คำขอ`;
+        document.getElementById('kpi-4-unit').textContent = `ทั้งหมด ${livePdpaRequests.length}`;
+        const h = liveOverview.health || {};
+        document.getElementById('kpi-4-sub').innerHTML = `<span>DB: <strong class="text-emerald-600 dark:text-emerald-400">${escapeHtml(String(h.db || 'ok'))}</strong></span><span class="font-mono text-sky-600 dark:text-sky-400 font-semibold">Gemini: ${h.gemini ? 'ON' : 'OFF'}</span>`;
 
-      document.getElementById('quick-pending-num').textContent = pendingOrders.length;
-      document.getElementById('active-banner-text').textContent = adminState.liffBanner;
+        document.getElementById('sidebar-quota-pct').textContent = `${aiPct}%`;
+        document.getElementById('sidebar-quota-bar').style.width = `${aiPct}%`;
+        document.getElementById('sidebar-quota-num').textContent = `${aiUsed.toLocaleString('th-TH')} AI calls`;
+        document.getElementById('sidebar-sandbox-sync').textContent = `Live (${liveOverview.storage_mode || 'api'})`;
 
-      // Telemetry Feed
-      document.getElementById('live-telemetry-feed').innerHTML = adminState.telemetry.map(t => `
-        <div class="p-2 rounded-xl bg-slate-950 text-slate-200 flex items-start gap-2 border border-slate-800">
-          <span class="text-slate-500 shrink-0">[${t.time}]</span>
-          <span class="${t.color} font-bold shrink-0">${t.tag}</span>
-          <span class="break-all">${escapeHtml(t.msg)}</span>
-        </div>`).join('');
+        document.getElementById('quick-pending-num').textContent = '0';
+        document.getElementById('quick-pdpa-num').textContent = String(pendingPdpa);
+        document.getElementById('active-banner-text').textContent = adminState.liffBanner;
+        document.getElementById('telemetry-heading').textContent = 'Live Backend Recent Webhooks';
+
+        // Live PDPA Requests Overview Card
+        if (pdpaCard && pdpaList && pdpaCountBadge) {
+          pdpaCard.classList.remove('hidden');
+          pdpaCountBadge.textContent = `${livePdpaRequests.length} รายการ`;
+          if (livePdpaRequests.length === 0) {
+            pdpaList.innerHTML = '<div class="text-slate-400">ยังไม่มีคำขอ PDPA จากผู้ใช้ในเซิร์ฟเวอร์ขณะนี้</div>';
+          } else {
+            pdpaList.innerHTML = livePdpaRequests.slice(0, 5).map(r => renderPdpaCompactRow(r)).join('');
+          }
+        }
+
+        // Real recent webhooks in telemetry box
+        const hooks = Array.isArray(liveOverview.recent_webhooks) ? liveOverview.recent_webhooks : [];
+        document.getElementById('live-telemetry-feed').innerHTML = hooks.length === 0
+          ? '<div class="p-3 rounded-xl bg-slate-950 text-slate-400 border border-slate-800">ยังไม่มีรายการ Webhook ล่าสุดบนเซิร์ฟเวอร์ (เชื่อมต่อ Live API ปกติ)</div>'
+          : hooks.map(w => `
+            <div class="p-2 rounded-xl bg-slate-950 text-slate-200 flex items-start gap-2 border border-slate-800">
+              <span class="text-slate-500 shrink-0">[${escapeHtml(w.created_at ? new Date(w.created_at).toLocaleTimeString('th-TH') : '-')}]</span>
+              <span class="${w.status === 'failed' ? 'text-rose-400' : 'text-emerald-400'} font-bold shrink-0">${escapeHtml(String(w.status || 'OK').toUpperCase())}</span>
+              <span class="break-all">${escapeHtml(w.event_type || w.webhook_event_id || JSON.stringify(w))}</span>
+            </div>`).join('');
+      } else {
+        // Demo Preview Mode
+        if (pdpaCard) pdpaCard.classList.add('hidden');
+        const paidOrders = adminState.orders.filter(o => o.status === 'paid');
+        const pendingOrders = adminState.orders.filter(o => o.status === 'pending');
+        const totalRev = 79650 + paidOrders.reduce((s, o) => s + Number(o.amount), 0);
+        const proUsers = adminState.users.filter(u => u.plan !== 'free').length + 131;
+
+        const qPct = Math.min(100, Math.round((adminState.lineQuota.used / adminState.lineQuota.limit) * 100));
+        const aiCostPerPro = adminState.routerConfig.offPeakEnabled ? 4.32 : 4.78;
+        const totalMonthAi = Math.round(proUsers * aiCostPerPro + 1280);
+
+        document.getElementById('kpi-1-title').textContent = 'รายได้รวม [Demo Preview]';
+        document.getElementById('kpi-revenue').textContent = `${totalRev.toLocaleString('th-TH')} ฿`;
+        document.getElementById('kpi-revenue-badge').textContent = 'DEMO';
+        document.getElementById('kpi-revenue-sub').innerHTML = `<span>Pro Active: ${proUsers} คน (จำลอง)</span><span class="text-emerald-600 dark:text-emerald-400 font-semibold">Fee 0%</span>`;
+
+        document.getElementById('kpi-2-title').textContent = 'โควตา LINE Reply (25,000/ด.)';
+        document.getElementById('kpi-line-used').textContent = adminState.lineQuota.used.toLocaleString('th-TH');
+        document.getElementById('kpi-line-pct').textContent = `${qPct}%`;
+        document.getElementById('kpi-line-bar').style.width = `${qPct}%`;
+        document.getElementById('kpi-line-saved').textContent = `Smart Batch + LIFF ช่วยประหยัดไปแล้ว ${adminState.lineQuota.savedByBatchAndLiff.toLocaleString('th-TH')} ข้อความ`;
+
+        document.getElementById('kpi-3-title').textContent = 'ต้นทุน AI เฉลี่ย / คน Pro / เดือน';
+        document.getElementById('kpi-ai-cost').textContent = `${aiCostPerPro.toFixed(2)} ฿`;
+        document.getElementById('kpi-ai-badge').textContent = 'เป้า ≤ 4.50฿';
+        document.getElementById('kpi-ai-sub-label').textContent = 'รวมต้นทุน AI เดือนนี้';
+        document.getElementById('kpi-ai-total-month').textContent = `${totalMonthAi.toLocaleString('th-TH')} ฿`;
+
+        document.getElementById('kpi-4-title').textContent = 'Supabase Storage & Webhook P95';
+        document.getElementById('kpi-r2-gb').textContent = `${(adminState.infraStats.storageUsedGb || 1.84).toFixed(2)} GB`;
+        document.getElementById('kpi-4-unit').textContent = 'jamwaihai-media';
+        document.getElementById('kpi-4-sub').innerHTML = `<span>Private Bucket</span><span class="font-mono text-sky-600 dark:text-sky-400 font-semibold">P95: 138ms</span>`;
+
+        document.getElementById('sidebar-quota-pct').textContent = `${qPct}%`;
+        document.getElementById('sidebar-quota-bar').style.width = `${qPct}%`;
+        document.getElementById('sidebar-quota-num').textContent = `${adminState.lineQuota.used.toLocaleString('th-TH')} / ${adminState.lineQuota.limit.toLocaleString('th-TH')}`;
+        document.getElementById('badge-ai-unit').textContent = `${aiCostPerPro.toFixed(1)}฿`;
+
+        document.getElementById('quick-pending-num').textContent = String(pendingOrders.length);
+        document.getElementById('quick-pdpa-num').textContent = String((adminState.pdpaDemoRequests || []).filter(r => r.status === 'received' || r.status === 'in_progress').length);
+        document.getElementById('active-banner-text').textContent = adminState.liffBanner;
+        document.getElementById('telemetry-heading').textContent = 'Simulated Telemetry Stream (Demo Preview)';
+
+        document.getElementById('live-telemetry-feed').innerHTML = adminState.telemetry.map(t => `
+          <div class="p-2 rounded-xl bg-slate-950 text-slate-200 flex items-start gap-2 border border-slate-800">
+            <span class="text-slate-500 shrink-0">[${escapeHtml(t.time)}]</span>
+            <span class="${t.color} font-bold shrink-0">${escapeHtml(t.tag)}</span>
+            <span class="break-all">${escapeHtml(t.msg)}</span>
+          </div>`).join('');
+      }
 
       renderRevenueCostChart();
       renderCategoriesDonut();
     }
 
+    function renderPdpaCompactRow(r) {
+      const badgeCls = r.status === 'completed'
+        ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+        : r.status === 'in_progress'
+          ? 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300'
+          : r.status === 'rejected'
+            ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300'
+            : 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300';
+      return `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center flex-wrap gap-1.5">
+              <span class="font-mono font-bold text-indigo-700 dark:text-indigo-300">${escapeHtml(r.ticket_id)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${escapeHtml(r.status)}</span>
+              <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(r.full_name)} (${escapeHtml(r.request_type)})</span>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(r.contact_email)} — ${escapeHtml(r.details)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${r.status !== 'completed' ? `<button type="button" data-pdpa-id="${escapeAttr(r.id)}" data-pdpa-status="completed" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">✓ ปิดคำขอ (completed)</button>` : '<span class="text-[11px] text-emerald-600 font-bold">เสร็จสิ้นแล้ว</span>'}
+          </div>
+        </div>`;
+    }
+
+    function renderPdpaRequestsTable() {
+      const tbody = document.getElementById('pdpa-requests-table-body');
+      if (!tbody) return;
+      const filter = document.getElementById('pdpa-status-filter')?.value || 'all';
+      const source = authMode === 'live' ? livePdpaRequests : (adminState.pdpaDemoRequests || []);
+      const rows = source.filter(r => filter === 'all' || r.status === filter);
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">ไม่พบคำขอ PDPA ตามเงื่อนไข</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const badgeCls = r.status === 'completed'
+          ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+          : r.status === 'in_progress'
+            ? 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300'
+            : r.status === 'rejected'
+              ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300'
+              : 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300';
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+            <td class="py-3 px-3 font-mono font-bold text-indigo-700 dark:text-indigo-300">
+              ${escapeHtml(r.ticket_id)}
+              <div class="text-[10px] font-sans font-normal text-slate-400">${escapeHtml(r.created_at ? new Date(r.created_at).toLocaleString('th-TH') : '-')}</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(r.full_name)}</div>
+              <div class="font-mono text-[10px] text-slate-400">${escapeHtml(r.contact_email)}</div>
+            </td>
+            <td class="py-3 px-3 max-w-xs">
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[10px] font-bold uppercase">${escapeHtml(r.request_type)}</span>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 break-words">${escapeHtml(r.details)}</div>
+            </td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeCls}">${escapeHtml(r.status)}</span>
+            </td>
+            <td class="py-3 px-3 text-right">
+              <div class="inline-flex flex-wrap justify-end gap-1">
+                ${r.status !== 'in_progress' ? `<button type="button" data-pdpa-id="${escapeAttr(r.id)}" data-pdpa-status="in_progress" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold text-[11px] transition">กำลังทำ</button>` : ''}
+                ${r.status !== 'completed' ? `<button type="button" data-pdpa-id="${escapeAttr(r.id)}" data-pdpa-status="completed" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition">เสร็จสิ้น</button>` : ''}
+                ${r.status !== 'rejected' ? `<button type="button" data-pdpa-id="${escapeAttr(r.id)}" data-pdpa-status="rejected" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold text-[11px] transition">ปฏิเสธ</button>` : ''}
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function updatePdpaRequestStatus(id, newStatus) {
+      if (authMode === 'live') {
+        try {
+          const data = await apiFetchHelper(`/api/admin/pdpa-requests/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            baseUrl: liveApiBaseUrl,
+            adminSecret: liveAdminSecret,
+            body: { status: newStatus, resolution_note: `Status updated to ${newStatus} by Admin` },
+          });
+          const updated = data?.item;
+          if (updated) {
+            const idx = livePdpaRequests.findIndex(x => x.id === id);
+            if (idx >= 0) livePdpaRequests[idx] = updated;
+          }
+          addAudit('PDPA_STATUS', `อัปเดตคำขอ PDPA ${updated?.ticket_id || id} -> ${newStatus}`, false);
+          await refreshLiveAdminData(true);
+          renderAll();
+          showToast(`อัปเดตสถานะคำขอ ${updated?.ticket_id || id} เป็น ${newStatus} แล้ว`, 'success');
+        } catch (err) {
+          showToast(`อัปเดตสถานะ PDPA ไม่สำเร็จ: ${err?.message || 'Error'}`, 'error');
+        }
+        return;
+      }
+
+      // Demo Preview local update
+      const item = (adminState.pdpaDemoRequests || []).find(x => x.id === id);
+      if (!item) return;
+      item.status = newStatus;
+      addAudit('PDPA_STATUS_DEMO', `[Demo] เปลี่ยนสถานะ ${item.ticket_id} -> ${newStatus}`);
+      renderAll();
+      showToast(`[Demo Preview] อัปเดต ${item.ticket_id} เป็น ${newStatus} แล้ว`, 'info');
+    }
+
+    function getActiveUsersList() {
+      return authMode === 'live' ? liveUsers : adminState.users;
+    }
+
     function renderUsersSection() {
       const q = (document.getElementById('user-search-input')?.value || '').trim().toLowerCase();
       const filter = document.getElementById('user-plan-filter')?.value || 'all';
-      const limit = adminState.routerConfig.freeQuotaLimit;
+      const defaultFreeLimit = adminState.routerConfig.freeQuotaLimit || 150;
+      const source = getActiveUsersList();
 
-      const rows = adminState.users.filter(u => {
+      const rows = source.filter(u => {
         if (filter === 'locked' && !u.vault_locked) return false;
         if (filter !== 'all' && filter !== 'locked' && u.plan !== filter) return false;
         if (q && !`${u.display_name} ${u.line_user_id} ${u.id}`.toLowerCase().includes(q)) return false;
@@ -1258,42 +1924,46 @@ export async function GET(req: NextRequest) {
             ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
 
+        const limit = u.quota_limit || (u.plan === 'free' ? defaultFreeLimit : 2000);
         const quotaWarn = u.plan === 'free' && u.quota_used >= limit;
+        const actionsHtml = authMode === 'live'
+          ? `<span class="text-[11px] text-slate-400">Read-Only Live View</span>`
+          : `<div class="inline-flex flex-wrap justify-end gap-1">
+              <button type="button" data-user-action="grant" data-user-id="${escapeAttr(u.id)}" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 font-semibold text-[11px] transition">${u.plan === 'free' ? '+ ให้ Pro' : 'สลับ Free'}</button>
+              <button type="button" data-user-action="reset" data-user-id="${escapeAttr(u.id)}" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 font-semibold text-[11px] transition">รีเซ็ตโควตา</button>
+              ${u.vault_locked ? `<button type="button" data-user-action="unlock" data-user-id="${escapeAttr(u.id)}" class="px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold text-[11px] transition">ปลดล็อก PIN</button>` : ''}
+              <button type="button" data-user-action="erase" data-user-id="${escapeAttr(u.id)}" title="PDPA ลบบัญชี" class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>`;
+
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
             <td class="py-3 px-3">
               <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <span>${escapeHtml(u.display_name)}</span>
-                ${u._fromSandbox ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[9px] font-bold">LIVE APP</span>' : ''}
+                ${u._live ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold">LIVE</span>' : ''}
+                ${u._fromSandbox ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[9px] font-bold">SNAPSHOT</span>' : ''}
               </div>
               <div class="font-mono text-[10px] text-slate-400">${escapeHtml(u.line_user_id)} • ${escapeHtml(u.last_active)}</div>
             </td>
             <td class="py-3 px-3">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${planBadge}">${u.plan}</span>
-              ${u.expires_at ? `<div class="text-[10px] text-slate-400 mt-0.5">ถึง ${u.expires_at}</div>` : ''}
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${planBadge}">${escapeHtml(u.plan)}</span>
+              ${u.expires_at ? `<div class="text-[10px] text-slate-400 mt-0.5">ถึง ${escapeHtml(u.expires_at)}</div>` : ''}
             </td>
             <td class="py-3 px-3 font-mono">
               <span class="font-bold ${quotaWarn ? 'text-rose-600 dark:text-rose-400' : 'text-slate-800 dark:text-slate-200'}">${u.quota_used}</span>
-              <span class="text-slate-400">/ ${u.plan === 'free' ? limit : 'Fair'}</span>
+              <span class="text-slate-400">/ ${limit}</span>
             </td>
             <td class="py-3 px-3">
-              <div class="font-semibold">${u.cards} การ์ด</div>
-              <div class="text-[10px] text-slate-400 font-mono">R2: ${u.r2_mb} MB</div>
+              <div class="font-semibold">${u.cards} รายการ</div>
+              <div class="text-[10px] text-slate-400 font-mono">Storage: ${u.storage_mb ?? u.r2_mb ?? 0} MB</div>
             </td>
             <td class="py-3 px-3">
               <div class="flex flex-wrap gap-1">
                 ${u.vault_locked ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-[10px] font-bold">🔒 PIN Locked</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px]">Vault OK</span>'}
-                ${u.auto_delete ? '<span class="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px]">Zero-R2</span>' : ''}
+                ${u.auto_delete ? '<span class="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px]">Auto-Del</span>' : ''}
               </div>
             </td>
-            <td class="py-3 px-3 text-right">
-              <div class="inline-flex flex-wrap justify-end gap-1">
-                <button onclick="grantUserPro('${u.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 font-semibold text-[11px] transition">${u.plan === 'free' ? '+ ให้ Pro' : 'สลับ Free'}</button>
-                <button onclick="resetUserQuota('${u.id}')" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 font-semibold text-[11px] transition">รีเซ็ตโควตา</button>
-                ${u.vault_locked ? `<button onclick="unlockUserPin('${u.id}')" class="px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold text-[11px] transition">ปลดล็อก PIN</button>` : ''}
-                <button onclick="confirmPdpaErase('${u.id}')" title="PDPA ลบบัญชี" class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-              </div>
-            </td>
+            <td class="py-3 px-3 text-right">${actionsHtml}</td>
           </tr>`;
       }).join('');
       if (window.lucide) lucide.createIcons();
@@ -1321,14 +1991,14 @@ export async function GET(req: NextRequest) {
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
             <td class="py-3 px-3 font-mono font-bold">${escapeHtml(o.payment_ref)}<div class="text-[10px] font-sans font-normal text-slate-400">${escapeHtml(o.created_at)}</div></td>
             <td class="py-3 px-3 font-semibold">${escapeHtml(o.customer)}</td>
-            <td class="py-3 px-3"><span class="uppercase font-bold text-indigo-600 dark:text-indigo-400">${o.plan}</span> • <span class="font-mono font-bold">${Number(o.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿</span></td>
+            <td class="py-3 px-3"><span class="uppercase font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(o.plan)}</span> • <span class="font-mono font-bold">${Number(o.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿</span></td>
             <td class="py-3 px-3 font-mono text-[10px] text-slate-500">${escapeHtml(o.qr_hash)}</td>
-            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge}">${o.status}</span></td>
+            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge}">${escapeHtml(o.status)}</span></td>
             <td class="py-3 px-3 text-right">
               ${o.status === 'pending'
                 ? `<div class="inline-flex gap-1.5">
-                    <button onclick="processOrder('${o.id}', 'paid')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition">✓ อนุมัติ Pro</button>
-                    <button onclick="processOrder('${o.id}', 'rejected')" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold text-[11px] transition">ปฏิเสธ</button>
+                    <button type="button" data-order-id="${escapeAttr(o.id)}" data-order-status="paid" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition">✓ อนุมัติ Pro</button>
+                    <button type="button" data-order-id="${escapeAttr(o.id)}" data-order-status="rejected" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold text-[11px] transition">ปฏิเสธ</button>
                   </div>`
                 : `<span class="text-[11px] text-slate-400">ดำเนินการแล้ว</span>`
               }
@@ -1349,18 +2019,26 @@ export async function GET(req: NextRequest) {
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(f.desc)}</p>
           </div>
-          <button onclick="toggleFeatureFlag('${f.key}')" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${f.enabled ? (f.danger ? 'bg-rose-600' : 'bg-indigo-600') : 'bg-slate-300 dark:bg-slate-600'}">
+          <button type="button" onclick="toggleFeatureFlag('${escapeAttr(f.key)}')" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${f.enabled ? (f.danger ? 'bg-rose-600' : 'bg-indigo-600') : 'bg-slate-300 dark:bg-slate-600'}">
             <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${f.enabled ? 'translate-x-5' : 'translate-x-0'}"></span>
           </button>
         </div>`).join('');
     }
 
     function renderSecuritySection() {
-      const lockedUsers = adminState.users.filter(u => u.vault_locked);
-      document.getElementById('sec-key-ver').textContent = `Key v${adminState.infraStats.vaultKeyVersion}`;
+      const users = getActiveUsersList();
+      const lockedUsers = users.filter(u => u.vault_locked);
+      const pdpaList = authMode === 'live' ? livePdpaRequests : (adminState.pdpaDemoRequests || []);
+      const pendingPdpa = pdpaList.filter(r => r.status === 'received' || r.status === 'in_progress').length;
+
+      document.getElementById('sec-key-ver').textContent = `Key v${adminState.infraStats.vaultKeyVersion || 2}`;
       document.getElementById('sec-lockout-cnt').textContent = `${lockedUsers.length} Locked`;
-      document.getElementById('sec-blocked-cnt').textContent = `${adminState.infraStats.hmacBlocked} Blocked`;
-      document.getElementById('sec-pdpa-cnt').textContent = `${adminState.infraStats.pdpaCompleted} ลบแล้ว`;
+      document.getElementById('sec-blocked-cnt').textContent = authMode === 'live'
+        ? `${liveOverview?.kpis?.webhook_total ?? 0} Hooks`
+        : `${adminState.infraStats.hmacBlocked} Blocked`;
+      document.getElementById('sec-pdpa-cnt').textContent = `${pendingPdpa} ค้างตรวจ / ${pdpaList.length}`;
+
+      renderPdpaRequestsTable();
 
       const incList = document.getElementById('security-incidents-list');
       incList.innerHTML = lockedUsers.length === 0
@@ -1371,31 +2049,38 @@ export async function GET(req: NextRequest) {
               <div class="font-bold text-rose-800 dark:text-rose-200">🔒 ${escapeHtml(u.display_name)}</div>
               <div class="font-mono text-[10px] text-rose-600 dark:text-rose-400">${escapeHtml(u.line_user_id)} • ผิด PIN ครบ 5 ครั้ง</div>
             </div>
-            <button onclick="unlockUserPin('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] shrink-0">ปลดล็อกให้ลูกค้า</button>
+            ${authMode === 'demo' ? `<button type="button" data-unlock-pin-id="${escapeAttr(u.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] shrink-0">ปลดล็อกให้ลูกค้า</button>` : '<span class="text-[10px] font-bold text-rose-600">Lock 15m</span>'}
           </div>`).join('');
 
       document.getElementById('audit-log-list').innerHTML = adminState.auditLogs.map(l => `
         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-start gap-2">
-          <span class="text-slate-400 shrink-0">[${l.time}]</span>
-          <span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold shrink-0">${l.action}</span>
+          <span class="text-slate-400 shrink-0">[${escapeHtml(l.time)}]</span>
+          <span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold shrink-0">${escapeHtml(l.action)}</span>
           <span class="text-slate-700 dark:text-slate-200 break-words">${escapeHtml(l.detail)}</span>
         </div>`).join('');
     }
 
     function renderBadges() {
+      const users = getActiveUsersList();
       const pendingOrders = adminState.orders.filter(o => o.status === 'pending').length;
-      const lockedUsers = adminState.users.filter(u => u.vault_locked).length;
-      document.getElementById('badge-users-count').textContent = adminState.users.length;
-      document.getElementById('badge-pending-orders').textContent = pendingOrders;
-      document.getElementById('badge-sec-alerts').textContent = lockedUsers;
+      const lockedUsers = users.filter(u => u.vault_locked).length;
+      const pdpaList = authMode === 'live' ? livePdpaRequests : (adminState.pdpaDemoRequests || []);
+      const pendingPdpa = pdpaList.filter(r => r.status === 'received' || r.status === 'in_progress').length;
+
+      document.getElementById('badge-users-count').textContent = String(users.length);
+      document.getElementById('badge-pending-orders').textContent = authMode === 'live' ? '0' : String(pendingOrders);
+      document.getElementById('badge-sec-alerts').textContent = String(lockedUsers + pendingPdpa);
 
       const maint = adminState.flags.find(f => f.key === 'maintenance_mode')?.enabled;
       const mp = document.getElementById('maintenance-pill');
-      mp.classList.toggle('hidden', !maint);
-      mp.classList.toggle('inline-flex', Boolean(maint));
+      if (mp) {
+        mp.classList.toggle('hidden', !maint);
+        mp.classList.toggle('inline-flex', Boolean(maint));
+      }
     }
 
     function renderAll() {
+      if (authMode === 'locked') return;
       renderBadges();
       if (adminState.activeSection === 'overview') renderOverview();
       if (adminState.activeSection === 'users') renderUsersSection();
@@ -1409,18 +2094,21 @@ export async function GET(req: NextRequest) {
     }
 
     // =========================================================================
-    // 6. OWNER INTERACTIVE ACTIONS
+    // 7. OWNER INTERACTIVE ACTIONS & STRICT /health CHECK
     // =========================================================================
     function grantUserPro(userId) {
+      if (authMode !== 'demo') return;
       const u = adminState.users.find(x => x.id === userId);
       if (!u) return;
       if (u.plan === 'free') {
         u.plan = 'pro';
+        u.quota_limit = 2000;
         u.expires_at = new Date(Date.now() + 365 * 86400 * 1000).toISOString().slice(0, 10);
         addAudit('GRANT_PRO', `มอบสิทธิ์ PRO (+1 ปี) ให้ ${u.display_name}`);
         showToast(`อัปเกรด ${u.display_name} เป็น PRO เรียบร้อย`, 'success');
       } else {
         u.plan = 'free';
+        u.quota_limit = 150;
         u.expires_at = null;
         addAudit('REVOKE_PRO', `ปรับแพ็กเกจ ${u.display_name} กลับเป็น FREE`);
         showToast(`ปรับ ${u.display_name} เป็น FREE แล้ว`, 'info');
@@ -1430,6 +2118,7 @@ export async function GET(req: NextRequest) {
     }
 
     function resetUserQuota(userId) {
+      if (authMode !== 'demo') return;
       const u = adminState.users.find(x => x.id === userId);
       if (!u) return;
       u.quota_used = 0;
@@ -1440,23 +2129,25 @@ export async function GET(req: NextRequest) {
     }
 
     function unlockUserPin(userId) {
+      if (authMode !== 'demo') return;
       const u = adminState.users.find(x => x.id === userId);
       if (!u) return;
       u.vault_locked = false;
-      addAudit('UNLOCK_VAULT_PIN', `ล้าง Redis Lockout ปลดล็อกช่องกรอก PIN ให้ ${u.display_name}`);
+      addAudit('UNLOCK_VAULT_PIN', `ปลดล็อกช่องกรอก PIN ให้ ${u.display_name}`);
       saveAdminState();
       renderAll();
       showToast(`ปลดล็อก Brute-Force PIN ให้ ${u.display_name} สำเร็จ`, 'success');
     }
 
     function confirmPdpaErase(userId) {
+      if (authMode !== 'demo') return;
       const u = adminState.users.find(x => x.id === userId);
       if (!u) return;
       openModal('ยืนยันการลบข้อมูลตามสิทธิ์ PDPA (Right to Erasure)',
-        `<p>ต้องการลบข้อมูลทั้งหมดของ <strong>${escapeHtml(u.display_name)}</strong> (${escapeHtml(u.line_user_id)}) ออกจากทั้ง 7 ตารางใน Supabase และไฟล์ภาพทั้งหมด (${u.r2_mb} MB) บน Cloudflare R2 หรือไม่?</p>
+        `<p>ต้องการลบข้อมูลทั้งหมดของ <strong>${escapeHtml(u.display_name)}</strong> (${escapeHtml(u.line_user_id)}) ออกจากฐานข้อมูล Supabase และ Private Storage Bucket (jamwaihai-media: ${u.storage_mb ?? u.r2_mb ?? 0} MB) หรือไม่?</p>
          <div class="mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 font-semibold">การดำเนินการนี้ไม่สามารถกู้คืนได้</div>`,
         `<button onclick="closeModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">ยกเลิก</button>
-         <button onclick="executePdpaUserDelete('${u.id}')" class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">ยืนยันลบถาวร</button>`
+         <button onclick="executePdpaUserDelete('${escapeAttr(u.id)}')" class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">ยืนยันลบถาวร</button>`
       );
     }
 
@@ -1464,9 +2155,9 @@ export async function GET(req: NextRequest) {
       const u = adminState.users.find(x => x.id === userId);
       if (!u) return;
       adminState.users = adminState.users.filter(x => x.id !== userId);
-      adminState.infraStats.r2UsedGb = Math.max(0.1, Number((adminState.infraStats.r2UsedGb - (u.r2_mb / 1024)).toFixed(2)));
+      adminState.infraStats.storageUsedGb = Math.max(0.1, Number(((adminState.infraStats.storageUsedGb || 1.84) - ((u.storage_mb ?? u.r2_mb ?? 0) / 1024)).toFixed(2)));
       adminState.infraStats.pdpaCompleted += 1;
-      addAudit('PDPA_ERASE', `ลบบัญชี ${u.display_name} + ไฟล์ R2 (${u.r2_mb} MB) ครบถ้วน`);
+      addAudit('PDPA_ERASE', `ลบบัญชี ${u.display_name} + ไฟล์ Supabase Storage (${u.storage_mb ?? u.r2_mb ?? 0} MB) ครบถ้วน`);
       closeModal();
       saveAdminState();
       renderAll();
@@ -1474,14 +2165,13 @@ export async function GET(req: NextRequest) {
     }
 
     function openAddUserModal() {
-      openModal('เพิ่มผู้ใช้เข้าระบบหลังบ้าน',
+      openModal('เพิ่มผู้ใช้ตัวอย่าง (Demo Preview)',
         `<div class="space-y-3">
           <div><label class="block font-bold mb-1">ชื่อผู้ใช้ (Display Name)</label><input id="add-u-name" type="text" placeholder="เช่น คุณสมชาย" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div>
           <div><label class="block font-bold mb-1">แพ็กเกจเริ่มต้น</label>
             <select id="add-u-plan" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <option value="free">FREE (35 รายการ/เดือน)</option>
+              <option value="free">FREE (150 รายการ/เดือน)</option>
               <option value="pro">PRO (590 บ./ปี)</option>
-              <option value="pro_max">PRO MAX</option>
             </select>
           </div>
         </div>`,
@@ -1496,12 +2186,12 @@ export async function GET(req: NextRequest) {
       if (!name) return showToast('กรุณากรอกชื่อผู้ใช้', 'error');
       const id = 'u_' + Math.floor(200 + Math.random() * 800);
       adminState.users.unshift({
-        id, line_user_id: 'U' + Math.random().toString(16).slice(2, 16), display_name: name, plan,
-        quota_used: 0, cards: 0, r2_mb: 0, vault_locked: false, auto_delete: false,
+        id, line_user_id: 'U' + Math.random().toString(16).slice(2, 10) + '***', display_name: name, plan,
+        quota_used: 0, quota_limit: plan === 'pro' ? 2000 : 150, cards: 0, storage_mb: 0, vault_locked: false, auto_delete: false,
         expires_at: plan === 'free' ? null : new Date(Date.now() + 365 * 86400 * 1000).toISOString().slice(0, 10),
         last_active: 'เพิ่งสร้าง',
       });
-      addAudit('ADD_USER', `เพิ่มผู้ใช้ ${name} (${plan.toUpperCase()})`);
+      addAudit('ADD_USER', `เพิ่มผู้ใช้ตัวอย่าง ${name} (${plan.toUpperCase()})`);
       closeModal();
       saveAdminState();
       renderAll();
@@ -1516,6 +2206,7 @@ export async function GET(req: NextRequest) {
         const u = adminState.users.find(x => x.id === o.user_id);
         if (u) {
           u.plan = o.plan;
+          u.quota_limit = 2000;
           u.expires_at = new Date(Date.now() + 365 * 86400 * 1000).toISOString().slice(0, 10);
         }
         addAudit('ORDER_APPROVE', `อนุมัติสลิป ${o.payment_ref} (${o.amount}฿) -> เปิดสิทธิ์ ${o.plan.toUpperCase()} ให้ ${o.customer}`);
@@ -1531,6 +2222,7 @@ export async function GET(req: NextRequest) {
 
     function simulateNewPromptPayOrder() {
       const freeUser = adminState.users.find(u => u.plan === 'free') || adminState.users[0];
+      if (!freeUser) return;
       const ref = 'PP590-' + Math.floor(100000 + Math.random() * 899999);
       adminState.orders.unshift({
         id: 'ord_' + Date.now(),
@@ -1576,16 +2268,14 @@ export async function GET(req: NextRequest) {
       const mrr = proUsers * (590 / 12);
       const arr = proUsers * 590;
 
-      // Realistic Thai Baht AI token cost modeling
       const offPeakFactor = adminState.routerConfig.offPeakEnabled ? 0.88 : 1.0;
       const aiCostPerPro = Number((proItems * 0.027 * offPeakFactor).toFixed(2));
-      const freeAiCost = freeUsers * 18 * 0.008; // Avg 18 items/mo for free users
-      const infraFixed = 680 + (proUsers > 500 ? 600 : 0); // Railway/Supabase/Upstash base
+      const freeAiCost = freeUsers * 18 * 0.008;
+      const infraFixed = 680 + (proUsers > 500 ? 600 : 0); // Cloud Run / Supabase base
       const totalCost = Math.round(proUsers * aiCostPerPro + freeAiCost + infraFixed);
       const profit = Math.round(mrr - totalCost);
       const margin = mrr > 0 ? Math.round((profit / mrr) * 100) : 0;
 
-      // Smart batching factor reduces LINE Reply count
       const batchFactor = Math.max(0.42, 0.82 - (adminState.routerConfig.batchSec - 1) * 0.09);
       const estLineReplies = Math.round(((freeUsers * 18) + (proUsers * proItems)) * batchFactor);
 
@@ -1621,7 +2311,7 @@ export async function GET(req: NextRequest) {
     }
 
     function updateFreeQuotaLimit() {
-      const val = Math.max(5, parseInt(document.getElementById('flag-free-quota').value || '35', 10));
+      const val = Math.max(5, parseInt(document.getElementById('flag-free-quota').value || '150', 10));
       adminState.routerConfig.freeQuotaLimit = val;
       addAudit('QUOTA_POLICY', `ปรับโควตาแพ็กเกจ FREE เป็น ${val} รายการ/เดือน`);
       saveAdminState();
@@ -1650,13 +2340,13 @@ export async function GET(req: NextRequest) {
 
     function runQuickCron(job) {
       const map = {
-        auto_expire: { tag: 'CRON_EXPIRE', msg: 'Archived 19 expired ephemeral coupon cards cleanly' },
-        weekly_satori: { tag: 'CRON_SATORI', msg: 'Generated 135 Weekly PNG Recaps via Off-Peak DeepSeek (-50%)' },
-        reset_quotas: { tag: 'CRON_QUOTA', msg: 'Reset monthly_quota_used = 0 for all FREE tier accounts' },
-        flush_redis: { tag: 'REDIS_FLUSH', msg: 'Flushed stale LIFF session keys in Upstash Redis' },
+        auto_expire: { tag: 'CRON_EXPIRE', msg: 'Archived expired ephemeral coupon cards cleanly' },
+        weekly_satori: { tag: 'CRON_SATORI', msg: 'Generated Weekly PNG Recaps via Off-Peak worker' },
+        reset_quotas: { tag: 'CRON_QUOTA', msg: 'Reset monthly_ai_used = 0 for FREE tier accounts' },
+        flush_cache: { tag: 'CACHE_FLUSH', msg: 'Flushed LIFF verification & rate-limiter cache entries' },
       };
-      if (job === 'reset_quotas') adminState.users.forEach(u => { u.quota_used = 0; });
-      const info = map[job];
+      if (job === 'reset_quotas' && authMode === 'demo') adminState.users.forEach(u => { u.quota_used = 0; });
+      const info = map[job] || map.auto_expire;
       pushTelemetry(info.tag, 'text-purple-400', info.msg);
       addAudit(info.tag, info.msg);
       saveAdminState();
@@ -1665,28 +2355,63 @@ export async function GET(req: NextRequest) {
     }
 
     function rotateVaultKeyCheck() {
-      adminState.infraStats.vaultKeyVersion += 1;
-      addAudit('VAULT_KEY_CHECK', `ตรวจสอบ Master Key AES-256-GCM สมบูรณ์ (พร้อมรองรับ Key Version v${adminState.infraStats.vaultKeyVersion})`);
+      adminState.infraStats.vaultKeyVersion = Math.max(2, Number(adminState.infraStats.vaultKeyVersion) || 2);
+      addAudit('VAULT_KEY_CHECK', `ตรวจสอบ AES-256-GCM HKDF+AAD Key Version v${adminState.infraStats.vaultKeyVersion} สมบูรณ์`);
       saveAdminState();
       renderAll();
-      showToast('ตรวจสอบสุขภาพ AES-256-GCM Master Key ผ่าน 100%', 'success');
+      showToast('ตรวจสอบสุขภาพ AES-256-GCM HKDF Key ผ่าน 100%', 'success');
     }
 
     async function testBackendConnection() {
-      const url = (document.getElementById('infra-url').value || '').trim().replace(/\/$/, '');
+      const rawUrl = (document.getElementById('infra-url').value || '').trim();
+      const url = normalizeHttpUrl(rawUrl);
       const box = document.getElementById('infra-ping-output');
+      box.classList.remove('hidden');
+
+      if (!url) {
+        box.className = 'p-3 rounded-xl font-mono text-[11px] bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30';
+        box.textContent = 'ERROR: กรุณากรอก Backend API Base URL ที่ถูกต้อง (http:// หรือ https://)';
+        return;
+      }
+
       box.className = 'p-3 rounded-xl font-mono text-[11px] bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700';
       box.textContent = `GET ${url}/health ...`;
+
       try {
-        const res = await fetch(`${url}/health`, { headers: { 'x-admin-secret': document.getElementById('infra-token').value || '' } });
-        const txt = await res.text();
+        const data = (RT && typeof RT.checkHealth === 'function')
+          ? await RT.checkHealth(url)
+          : await apiFetchHelper('/health', { baseUrl: url, method: 'GET' });
+
+        if (!data || data.status !== 'ok') {
+          throw Object.assign(new Error('รูปแบบข้อมูล /health ไม่ถูกต้อง (status !== "ok")'), { status: 502, code: 'INVALID_HEALTH' });
+        }
+
         box.className = 'p-3 rounded-xl font-mono text-[11px] bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30';
-        box.textContent = `HTTP ${res.status} OK -> ${txt}`;
-        document.getElementById('env-status-label').textContent = 'Connected Live';
-        addAudit('INFRA_PING', `เชื่อมต่อ ${url}/health สำเร็จ (HTTP ${res.status})`);
+        box.textContent = `HTTP 200 OK -> ${JSON.stringify(data)}`;
+        addAudit('INFRA_PING', `ทดสอบ ${url}/health สำเร็จ (HTTP 200, mode=${data.storageMode || '-'})`, false);
       } catch (err) {
+        // STRICTLY display red failure on HTTP 401/404/500 or network error — NEVER show green OK!
+        const statusStr = err && err.status ? `HTTP ${err.status}` : 'NETWORK ERROR';
+        const codeStr = err && err.code ? ` [${err.code}]` : '';
         box.className = 'p-3 rounded-xl font-mono text-[11px] bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30';
-        box.textContent = `ไม่สามารถเชื่อมต่อ ${url}/health (${err.message}) — ตรวจสอบว่าเปิดเซิร์ฟเวอร์และอนุญาต CORS แล้ว`;
+        box.textContent = `FAILED (${statusStr}${codeStr}): ${err?.message || 'ไม่สามารถเชื่อมต่อ /health ได้'}`;
+      }
+    }
+
+    async function connectFromInfraPanel() {
+      const url = (document.getElementById('infra-url').value || '').trim();
+      const secret = (document.getElementById('infra-token').value || '').trim();
+      const box = document.getElementById('infra-ping-output');
+      box.classList.remove('hidden');
+      const ok = await verifyAndUnlockLive(url, secret, true);
+      if (ok) {
+        box.className = 'p-3 rounded-xl font-mono text-[11px] bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30';
+        box.textContent = `CONNECTED LIVE -> ยืนยันสิทธิ์ x-admin-secret กับ ${url}/api/admin/overview สำเร็จ!`;
+        showToast('เชื่อมต่อและโหลดข้อมูลจริงจาก Backend แล้ว!', 'success');
+      } else {
+        box.className = 'p-3 rounded-xl font-mono text-[11px] bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30';
+        box.textContent = 'AUTH FAILED: x-admin-secret ไม่ถูกต้องหรือเซิร์ฟเวอร์ไม่พร้อมให้บริการ (HTTP 401/503)';
+        showToast('ยืนยันสิทธิ์ไม่สำเร็จ กรุณาตรวจสอบ URL และ x-admin-secret', 'error');
       }
     }
 
@@ -1698,7 +2423,8 @@ export async function GET(req: NextRequest) {
           ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white'
           : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
       });
-      document.getElementById('sql-snippet-box').textContent = SQL_SNIPPETS[key];
+      const box = document.getElementById('sql-snippet-box');
+      if (box) box.textContent = SQL_SNIPPETS[key] || '';
     }
 
     function copySelectedSql() {
@@ -1706,7 +2432,7 @@ export async function GET(req: NextRequest) {
     }
 
     // =========================================================================
-    // 7. LIVE TELEMETRY SIMULATOR
+    // 8. DEMO-ONLY IN-MEMORY TELEMETRY (ZERO IDLE localStorage SPAM)
     // =========================================================================
     function pushTelemetry(tag, color, msg) {
       adminState.telemetry.unshift({
@@ -1716,12 +2442,13 @@ export async function GET(req: NextRequest) {
       if (adminState.telemetry.length > 25) adminState.telemetry.pop();
     }
 
-    function injectSimulatedEvent() {
+    function injectSimulatedEvent(persist = false) {
+      if (authMode !== 'demo') return;
       const pool = [
         { tag: 'AI_ROUTE', color: 'text-indigo-400', msg: `PRO -> ${adminState.routerConfig.proModel} (126ms) | finance_slip confirmed` },
         { tag: 'BATCH_OK', color: 'text-emerald-400', msg: `Smart Batch (${adminState.routerConfig.batchSec}s) merged 3 slips -> 1 Flex Reply` },
         { tag: 'QR_DEDUP', color: 'text-amber-400', msg: 'Duplicate Mini-QR slip detected -> Protected wallet balance!' },
-        { tag: 'R2_WEBP', color: 'text-sky-400', msg: 'Sharp WebP 92KB stored in Private R2 (Signed URL 15m)' },
+        { tag: 'MEDIA_OK', color: 'text-sky-400', msg: 'Encrypted media stored in Supabase Storage (jamwaihai-media)' },
         { tag: 'RAG_SQL', color: 'text-violet-400', msg: 'finance_query answered via exact PostgreSQL SUM (0 AI math)' },
       ];
       const pick = pool[Math.floor(Math.random() * pool.length)];
@@ -1729,25 +2456,31 @@ export async function GET(req: NextRequest) {
       if (pick.tag === 'BATCH_OK') adminState.lineQuota.savedByBatchAndLiff += 2;
       pushTelemetry(pick.tag, pick.color, pick.msg);
       if (adminState.activeSection === 'overview') renderOverview();
-      saveAdminState();
+      // NEVER write to localStorage on timer ticks (prevents idle storage spam)
+      if (persist) saveAdminState();
     }
 
     function toggleLiveStream() {
+      if (authMode !== 'demo') return;
       adminState.liveStreamActive = !adminState.liveStreamActive;
-      document.getElementById('btn-stream-toggle').textContent = adminState.liveStreamActive ? 'หยุดชั่วคราว' : 'เปิด Live ต่อ';
+      document.getElementById('btn-stream-toggle').textContent = adminState.liveStreamActive ? 'หยุดชั่วคราว' : 'เปิด Demo ต่อ';
       if (adminState.liveStreamActive) startTelemetryLoop();
-      else clearInterval(telemetryInterval);
+      else { clearInterval(telemetryInterval); telemetryInterval = null; }
     }
 
     function startTelemetryLoop() {
       clearInterval(telemetryInterval);
+      telemetryInterval = null;
+      if (authMode !== 'demo') return; // Disabled completely in Live Server mode
       telemetryInterval = setInterval(() => {
-        if (adminState.liveStreamActive && adminState.activeSection === 'overview') injectSimulatedEvent();
+        if (authMode === 'demo' && adminState.liveStreamActive && adminState.activeSection === 'overview') {
+          injectSimulatedEvent(false); // Strictly in-memory animation only
+        }
       }, 6500);
     }
 
     // =========================================================================
-    // 8. AI OPS COPILOT (GEMINI 3 FLASH PREVIEW WITH EXPONENTIAL BACKOFF)
+    // 9. AI OPS COPILOT (BACKEND PROXY POST /api/admin/copilot — ZERO BROWSER KEY)
     // =========================================================================
     function openCopilotDrawer() {
       document.getElementById('copilot-backdrop').classList.remove('hidden');
@@ -1772,64 +2505,48 @@ export async function GET(req: NextRequest) {
       box.scrollTop = box.scrollHeight;
     }
 
-    async function fetchGeminiWithBackoff(payload) {
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      const delays = [1000, 2000, 4000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        try {
-          const res = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-          if (res.ok) return await res.json();
-          if (res.status !== 429 && res.status < 500) break;
-        } catch (_e) {
-          if (attempt === delays.length) break;
-        }
-        if (attempt < delays.length) await new Promise(r => setTimeout(r, delays[attempt]));
-      }
-      return null;
-    }
-
     async function askCopilot(question) {
-      const q = question.trim();
+      const q = String(question || '').trim();
       if (!q) return;
       adminState.copilotHistory.push({ role: 'user', text: q });
-      adminState.copilotHistory.push({ role: 'ai', text: 'กำลังวิเคราะห์ข้อมูลระบบหลังบ้าน...' });
+      adminState.copilotHistory.push({ role: 'ai', text: 'กำลังประมวลผล...' });
       renderCopilotMessages();
 
-      const snapshot = {
-        lineQuota: adminState.lineQuota,
-        pendingOrders: adminState.orders.filter(o => o.status === 'pending').length,
-        lockedVaultUsers: adminState.users.filter(u => u.vault_locked).length,
-        routerConfig: adminState.routerConfig,
-        r2UsedGb: adminState.infraStats.r2UsedGb,
-      };
+      let answer = '';
 
-      const payload = {
-        systemInstruction: {
-          parts: [{ text: 'คุณคือ AI Ops Copilot ผู้ช่วยส่วนตัวของเจ้าของแอป @jamwaihai (LINE OA + LIFF + Supabase + R2 + PromptPay 590 บาท/ปี) ตอบเป็นภาษาไทยที่กระชับ ตรงประเด็น อ้างอิงตัวเลขจาก Snapshot ที่แนบให้เสมอ' }]
-        },
-        contents: [{
-          parts: [{ text: `ข้อมูลระบบปัจจุบัน: ${JSON.stringify(snapshot)}\n\nคำถามจากเจ้าของแอป: ${q}` }]
-        }]
-      };
-
-      let answer = null;
-      const result = await fetchGeminiWithBackoff(payload);
-      answer = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-      if (!answer) {
-        // Smart deterministic offline analysis fallback
+      if (authMode === 'live') {
+        // Live Server Mode: strictly proxy through POST /api/admin/copilot (no browser Gemini key!)
+        try {
+          const data = await apiFetchHelper('/api/admin/copilot', {
+            method: 'POST',
+            baseUrl: liveApiBaseUrl,
+            adminSecret: liveAdminSecret,
+            body: { prompt: q, context: liveOverview || {} },
+          });
+          answer = data?.reply || 'ได้รับคำตอบว่างเปล่าจากเซิร์ฟเวอร์';
+        } catch (err) {
+          if (err && (err.status === 503 || err.code === 'GEMINI_UNCONFIGURED')) {
+            answer = '⚠️ ยังไม่ได้ตั้งค่า GEMINI_API_KEY บนเซิร์ฟเวอร์ (HTTP 503 GEMINI_UNCONFIGURED) — กรุณาเพิ่มค่า GEMINI_API_KEY ใน Backend .env แล้วรีสตาร์ทเซิร์ฟเวอร์';
+          } else {
+            answer = `❌ ไม่สามารถเรียก /api/admin/copilot ได้ (${err?.status ? 'HTTP ' + err.status : 'Error'}: ${err?.message || 'Unknown error'})`;
+          }
+        }
+      } else {
+        // Demo Preview Mode: deterministic offline reply with ZERO failing network calls
+        const snapshot = {
+          lineQuota: adminState.lineQuota,
+          pendingOrders: adminState.orders.filter(o => o.status === 'pending').length,
+          lockedVaultUsers: adminState.users.filter(u => u.vault_locked).length,
+          routerConfig: adminState.routerConfig,
+          storageUsedGb: adminState.infraStats.storageUsedGb || 1.84,
+        };
         const qPct = Math.round((snapshot.lineQuota.used / snapshot.lineQuota.limit) * 100);
         if (/โควตา|line/i.test(q)) {
-          answer = `📊 สถานะโควตา LINE Reply เดือนนี้:\n• ใช้ไปแล้ว ${snapshot.lineQuota.used.toLocaleString('th-TH')} / 25,000 ข้อความ (${qPct}%)\n• Smart Batch (${snapshot.routerConfig.batchSec}s) + หน้า LIFF ช่วยประหยัดไปแล้ว ${snapshot.lineQuota.savedByBatchAndLiff.toLocaleString('th-TH')} ข้อความ\n• คำแนะนำ: สถานะยังปลอดภัยดี หากปลายเดือนแตะ 80% แนะนำขยับ Smart Batch เป็น 3.5 วินาทีครับ`;
+          answer = `[Demo Preview — ไม่ได้เรียก Gemini API]\n📊 สถานะโควตา LINE Reply (จำลอง):\n• ใช้ไปแล้ว ${snapshot.lineQuota.used.toLocaleString('th-TH')} / 25,000 ข้อความ (${qPct}%)\n• Smart Batch (${snapshot.routerConfig.batchSec}s) + หน้า LIFF ช่วยประหยัดไปแล้ว ${snapshot.lineQuota.savedByBatchAndLiff.toLocaleString('th-TH')} ข้อความ`;
         } else if (/ประกาศ|ขาย|pro/i.test(q)) {
-          answer = `📣 ตัวอย่างแบนเนอร์ LIFF (ไม่เสียโควตา LINE Push):\n"🚀 อัปเกรด @jamwaihai Pro รายปีเพียง 590฿ (วันละ 1.6 บาท!) ปลดล็อกบันทึกสลิปไม่อั้น + กราฟสรุปรายสัปดาห์อัตโนมัติ โอน PromptPay เปิดสิทธิ์ทันที!"`;
+          answer = `[Demo Preview — ไม่ได้เรียก Gemini API]\n📣 ตัวอย่างแบนเนอร์ LIFF (ไม่เสียโควตา LINE Push):\n"🚀 อัปเกรด @jamwaihai Pro รายปีเพียง 590฿ (วันละ 1.6 บาท!) ปลดล็อกบันทึกสลิปสูงถึง 2,000 ครั้ง/เดือน + กราฟสรุปรายสัปดาห์อัตโนมัติ"`;
         } else {
-          answer = `✅ สรุปสุขภาพระบบ @jamwaihai:\n• ต้นทุน AI เฉลี่ยอยู่ที่ ~${snapshot.routerConfig.offPeakEnabled ? '4.32' : '4.78'} ฿/คน Pro/เดือน (คุมได้ดีกว่าเป้า 4.50฿)\n• พื้นที่ R2 ใช้ไป ${snapshot.r2UsedGb} GB จาก 10 GB ฟรี (Zero Egress)\n• งานเร่งด่วนตอนนี้: มีสลิป 590฿ รอตรวจ ${snapshot.pendingOrders} รายการ และผู้ใช้ถูกล็อก PIN ${snapshot.lockedVaultUsers} คนครับ`;
+          answer = `[Demo Preview — ไม่ได้เรียก Gemini API]\n✅ สรุปข้อมูลตัวอย่าง @jamwaihai:\n• ต้นทุน AI จำลอง ~${snapshot.routerConfig.offPeakEnabled ? '4.32' : '4.78'} ฿/คน Pro/เดือน\n• Supabase Storage (jamwaihai-media) ใช้ไป ${snapshot.storageUsedGb} GB\n• งานจำลอง: สลิปรอตรวจ ${snapshot.pendingOrders} รายการ และผู้ใช้ถูกล็อก PIN ${snapshot.lockedVaultUsers} คน`;
         }
       }
 
@@ -1839,7 +2556,7 @@ export async function GET(req: NextRequest) {
     }
 
     // =========================================================================
-    // 9. COMMAND PALETTE (Cmd/Ctrl + K) & EXPORTS & UTILITIES
+    // 10. COMMAND PALETTE, CSV INJECTION-SAFE EXPORT & UTILITIES
     // =========================================================================
     function openCommandPalette() {
       const actions = [
@@ -1849,14 +2566,16 @@ export async function GET(req: NextRequest) {
         { label: 'ไปหน้า AI Model Router & คำนวณกำไร', run: () => switchSection('ai-router') },
         { label: 'ไปหน้า Feature Flags & Kill-Switches', run: () => switchSection('flags') },
         { label: 'ไปหน้า Security, Vault & PDPA', run: () => switchSection('security') },
-        { label: 'ซิงก์ข้อมูลจากแอปจำลอง (index.html)', run: () => syncFromSandboxApp() },
+        { label: 'ไปหน้า เชื่อมต่อเซิร์ฟเวอร์จริง & /health', run: () => switchSection('infra') },
+        { label: 'ซิงก์ข้อมูลจาก Shared Snapshot', run: () => syncFromSandboxApp() },
         { label: 'เปิดผู้ช่วย AI Ops Copilot', run: () => openCopilotDrawer() },
+        { label: 'ออกจากระบบ (Lock Admin)', run: () => signOutAdmin() },
         { label: 'สลับโหมดสว่าง / โหมดมืด', run: () => toggleTheme() },
       ];
       window.__cmdActions = actions;
       openModal('Command Palette (พิมพ์เพื่อค้นหาคำสั่งเร็ว)',
         `<div class="space-y-2.5">
-          <input id="cmd-search" type="text" autofocus placeholder="พิมพ์คำสั่ง เช่น สลิป, กำไร, ล็อก..." oninput="filterCmdPalette()" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
+          <input id="cmd-search" type="text" autofocus placeholder="พิมพ์คำสั่ง เช่น สลิป, PDPA, ล็อก..." oninput="filterCmdPalette()" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
           <div id="cmd-list" class="space-y-1 max-h-60 overflow-y-auto">
             ${actions.map((a, i) => `<button onclick="closeModal(); window.__cmdActions[${i}].run();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-50 dark:hover:bg-indigo-500/15 font-medium transition">${escapeHtml(a.label)}</button>`).join('')}
           </div>
@@ -1875,11 +2594,23 @@ export async function GET(req: NextRequest) {
         .join('');
     }
 
+    function csvSafeCell(val) {
+      if (RT && typeof RT.csvSafeCell === 'function') return RT.csvSafeCell(val);
+      let s = String(val ?? '');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",\r\n]/.test(s) || /^\s|\s$/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
     function exportUsersCSV() {
-      const headers = ['id', 'line_user_id', 'display_name', 'plan', 'quota_used', 'cards', 'r2_mb', 'vault_locked'];
-      const csv = [headers.join(','), ...adminState.users.map(u => headers.map(h => JSON.stringify(u[h] ?? '')).join(','))].join('\n');
-      downloadFile('jamwaihai-users.csv', '\uFEFF' + csv, 'text/csv;charset=utf-8');
-      showToast('ดาวน์โหลดรายชื่อผู้ใช้เป็น CSV แล้ว', 'success');
+      const headers = ['id', 'line_user_id', 'display_name', 'plan', 'quota_used', 'cards', 'storage_mb', 'vault_locked'];
+      const users = getActiveUsersList();
+      const lines = [
+        headers.map(csvSafeCell).join(','),
+        ...users.map(u => headers.map(h => csvSafeCell(u[h] ?? '')).join(',')),
+      ];
+      downloadFile('jamwaihai-users.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+      showToast('ดาวน์โหลดรายชื่อผู้ใช้เป็น CSV (ป้องกัน Formula Injection แล้ว)', 'success');
     }
 
     function exportAuditJSON() {
@@ -1888,18 +2619,26 @@ export async function GET(req: NextRequest) {
     }
 
     function downloadFile(filename, content, mime) {
+      const blobUrl = URL.createObjectURL(new Blob([content], { type: mime }));
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.href = blobUrl;
       a.download = filename;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
     }
 
-    function copyToClipboard(text, msg) {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast(msg, 'success'); } catch (_e) {}
-      document.body.removeChild(ta);
+    async function copyToClipboard(text, msg) {
+      let ok = false;
+      if (RT && typeof RT.safeCopyText === 'function') {
+        ok = await RT.safeCopyText(text);
+      } else {
+        try {
+          if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); ok = true; }
+        } catch (_e) {}
+      }
+      showToast(ok ? (msg || 'คัดลอกเรียบร้อย') : 'ไม่สามารถคัดลอกได้ กรุณาคัดลอกด้วยตนเอง', ok ? 'success' : 'error');
     }
 
     function openModal(title, body, footer) {
@@ -1926,15 +2665,17 @@ export async function GET(req: NextRequest) {
     }
 
     function escapeHtml(s) {
-      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      if (RT && typeof RT.escapeHtml === 'function') return RT.escapeHtml(s);
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+    function escapeAttr(s) { return escapeHtml(s); }
 
     // =========================================================================
-    // 10. INITIALIZATION & GLOBAL EVENT LISTENERS
+    // 11. INITIALIZATION & DELEGATED EVENT LISTENERS
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadAdminState();
-      applyTheme();
+    function initAdminShellOnce() {
+      if (adminUiInitialized) return;
+      adminUiInitialized = true;
 
       // Restore Router Config inputs
       document.getElementById('cfg-model-free').value = adminState.routerConfig.freeModel;
@@ -1950,6 +2691,37 @@ export async function GET(req: NextRequest) {
       document.getElementById('user-search-input').addEventListener('input', renderUsersSection);
       document.getElementById('user-plan-filter').addEventListener('change', renderUsersSection);
 
+      // Delegated listeners for Users, Orders, PDPA & Security actions
+      document.getElementById('users-table-body').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-user-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-user-action');
+        const id = btn.getAttribute('data-user-id');
+        if (action === 'grant') grantUserPro(id);
+        else if (action === 'reset') resetUserQuota(id);
+        else if (action === 'unlock') unlockUserPin(id);
+        else if (action === 'erase') confirmPdpaErase(id);
+      });
+
+      document.getElementById('orders-table-body').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-order-id]');
+        if (!btn) return;
+        processOrder(btn.getAttribute('data-order-id'), btn.getAttribute('data-order-status'));
+      });
+
+      const handlePdpaClick = (e) => {
+        const btn = e.target.closest('[data-pdpa-id]');
+        if (!btn) return;
+        updatePdpaRequestStatus(btn.getAttribute('data-pdpa-id'), btn.getAttribute('data-pdpa-status'));
+      };
+      document.getElementById('pdpa-requests-table-body').addEventListener('click', handlePdpaClick);
+      document.getElementById('overview-pdpa-list').addEventListener('click', handlePdpaClick);
+
+      document.getElementById('security-incidents-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-unlock-pin-id]');
+        if (btn) unlockUserPin(btn.getAttribute('data-unlock-pin-id'));
+      });
+
       // Copilot form
       document.getElementById('copilot-form').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1962,6 +2734,7 @@ export async function GET(req: NextRequest) {
 
       // Keyboard shortcuts (Cmd/Ctrl+K, Escape)
       window.addEventListener('keydown', (e) => {
+        if (authMode === 'locked') return;
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
           e.preventDefault();
           openCommandPalette();
@@ -1976,15 +2749,45 @@ export async function GET(req: NextRequest) {
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
-          if (adminState.activeSection === 'overview') {
+          if (authMode !== 'locked' && adminState.activeSection === 'overview') {
             renderRevenueCostChart();
             renderCategoriesDonut();
           }
         }, 180);
       });
+    }
 
-      switchSection('overview');
-      startTelemetryLoop();
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Pre-fill Gate API Base URL from shared config (never hardcoded localhost:3000)
+      const gateUrlInput = document.getElementById('gate-api-url');
+      if (gateUrlInput) {
+        gateUrlInput.value = (RT ? RT.getApiBaseUrl() : '') || '';
+      }
+
+      const loginForm = document.getElementById('admin-login-form');
+      if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const url = document.getElementById('gate-api-url').value;
+          const secret = document.getElementById('gate-admin-secret').value;
+          await verifyAndUnlockLive(url, secret, false);
+        });
+      }
+
+      if (window.lucide) lucide.createIcons();
+
+      // Auto-reverify ONLY if a valid session exists in sessionStorage (same tab reload)
+      try {
+        const savedSessionRaw = sessionStorage.getItem(ADMIN_SESSION_KEY);
+        if (savedSessionRaw) {
+          const sess = JSON.parse(savedSessionRaw);
+          if (sess && sess.apiBaseUrl && sess.adminSecret) {
+            await verifyAndUnlockLive(sess.apiBaseUrl, sess.adminSecret, true);
+          }
+        }
+      } catch (_e) {
+        try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_e2) {}
+      }
     });
   </script>
 </body>

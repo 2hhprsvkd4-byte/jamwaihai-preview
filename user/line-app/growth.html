@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>จำไว้ให้ AI (@jamwaihai) — Weekly IG Story &amp; Referral Studio</title>
+  <link rel="icon" type="image/png" href="../../assets/brand/favicon-64.png" />
+
+  <!-- Shared Runtime Config (Zero Secrets) -->
+  <script src="../../config.js"></script>
 
   <!-- Fonts: Noto Sans Thai + Inter + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,22 +52,30 @@
 
   <!-- ==================== STICKY HEADER ==================== -->
   <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand -->
-      <div class="flex items-center gap-2.5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand & Back Nav -->
+      <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-500 via-indigo-500 to-fuchsia-600 flex items-center justify-center text-white shadow-sm shrink-0">
           <i data-lucide="sparkles" class="w-5 h-5"></i>
         </div>
-        <div>
-          <div class="flex items-center gap-1.5">
+        <div class="min-w-0">
+          <div class="flex items-center flex-wrap gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
               จำไว้ให้ AI <span class="text-indigo-600 dark:text-indigo-400">@jamwaihai</span>
             </h1>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-fuchsia-50 dark:bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-200 dark:border-fuchsia-500/30">
-              GROWTH ENGINE
+              STORY &amp; REFERRAL
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">Weekly IG Story Infographic (Satori) &amp; Referral +30 วัน</p>
+          <div class="flex items-center gap-2.5 mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+            <a href="index.html" class="inline-flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+              <span>← แอปหลัก</span>
+            </a>
+            <span aria-hidden="true" class="text-slate-300 dark:text-slate-700">•</span>
+            <a href="../web/trust.html" class="inline-flex items-center gap-1 font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline">
+              <span>PDPA</span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -71,7 +83,7 @@
       <nav class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 overflow-x-auto max-w-full">
         <button onclick="switchMainTab('story')" id="tab-story"
           class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all">
-          <i data-lucide="instagram" class="w-4 h-4"></i>
+          <i data-lucide="camera" class="w-4 h-4"></i>
           <span>IG Story การ์ดสรุป</span>
         </button>
         <button onclick="switchMainTab('referral')" id="tab-referral"
@@ -80,8 +92,8 @@
           <span>ชวนเพื่อน +30 วัน</span>
           <span id="nav-bonus-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">+60 วัน</span>
         </button>
-        <button onclick="switchMainTab('dev')" id="tab-dev"
-          class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
+        <button onclick="switchMainTab('dev')" id="tab-dev" data-dev-only
+          class="hidden flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
           <i data-lucide="code-2" class="w-4 h-4"></i>
           <span>โค้ด Satori &amp; SQL</span>
         </button>
@@ -89,10 +101,10 @@
 
       <!-- Right Utilities -->
       <div class="flex items-center gap-2">
-        <button onclick="syncFromMainApp()" title="ดึงยอดจริงจากตัวแอปจำลอง (index.html)"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold transition">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">ดึงยอดจากแอป</span>
+        <button id="btn-sync-main-app" onclick="syncFromMainApp()" title="ดึงยอดจริงจากแอปหลักหรือเซิร์ฟเวอร์"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold transition whitespace-nowrap">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>ซิงก์จากแอปหลัก</span>
         </button>
         <button onclick="toggleTheme()" title="สลับโหมดสว่าง / โหมดมืด"
           class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
@@ -102,11 +114,14 @@
     </div>
   </header>
 
+  <!-- Runtime Mode Banner -->
+  <div id="growth-mode-banner" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3"></div>
+
   <!-- ==================== MAIN WORKSPACE ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
 
     <!-- =================================================================== -->
-    <!-- TAB 1: WEEKLY CASHFLOW INFOGRAPHIC STUDIO (IG STORY 9:16 SATORI)    -->
+    <!-- TAB 1: WEEKLY CASHFLOW INFOGRAPHIC STUDIO (IG STORY 9:16)           -->
     <!-- =================================================================== -->
     <section id="pane-story" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -114,12 +129,12 @@
       <div class="lg:col-span-7 space-y-5">
 
         <!-- Template Picker (4 Viral IG Story Themes) -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3.5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                 <i data-lucide="palette" class="w-4 h-4 text-indigo-600"></i>
-                <span>เลือกเทมเพลต Satori Card (สัดส่วน IG Story 1080×1920)</span>
+                <span>เลือกเทมเพลตการ์ดสรุป (สัดส่วน IG Story 1080×1920)</span>
               </h2>
               <p class="text-xs text-slate-500 dark:text-slate-400">ออกแบบให้แชร์ลง Story ได้สวยทันที พร้อมลายน้ำ <code>@jamwaihai</code> มุมล่างแบบไม่รกตา</p>
             </div>
@@ -167,7 +182,7 @@
         </div>
 
         <!-- Privacy & Viral Controls (Crucial for Thai IG Story Sharing!) -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600"></i>
             <span>โหมดความเป็นส่วนตัว &amp; ปรับข้อมูลการ์ด</span>
@@ -217,12 +232,12 @@
             </div>
             <div>
               <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">งบรายสัปดาห์ที่ตั้งไว้ (บาท)</label>
-              <input id="in-weekly-budget" type="number" step="50" value="3500" oninput="updateStoryFromInputs()"
+              <input id="in-weekly-budget" type="number" min="0" step="50" value="3500" oninput="updateStoryFromInputs()"
                 class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono focus:outline-none focus:border-indigo-500" />
             </div>
             <div>
               <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">จำนวนสลิปที่บันทึกสัปดาห์นี้</label>
-              <input id="in-slip-count" type="number" min="1" value="18" oninput="updateStoryFromInputs()"
+              <input id="in-slip-count" type="number" min="0" value="18" oninput="updateStoryFromInputs()"
                 class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono focus:outline-none focus:border-indigo-500" />
             </div>
           </div>
@@ -238,14 +253,14 @@
 
           <!-- AI Insight Line -->
           <div class="text-xs">
-            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">ข้อความ AI Insight สั้นๆ บนการ์ด (DeepSeek-V4.1-Flash)</label>
+            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">ข้อความ AI Insight สั้นๆ บนการ์ด</label>
             <input id="in-insight" type="text" value="สัปดาห์นี้คุณคุมงบอยู่หมัด! ประหยัดกว่าสัปดาห์ก่อน 14% เก็บเพิ่มได้อีก 680 บาท" oninput="updateStoryFromInputs()"
               class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
           </div>
         </div>
 
         <!-- Ready-to-Paste IG Story / Social Captions -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
             <div class="font-bold text-slate-900 dark:text-white">แคปชันพร้อมแปะคู่ IG Story / Threads</div>
             <p id="story-caption-preview" class="text-slate-500 dark:text-slate-400 mt-0.5"></p>
@@ -302,7 +317,7 @@
           <div class="lg:col-span-7 space-y-3">
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-bold">
               <i data-lucide="gift" class="w-3.5 h-3.5 text-amber-300"></i>
-              <span>โปรแกรมชวนเพื่อน — ช่วยลดค่าโฆษณา CAC เหลือ ~0 บาท!</span>
+              <span>โปรแกรมชวนเพื่อน — รับสิทธิ์ Pro ฟรีทั้งผู้ชวนและเพื่อน</span>
             </div>
             <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
               ชวนเพื่อนสมัคร Pro 590฿<br class="hidden sm:inline" /> รับวันใช้งาน Pro ฟรีเพิ่มทันที <span class="text-amber-300">+30 วัน</span> ทั้งคู่!
@@ -340,9 +355,12 @@
             </div>
 
             <div>
-              <div class="text-[11px] font-semibold text-slate-500 mb-1">ลิงก์ชวนเพื่อน (LIFF Deep Link)</div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-semibold text-slate-500">ลิงก์ชวนเพื่อน</span>
+                <span id="ref-link-mode-badge" class="text-[10px] font-semibold text-slate-400"></span>
+              </div>
               <div class="flex items-center gap-1.5">
-                <input id="ref-link-input" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-600" />
+                <input id="ref-link-input" type="text" readonly class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-600" />
                 <button onclick="copyRefLink()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0">คัดลอกลิงก์</button>
               </div>
             </div>
@@ -360,13 +378,13 @@
         </div>
       </div>
 
-      <!-- Milestone Reward Ladder + Interactive Flow Simulator -->
+      <!-- Milestone Reward Ladder + Redeem / Dev Simulator -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Left (7 Cols): Milestone Ladder & Invited Friends Ledger -->
         <div class="lg:col-span-7 space-y-5">
           <!-- Milestone Progress -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
               <div>
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white">ขั้นบันไดรางวัลชวนเพื่อน (สูงสุด 12 คน = ฟรี 1 ปีเต็ม!)</h3>
@@ -383,9 +401,9 @@
           </div>
 
           <!-- Invited Friends Table -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">ประวัติเพื่อนที่คุณชวน (ตาราง referrals)</h3>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">ประวัติเพื่อนที่คุณชวน</h3>
               <span id="ref-table-count" class="text-xs text-slate-400 font-mono">0 รายการ</span>
             </div>
             <div class="overflow-x-auto">
@@ -395,7 +413,7 @@
                     <th class="py-2.5 px-2.5">เพื่อนที่ชวน</th>
                     <th class="py-2.5 px-2.5">สถานะ</th>
                     <th class="py-2.5 px-2.5">รางวัลที่ได้รับ</th>
-                    <th class="py-2.5 px-2.5 text-right">ทดลองเปลี่ยนสถานะ</th>
+                    <th id="ref-th-sim-col" data-dev-only class="hidden py-2.5 px-2.5 text-right">ทดลองเปลี่ยนสถานะ</th>
                   </tr>
                 </thead>
                 <tbody id="ref-friends-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
@@ -404,16 +422,31 @@
           </div>
         </div>
 
-        <!-- Right (5 Cols): Live Referral Simulator + Anti-Abuse Rules -->
+        <!-- Right (5 Cols): Customer Code Redeem + Rules (+ Dev Simulator when enabled) -->
         <div class="lg:col-span-5 space-y-5">
-          <!-- Interactive Referral Simulator -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <!-- Redeem Friend's Referral Code (Real API when connected) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="gift" class="w-4 h-4 text-emerald-600"></i>
+              <span>มีโค้ดจากเพื่อน? กรอกรับสิทธิ์โบนัส</span>
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">กรอกโค้ดแนะนำจากเพื่อนเพื่อผูกสิทธิ์รับโควตาและวันใช้งานโบนัสเมื่ออัปเกรด Pro</p>
+            <div class="flex items-center gap-2">
+              <input id="redeem-code-input" type="text" maxlength="32" placeholder="เช่น JAM-FRIEND1"
+                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs uppercase focus:outline-none focus:border-emerald-500" />
+              <button onclick="redeemFriendCode()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0">ใช้โค้ด</button>
+            </div>
+          </div>
+
+          <!-- Interactive Referral Simulator (DEV MODE ONLY) -->
+          <div id="dev-referral-simulator" data-dev-only class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-amber-300 dark:border-amber-500/40 p-5 shadow-sm space-y-4">
             <div>
+              <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-bold mb-1.5">DEV MODE ONLY</div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <i data-lucide="flask-conical" class="w-4 h-4 text-indigo-600"></i>
-                <span>ทดลองระบบชวนเพื่อนจริง (End-to-End Simulator)</span>
+                <span>ทดลองระบบชวนเพื่อน (End-to-End Simulator)</span>
               </h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ทดสอบตั้งแต่เพื่อนกดลิงก์ กรอกโค้ด กันโกงชวนตัวเอง ไปจนถึงโอน PromptPay 590฿ แล้วแจก +30 วันอัตโนมัติ</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ทดสอบ Flow การสมัคร กรอกโค้ด และจำลองการอัปเกรดในเครื่องเท่านั้น</p>
             </div>
 
             <div class="space-y-2.5 text-xs">
@@ -435,36 +468,40 @@
             </div>
           </div>
 
-          <!-- Anti-Abuse & Unit Economics Guardrails -->
+          <!-- Customer-Facing Referral Rules -->
           <div class="bg-slate-900 text-slate-100 rounded-2xl border border-slate-800 p-5 space-y-3 text-xs">
             <div class="font-bold text-emerald-400 flex items-center gap-2">
               <i data-lucide="shield-check" class="w-4 h-4"></i>
-              <span>กติกากันโกง &amp; ความคุ้มค่าของระบบชวนเพื่อน</span>
+              <span>เงื่อนไขการรับสิทธิ์ชวนเพื่อน</span>
             </div>
             <ul class="space-y-2 text-slate-300 leading-relaxed list-disc ml-4">
-              <li><strong>แจกรางวัลเมื่อโอน 590฿ สำเร็จเท่านั้น:</strong> สมัครฟรีจะยังไม่บวกวัน ช่วยกันปั๊มไอดีปลอมได้ 100%</li>
-              <li><strong>ห้ามชวนตัวเอง (Self-Referral Block):</strong> เช็กทั้ง <code>referrer_id != referee_id</code> และกันใช้สลิป PromptPay QR ซ้ำ</li>
-              <li><strong>เพดานรางวัลต่อปี:</strong> สะสมได้สูงสุด 12 สิทธิ์/ปี (360 วัน) ต้นทุน AI ส่วนเพิ่มของ 30 วันอยู่ที่ ~4.50 บาท แลกกับรายได้ใหม่ <strong>590 บาท</strong> (คุ้มกว่ายิงแอดมากกว่า 30 เท่า!)</li>
+              <li><strong>รับรางวัลเมื่ออัปเกรด Pro สำเร็จ:</strong> เพื่อนต้องสมัครผ่านลิงก์หรือกรอกโค้ดและยืนยันการอัปเกรด Pro 590฿ เรียบร้อย</li>
+              <li><strong>สงวนสิทธิ์ไม่รับโค้ดของตนเอง:</strong> ระบบตรวจสอบอัตโนมัติเพื่อความโปร่งใสและป้องกันการใช้สลิปซ้ำ</li>
+              <li><strong>สะสมได้สูงสุด 12 สิทธิ์/ปี:</strong> รับวันใช้งาน Pro เพิ่มสูงสุด 360 วันต่อปี (ฟรีเต็ม 1 ปี)</li>
             </ul>
+            <div id="dev-unit-economics-note" data-dev-only class="hidden mt-3 pt-3 border-t border-slate-800 text-[11px] text-amber-300/90 space-y-1">
+              <div class="font-bold">Internal Growth / Unit Economics Note (Dev Mode):</div>
+              <p>Double-sided referral ช่วยลด CAC เหลือ ~0 บาท ต้นทุน AI ส่วนเพิ่มของ 30 วันอยู่ที่ ~4.50 บาท แลกกับรายได้ใหม่ 590 บาท</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: PRODUCTION CODE (SATORI JSX + SUPABASE REFERRAL SQL + API)   -->
+    <!-- TAB 3: PRODUCTION CODE (DEV MODE ONLY — HIDDEN BY DEFAULT)          -->
     <!-- =================================================================== -->
-    <section id="pane-dev" class="hidden space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+    <section id="pane-dev" data-dev-only class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
               <i data-lucide="terminal" class="w-5 h-5 text-indigo-600"></i>
-              <span>โค้ด Production พร้อมเสียบเข้าโปรเจกต์ @jamwaihai ได้ทันที</span>
+              <span>ตัวอย่างโค้ดอ้างอิงสำหรับนักพัฒนา (Satori &amp; SQL)</span>
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">ครบทั้งตาราง Supabase SQL + ฟังก์ชัน Atomic แจก +30 วัน, API สร้างภาพ Satori IG Story และ Referral Route</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">แสดงเฉพาะเมื่อเปิดโหมดนักพัฒนา (Dev Mode) — ตาราง Supabase SQL, Satori IG Story และ Referral Route</p>
           </div>
-          <button onclick="copyActiveCodeSnippet()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">
+          <button onclick="copyActiveCodeSnippet()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>คัดลอกโค้ดไฟล์นี้</span>
           </button>
         </div>
@@ -473,7 +510,7 @@
         <div class="flex flex-wrap gap-2">
           <button onclick="selectDevSnippet('sql')" id="dev-tab-sql" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition">1. supabase/referral_migration.sql</button>
           <button onclick="selectDevSnippet('satori')" id="dev-tab-satori" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition">2. src/app/api/og/weekly-recap/route.tsx (Satori)</button>
-          <button onclick="selectDevSnippet('api')" id="dev-tab-api" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition">3. src/app/api/liff/referral/route.ts</button>
+          <button onclick="selectDevSnippet('api')" id="dev-tab-api" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition">3. src/app/api/referrals/route.ts</button>
         </div>
 
         <pre id="dev-code-box" class="bg-slate-950 text-emerald-300 font-mono text-xs leading-relaxed p-5 rounded-2xl overflow-x-auto max-h-[540px] border border-slate-800"></pre>
@@ -482,8 +519,26 @@
 
   </main>
 
+  <!-- ==================== FOOTER WITH EXPLICIT DEV MODE TOGGLE ==================== -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex flex-wrap items-center gap-3">
+        <span>จำไว้ให้ AI (<span class="font-mono">@jamwaihai</span>)</span>
+        <a href="index.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 font-medium">← กลับแอปหลัก</a>
+        <a href="../web/trust.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 font-medium">นโยบาย PDPA &amp; ความปลอดภัย</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="btn-toggle-dev-mode" onclick="toggleDevMode()" type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-medium transition">
+          <i data-lucide="wrench" class="w-3 h-3"></i>
+          <span id="dev-mode-label">โหมดนักพัฒนา (Dev Mode): ปิด</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
   <!-- ==================== MODAL (EDIT REF CODE) ==================== -->
-  <div id="app-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="app-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-sm font-bold text-slate-900 dark:text-white">ตั้งชื่อโค้ดชวนเพื่อนของคุณ</h3>
@@ -501,6 +556,21 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL (iOS / LINE WEBVIEW LONG-PRESS SAVE) ==================== -->
+  <div id="story-save-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xs w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-xs font-bold text-slate-900 dark:text-white">บันทึกภาพลงเครื่อง (LINE / iOS)</h3>
+        <button onclick="closeStorySaveModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3 text-center">
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">หากเปิดใน LINE หรือ iOS และไฟล์ไม่ดาวน์โหลดอัตโนมัติ ให้ <strong>แตะค้างที่รูปด้านล่าง</strong> แล้วเลือก "บันทึกลงรูปภาพ"</p>
+        <img id="story-save-preview-img" alt="Jamwaihai Weekly Story Preview" class="w-44 mx-auto rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700" />
+        <button onclick="closeStorySaveModal()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
@@ -509,8 +579,9 @@
     // =========================================================================
     // 1. STATE & PRODUCTION CODE SNIPPETS
     // =========================================================================
-    const GROWTH_STORAGE_KEY = 'jamwaihai_growth_studio_v1';
-    const SANDBOX_STORAGE_KEY = 'jamwaihai_blueprint_v2';
+    const CFG = window.JAMWAIHAI_CONFIG || {};
+    const RT = window.JamwaihaiRuntime || null;
+    const GROWTH_STORAGE_KEY = (CFG.STORAGE_KEYS && CFG.STORAGE_KEYS.GROWTH) || 'jamwaihai_growth_studio_v1';
 
     const PERSONAS = [
       'สายคาเฟ่แต่มีสติ 🧋✨',
@@ -710,8 +781,8 @@ export async function GET(req: NextRequest) {
 }`,
 
       api: `// ============================================================================
-// src/app/api/liff/referral/route.ts (Next.js App Router + Supabase)
-// รองรับ: GET ดูสถานะชวนเพื่อน | POST ผูกโค้ดเพื่อนตอนสมัคร (Anti-Abuse)
+// backend/src/routes/liffApi.ts (Express + Supabase)
+// รองรับ: GET /api/referrals/me | POST /api/referrals/redeem (Anti-Abuse)
 // ============================================================================
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/db";
@@ -779,6 +850,7 @@ export async function POST(req: NextRequest) {
     let state = {
       activeTab: 'story',
       activeDevTab: 'sql',
+      devMode: false,
       theme: 'light',
       template: 'midnight',
       story: {
@@ -845,8 +917,8 @@ export async function POST(req: NextRequest) {
       const W = 1080, H = 1920;
       const s = state.story;
       const totalSpent = s.categories.reduce((sum, c) => sum + Math.max(0, Number(c.amount) || 0), 0);
-      const budget = Math.max(1, Number(s.weeklyBudget) || 1);
-      const pctUsed = Math.round((totalSpent / budget) * 100);
+      const budget = Math.max(0, Number(s.weeklyBudget) || 0);
+      const pctUsed = budget > 0 ? Math.round((totalSpent / budget) * 100) : (totalSpent > 0 ? 100 : 0);
       const remaining = budget - totalSpent;
       const underBudget = remaining >= 0;
 
@@ -959,7 +1031,7 @@ export async function POST(req: NextRequest) {
 
       ctx.fillStyle = t.muted;
       ctx.font = '600 30px "Noto Sans Thai", Inter, sans-serif';
-      ctx.fillText(s.hideAmounts ? 'ใช้ไปแล้วกี่เปอร์เซ็นต์ของงบสัปดาห์' : 'รายจ่ายรวมตลอดสัปดาห์ (SQL Verified)', 124, cardY + 72);
+      ctx.fillText(s.hideAmounts ? 'ใช้ไปแล้วกี่เปอร์เซ็นต์ของงบสัปดาห์' : 'รายจ่ายรวมตลอดสัปดาห์', 124, cardY + 72);
 
       ctx.fillStyle = t.title;
       ctx.font = '900 108px "Noto Sans Thai", Inter, sans-serif';
@@ -1227,7 +1299,7 @@ export async function POST(req: NextRequest) {
         const el = document.getElementById(`tpl-btn-${k}`);
         if (!el) return;
         el.className = k === tpl
-          ? 'tpl-card p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50/50 dark:bg-indigo-500/10 text-left transition shadow-xs'
+          ? 'tpl-card p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50/50 dark:bg-indigo-500/10 text-left transition shadow-sm'
           : 'tpl-card p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-left transition hover:border-slate-300 dark:hover:border-slate-700';
       });
       renderStoryCanvas();
@@ -1238,17 +1310,27 @@ export async function POST(req: NextRequest) {
       const box = document.getElementById('story-cat-inputs');
       box.innerHTML = state.story.categories.map((cat, idx) => `
         <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/80 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
-          <span class="w-3 h-3 rounded-full shrink-0" style="background:${cat.color}"></span>
+          <span class="w-3 h-3 rounded-full shrink-0" style="background:${escapeAttr(cat.color)}"></span>
           <input type="text" value="${escapeAttr(cat.name)}" oninput="updateCatField(${idx}, 'name', this.value)"
             class="flex-1 min-w-0 bg-transparent text-xs font-medium focus:outline-none" />
-          <input type="number" step="10" value="${cat.amount}" oninput="updateCatField(${idx}, 'amount', this.value)"
+          <input type="number" min="0" step="10" value="${Number(cat.amount) || 0}" oninput="updateCatField(${idx}, 'amount', this.value)"
             class="w-20 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-right text-xs font-bold focus:outline-none focus:border-indigo-500" />
         </div>`).join('');
     }
 
     function updateCatField(idx, field, value) {
-      if (field === 'amount') state.story.categories[idx].amount = Math.max(0, Number(value) || 0);
-      else state.story.categories[idx].name = value;
+      if (field === 'amount') {
+        const num = Number(value);
+        if (Number.isNaN(num) || num < 0) {
+          showToast('ยอดหมวดรายจ่ายต้องไม่ติดลบ', 'error');
+          state.story.categories[idx].amount = 0;
+          renderCategoryInputs();
+        } else {
+          state.story.categories[idx].amount = num;
+        }
+      } else {
+        state.story.categories[idx].name = value;
+      }
       updateStoryTotalsAndPreview();
       saveState();
     }
@@ -1256,8 +1338,27 @@ export async function POST(req: NextRequest) {
     function updateStoryFromInputs() {
       state.story.weekLabel = document.getElementById('in-week-label').value;
       state.story.persona = document.getElementById('in-persona').value;
-      state.story.weeklyBudget = Number(document.getElementById('in-weekly-budget').value) || 1;
-      state.story.slipCount = Number(document.getElementById('in-slip-count').value) || 0;
+
+      const budgetEl = document.getElementById('in-weekly-budget');
+      const rawBudget = Number(budgetEl.value);
+      if (budgetEl.value !== '' && (Number.isNaN(rawBudget) || rawBudget < 0)) {
+        budgetEl.value = '0';
+        state.story.weeklyBudget = 0;
+        showToast('งบรายสัปดาห์ต้องไม่ติดลบ (ปรับเป็น 0 บาทแล้ว)', 'error');
+      } else {
+        state.story.weeklyBudget = Math.max(0, Number.isFinite(rawBudget) ? rawBudget : 0);
+      }
+
+      const slipEl = document.getElementById('in-slip-count');
+      const rawSlips = Number(slipEl.value);
+      if (slipEl.value !== '' && (Number.isNaN(rawSlips) || rawSlips < 0)) {
+        slipEl.value = '0';
+        state.story.slipCount = 0;
+        showToast('จำนวนสลิปต้องไม่ติดลบ', 'error');
+      } else {
+        state.story.slipCount = Math.max(0, Math.floor(Number.isFinite(rawSlips) ? rawSlips : 0));
+      }
+
       state.story.insight = document.getElementById('in-insight').value;
       state.story.hideAmounts = document.getElementById('opt-hide-amounts').checked;
       state.story.showRefOnCard = document.getElementById('opt-show-ref').checked;
@@ -1267,7 +1368,7 @@ export async function POST(req: NextRequest) {
     }
 
     function updateStoryTotalsAndPreview() {
-      const total = state.story.categories.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+      const total = state.story.categories.reduce((s, c) => s + Math.max(0, Number(c.amount) || 0), 0);
       document.getElementById('calc-total-spent-label').textContent = `รวม ${total.toLocaleString('th-TH')} ฿`;
       document.getElementById('story-caption-preview').textContent =
         `สรุปการเงินสัปดาห์นี้ได้ฉายา "${state.story.persona}" จดสลิปอัตโนมัติใน LINE ที่ @jamwaihai ใช้โค้ด ${state.referral.code} รับ Pro ฟรีเพิ่ม +30 วัน!`;
@@ -1282,11 +1383,26 @@ export async function POST(req: NextRequest) {
 
     function downloadStoryPng() {
       const canvas = document.getElementById('story-canvas');
+      if (!canvas) return;
+      const dataUrl = canvas.toDataURL('image/png');
       const a = document.createElement('a');
       a.download = `jamwaihai-story-${state.template}-${Date.now()}.png`;
-      a.href = canvas.toDataURL('image/png');
+      a.href = dataUrl;
       a.click();
-      showToast('ดาวน์โหลดภาพ IG Story 1080×1920 PNG เรียบร้อย พร้อมแชร์!', 'success');
+
+      // Provide iOS / LINE WebView long-press save fallback modal alongside <a download>
+      const previewImg = document.getElementById('story-save-preview-img');
+      const modal = document.getElementById('story-save-modal');
+      if (previewImg && modal) {
+        previewImg.src = dataUrl;
+        modal.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+      showToast('สร้างภาพ IG Story 1080×1920 PNG เรียบร้อย พร้อมดาวน์โหลดหรือแตะค้างเพื่อบันทึก!', 'success');
+    }
+
+    function closeStorySaveModal() {
+      document.getElementById('story-save-modal')?.classList.add('hidden');
     }
 
     async function shareStoryNative() {
@@ -1315,21 +1431,35 @@ export async function POST(req: NextRequest) {
     // =========================================================================
     // 4. REFERRAL SYSTEM LOGIC & MILESTONE LADDER
     // =========================================================================
+    function getReferralShareInfo() {
+      if (RT && typeof RT.buildReferralUrl === 'function') {
+        return RT.buildReferralUrl(state.referral.code, location.href);
+      }
+      const fallbackUrl = new URL(`index.html?ref=${encodeURIComponent(state.referral.code)}`, location.href).href;
+      return { url: fallbackUrl, isLiff: false };
+    }
+
     function getReferralShareUrl() {
-      return `https://liff.line.me/jamwaihai-app?ref=${encodeURIComponent(state.referral.code)}`;
+      return getReferralShareInfo().url;
     }
 
     function renderReferralTab() {
       const code = state.referral.code;
-      const url = getReferralShareUrl();
-      const friends = state.referral.friends;
-      const converted = friends.filter(f => f.status === 'rewarded').length;
+      const shareInfo = getReferralShareInfo();
+      const url = shareInfo.url;
+      const friends = state.referral.friends || [];
+      const converted = friends.filter(f => f.status === 'rewarded' || f.status === 'qualified').length;
       const freeDays = Math.min(360, converted * 30);
-      const valueSaved = Math.round((freeDays / 365) * 590);
+      const proPrice = Number(CFG.PRO_PRICE_THB) || 590;
+      const valueSaved = Math.round((freeDays / 365) * proPrice);
 
       document.getElementById('ref-code-display').textContent = code;
       document.getElementById('ref-link-input').value = url;
-      document.getElementById('sim-friend-code').value = code;
+      const modeBadge = document.getElementById('ref-link-mode-badge');
+      if (modeBadge) modeBadge.textContent = shareInfo.isLiff ? 'LINE LIFF Link' : 'App Share Link';
+
+      const simCodeEl = document.getElementById('sim-friend-code');
+      if (simCodeEl) simCodeEl.value = code;
       document.getElementById('nav-bonus-badge').textContent = `+${freeDays} วัน`;
 
       document.getElementById('ref-kpi-converted').textContent = `${converted} คน`;
@@ -1339,12 +1469,16 @@ export async function POST(req: NextRequest) {
       // Render QR code for referral link
       const qrBox = document.getElementById('ref-qr-box');
       if (window.qrcode && qrBox) {
-        const qr = qrcode(0, 'M');
-        qr.addData(url);
-        qr.make();
-        qrBox.innerHTML = qr.createSvgTag({ cellSize: 2, margin: 0 });
-        const svg = qrBox.querySelector('svg');
-        if (svg) { svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%'); }
+        try {
+          const qr = qrcode(0, 'M');
+          qr.addData(url);
+          qr.make();
+          qrBox.innerHTML = qr.createSvgTag({ cellSize: 2, margin: 0 });
+          const svg = qrBox.querySelector('svg');
+          if (svg) { svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%'); }
+        } catch (_e) {
+          qrBox.innerHTML = '<span class="text-[10px] text-slate-400">QR</span>';
+        }
       }
 
       // Milestone ladder (1, 3, 6, 12 friends)
@@ -1377,10 +1511,25 @@ export async function POST(req: NextRequest) {
           </div>`;
       }).join('');
 
-      // Friends Table
+      // Friends Table (simulation column rendered ONLY when devMode === true)
       document.getElementById('ref-table-count').textContent = `${friends.length} รายการ`;
-      document.getElementById('ref-friends-tbody').innerHTML = friends.map(f => {
-        const isRewarded = f.status === 'rewarded';
+      const tbody = document.getElementById('ref-friends-tbody');
+      if (friends.length === 0) {
+        const colSpan = state.devMode ? 4 : 3;
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="py-6 text-center text-slate-400">ยังไม่มีประวัติการชวนเพื่อน — แชร์โค้ดของคุณได้เลย!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = friends.map(f => {
+        const isRewarded = f.status === 'rewarded' || f.status === 'qualified';
+        const simCell = state.devMode
+          ? `<td class="py-3 px-2.5 text-right">
+              ${isRewarded
+                ? '<span class="text-[11px] text-slate-400">แจกวันแล้ว</span>'
+                : `<button type="button" data-convert-friend-id="${escapeAttr(f.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">จำลองโอน 590฿</button>`
+              }
+            </td>`
+          : '';
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
             <td class="py-3 px-2.5">
@@ -1395,19 +1544,49 @@ export async function POST(req: NextRequest) {
               </span>
             </td>
             <td class="py-3 px-2.5 font-mono font-bold ${isRewarded ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">
-              ${isRewarded ? `+${f.days} วัน` : 'รอโอน 590฿'}
+              ${isRewarded ? `+${f.days || 30} วัน` : 'รอโอน 590฿'}
             </td>
-            <td class="py-3 px-2.5 text-right">
-              ${isRewarded
-                ? '<span class="text-[11px] text-slate-400">แจกวันแล้ว</span>'
-                : `<button onclick="convertPendingFriend('${f.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">จำลองโอน 590฿</button>`
-              }
-            </td>
+            ${simCell}
           </tr>`;
       }).join('');
     }
 
+    async function redeemFriendCode() {
+      const input = document.getElementById('redeem-code-input');
+      const code = (input?.value || '').trim().toUpperCase();
+      if (code.length < 3) {
+        return showToast('กรุณากรอกโค้ดเพื่อนอย่างน้อย 3 ตัวอักษร', 'error');
+      }
+      if (code === state.referral.code) {
+        return showToast('ไม่สามารถใช้โค้ดชวนเพื่อนของตัวเองได้', 'error');
+      }
+
+      if (RT && RT.isLiveApiConfigured()) {
+        const token = RT.getAuthToken();
+        if (!token) {
+          return showToast('กรุณาเข้าสู่ระบบ LINE LIFF หรือตั้งค่า Dev Test Token ก่อนผูกโค้ดกับเซิร์ฟเวอร์', 'error');
+        }
+        try {
+          const data = await RT.apiFetch('/api/referrals/redeem', {
+            method: 'POST',
+            token,
+            body: { code },
+          });
+          input.value = '';
+          showToast(`ผูกโค้ด ${data.code || code} สำเร็จ! รับโบนัส +${data.bonus_quota || 50} โควตา AI`, 'success');
+          await syncFromMainApp(true);
+        } catch (err) {
+          showToast(err?.message || 'ไม่สามารถผูกโค้ดได้ กรุณาตรวจสอบโค้ดอีกครั้ง', 'error');
+        }
+        return;
+      }
+
+      showToast(`โหมดพรีวิวออฟไลน์: บันทึกโค้ด ${code} ไว้ชั่วคราว (เชื่อมต่อ Live API เพื่อผูกสิทธิ์จริงบนเซิร์ฟเวอร์)`, 'info');
+      input.value = '';
+    }
+
     function simulateFriendSignup(instantPaid) {
+      if (!state.devMode) return;
       const name = (document.getElementById('sim-friend-name').value || '').trim() || 'เพื่อนใหม่';
       const enteredCode = (document.getElementById('sim-friend-code').value || '').trim().toUpperCase();
       if (enteredCode !== state.referral.code) {
@@ -1424,23 +1603,25 @@ export async function POST(req: NextRequest) {
       renderReferralTab();
       showToast(
         instantPaid
-          ? `🎉 ${name} โอน 590฿ สำเร็จ! ระบบบวก Pro ฟรี +30 วันให้คุณและเพื่อนแล้ว`
-          : `บันทึกการสมัครของ ${name} (Pending) แล้ว — รางวัลจะเข้าเมื่อเพื่อนอัปเกรด Pro`,
+          ? `🎉 [Dev Sim] ${name} โอน 590฿ สำเร็จ! บวก Pro ฟรี +30 วันในเครื่องแล้ว`
+          : `[Dev Sim] บันทึกการสมัครของ ${name} (Pending) แล้ว`,
         instantPaid ? 'success' : 'info'
       );
     }
 
     function convertPendingFriend(id) {
+      if (!state.devMode) return;
       const f = state.referral.friends.find(x => x.id === id);
       if (!f) return;
       f.status = 'rewarded';
       f.days = 30;
       saveState();
       renderReferralTab();
-      showToast(`🎉 ${f.name} อัปเกรด Pro 590฿ แล้ว! คุณได้รับ +30 วันฟรีอัตโนมัติ`, 'success');
+      showToast(`🎉 [Dev Sim] ${f.name} อัปเกรด Pro 590฿ แล้ว (+30 วันจำลอง)`, 'success');
     }
 
     function simulateSelfReferralAbuse() {
+      if (!state.devMode) return;
       showToast('🛡️ Anti-Abuse Guard บล็อกแล้ว: ตรวจพบ referrer_user_id === referee_user_id (ห้ามใช้โค้ดตัวเอง)', 'error');
     }
 
@@ -1470,52 +1651,217 @@ export async function POST(req: NextRequest) {
     }
 
     // =========================================================================
-    // 5. DEV CODE SNIPPETS & SANDBOX SYNC
+    // 5. DEV MODE, CODE SNIPPETS & LIVE / SHARED-SNAPSHOT SYNC
     // =========================================================================
+    function applyDevModeUI() {
+      const enabled = Boolean(state.devMode);
+      document.querySelectorAll('[data-dev-only]').forEach(el => {
+        if (el.id === 'pane-dev') {
+          el.classList.toggle('hidden', !enabled || state.activeTab !== 'dev');
+        } else {
+          el.classList.toggle('hidden', !enabled);
+        }
+      });
+      const label = document.getElementById('dev-mode-label');
+      if (label) label.textContent = `โหมดนักพัฒนา (Dev Mode): ${enabled ? 'เปิด' : 'ปิด'}`;
+
+      if (!enabled && state.activeTab === 'dev') {
+        switchMainTab('story');
+      } else {
+        renderReferralTab();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleDevMode() {
+      state.devMode = !state.devMode;
+      saveState();
+      applyDevModeUI();
+      showToast(state.devMode ? 'เปิดโหมดนักพัฒนา (แสดงแท็บโค้ดและตัวจำลองชวนเพื่อน)' : 'ปิดโหมดนักพัฒนาแล้ว', 'info');
+    }
+
     function selectDevSnippet(key) {
       state.activeDevTab = key;
       ['sql', 'satori', 'api'].forEach(k => {
         const btn = document.getElementById(`dev-tab-${k}`);
         if (!btn) return;
         btn.className = k === key
-          ? 'px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-indigo-600 text-white shadow-xs transition'
+          ? 'px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-indigo-600 text-white shadow-sm transition'
           : 'px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
       });
-      document.getElementById('dev-code-box').textContent = DEV_SNIPPETS[key];
+      const box = document.getElementById('dev-code-box');
+      if (box) box.textContent = DEV_SNIPPETS[key] || '';
     }
 
     function copyActiveCodeSnippet() {
-      copyToClipboard(DEV_SNIPPETS[state.activeDevTab], 'คัดลอกโค้ด Production เรียบร้อยแล้ว');
+      copyToClipboard(DEV_SNIPPETS[state.activeDevTab], 'คัดลอกโค้ดตัวอย่างเรียบร้อยแล้ว');
     }
 
-    function syncFromMainApp() {
+    function readFallbackSharedSnapshot() {
       try {
-        const raw = localStorage.getItem(SANDBOX_STORAGE_KEY);
-        if (!raw) return showToast('ยังไม่พบข้อมูลรายการใน index.html (ใช้ข้อมูลตัวอย่างปัจจุบันได้เลย)', 'info');
-        const sb = JSON.parse(raw);
-        const txs = (sb?.db?.transactions || []).filter(t => t.status === 'confirmed' && t.type === 'expense');
-        if (txs.length === 0) return showToast('ยังไม่มีรายจ่ายใน index.html ให้ดึงมาคำนวณ', 'info');
+        const snapKey = (CFG.STORAGE_KEYS && CFG.STORAGE_KEYS.SHARED_SNAPSHOT) || 'jamwaihai_shared_snapshot_v1';
+        const rawSnap = localStorage.getItem(snapKey);
+        if (rawSnap) {
+          const parsed = JSON.parse(rawSnap);
+          if (parsed && parsed.version === 1) return parsed;
+        }
+        // Fallback synthesis from jamwaihai_v3 or jamwaihai_customer_liff_v2
+        const mainRaw = localStorage.getItem((CFG.STORAGE_KEYS && CFG.STORAGE_KEYS.MAIN_APP) || 'jamwaihai_v3');
+        if (mainRaw) {
+          const s = JSON.parse(mainRaw);
+          const txs = (s.txs || []).filter(t => t.type === 'expense' && !t.pending);
+          const grouped = {};
+          let totalExpense = 0;
+          txs.forEach(t => {
+            const cat = t.cat || 'อื่นๆ';
+            const amt = Math.max(0, Number(t.amt) || 0);
+            totalExpense += amt;
+            grouped[cat] = (grouped[cat] || { name: cat, amount: 0, count: 0 });
+            grouped[cat].amount += amt;
+            grouped[cat].count += 1;
+          });
+          return {
+            version: 1,
+            sourcePage: 'line-app-index',
+            user: { referralCode: s.ref?.code || '' },
+            stats: { slipCount: txs.length, totalExpense },
+            expenseByCategory: Object.values(grouped).sort((a, b) => b.amount - a.amount),
+          };
+        }
+        const liffRaw = localStorage.getItem((CFG.STORAGE_KEYS && CFG.STORAGE_KEYS.LIFF_FULL) || 'jamwaihai_customer_liff_v2');
+        if (liffRaw) {
+          const s = JSON.parse(liffRaw);
+          const txs = (s.transactions || []).filter(t => t.type === 'expense' && t.status !== 'pending');
+          const grouped = {};
+          let totalExpense = 0;
+          txs.forEach(t => {
+            const cat = t.sub_category || 'อื่นๆ';
+            const amt = Math.max(0, (Number(t.amount_satang) || 0) / 100);
+            totalExpense += amt;
+            grouped[cat] = (grouped[cat] || { name: cat, amount: 0, count: 0 });
+            grouped[cat].amount += amt;
+            grouped[cat].count += 1;
+          });
+          return {
+            version: 1,
+            sourcePage: 'liff-full',
+            user: { referralCode: s.user?.referral_code || '' },
+            stats: { slipCount: txs.length, totalExpense },
+            expenseByCategory: Object.values(grouped).sort((a, b) => b.amount - a.amount),
+          };
+        }
+      } catch (_e) {}
+      return null;
+    }
 
-        const grouped = {};
-        txs.forEach(t => {
-          const cat = t.sub_category || 'อื่นๆ';
-          grouped[cat] = (grouped[cat] || 0) + Number(t.amount);
-        });
-        const palette = ['#10B981', '#38BDF8', '#F59E0B', '#A855F7'];
-        const top4 = Object.entries(grouped).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name, amount], i) => ({
-          name, amount: Math.round(amount), color: palette[i % palette.length],
+    async function syncFromMainApp(silent = false) {
+      const palette = ['#10B981', '#38BDF8', '#F59E0B', '#A855F7'];
+
+      // 1) Live API Sync (GET /api/transactions/summary + GET /api/referrals/me)
+      if (RT && RT.isLiveApiConfigured()) {
+        const token = RT.getAuthToken();
+        if (token) {
+          try {
+            const [summary, refData] = await Promise.all([
+              RT.apiFetch('/api/transactions/summary', { token }),
+              RT.apiFetch('/api/referrals/me', { token }),
+            ]);
+
+            const expBreakdown = (summary?.breakdown || [])
+              .filter(b => b.tx_type === 'expense')
+              .sort((a, b) => Number(b.total_amount || 0) - Number(a.total_amount || 0));
+
+            if (expBreakdown.length > 0) {
+              const top4 = expBreakdown.slice(0, 4).map((b, i) => ({
+                name: b.expense_category || 'อื่นๆ',
+                amount: Math.round(Number(b.total_amount) || 0),
+                color: palette[i % palette.length],
+              }));
+              while (top4.length < 4) top4.push({ name: 'อื่นๆ', amount: 0, color: palette[top4.length % palette.length] });
+              const slipCount = expBreakdown.reduce((sum, b) => sum + (Number(b.tx_count) || 0), 0);
+              state.story.categories = top4;
+              state.story.slipCount = slipCount;
+              document.getElementById('in-slip-count').value = slipCount;
+            }
+
+            if (refData?.referral_code) {
+              state.referral.code = refData.referral_code;
+            }
+            if (Array.isArray(refData?.referrals)) {
+              state.referral.friends = refData.referrals.map(r => ({
+                id: r.id,
+                name: r.referee_display_name || 'เพื่อนที่แนะนำ',
+                status: r.status === 'qualified' || r.status === 'rewarded' ? 'rewarded' : 'pending',
+                days: r.status === 'qualified' || r.status === 'rewarded' ? 30 : 0,
+                date: r.created_at ? new Date(r.created_at).toLocaleDateString('th-TH') : '-',
+              }));
+            }
+
+            renderCategoryInputs();
+            updateStoryTotalsAndPreview();
+            renderReferralTab();
+            saveState();
+            if (!silent) showToast('ซิงก์ยอดรายจ่ายและข้อมูลชวนเพื่อนจาก Live API เรียบร้อย!', 'success');
+            return;
+          } catch (err) {
+            if (!silent) showToast(`ซิงก์จากเซิร์ฟเวอร์ไม่สำเร็จ (${err?.message || 'Error'}) — ลองอ่านข้อมูลจากแอปหลักในเครื่องแทน`, 'error');
+          }
+        }
+      }
+
+      // 2) Unified Shared Snapshot Sync (jamwaihai_shared_snapshot_v1 -> fallback v3 / liff_v2)
+      try {
+        const snapshot = (RT && typeof RT.readSharedSnapshot === 'function')
+          ? RT.readSharedSnapshot()
+          : readFallbackSharedSnapshot();
+
+        if (!snapshot) {
+          if (!silent) showToast('ยังไม่พบข้อมูลจากแอปหลัก — กรุณาเปิดแอปหลัก (index.html) หรือ liff-full.html ก่อนแล้วกดซิงก์อีกครั้ง', 'info');
+          return;
+        }
+
+        const rawCats = Array.isArray(snapshot.expenseByCategory) ? snapshot.expenseByCategory : [];
+        const sorted = [...rawCats]
+          .filter(c => Number(c.amount) > 0)
+          .sort((a, b) => Number(b.amount) - Number(a.amount));
+
+        let syncedCount = Number(snapshot.stats?.slipCount) || sorted.reduce((acc, c) => acc + (Number(c.count) || 0), 0);
+        let top4 = sorted.slice(0, 4).map((c, i) => ({
+          name: c.name || 'อื่นๆ',
+          amount: Math.round(Number(c.amount) || 0),
+          color: palette[i % palette.length],
         }));
-        while (top4.length < 4) top4.push({ name: 'อื่นๆ', amount: 0, color: palette[top4.length % palette.length] });
 
-        state.story.categories = top4;
-        state.story.slipCount = txs.length;
-        document.getElementById('in-slip-count').value = txs.length;
+        if (top4.length === 0 && Number(snapshot.stats?.totalExpense) > 0) {
+          top4.push({ name: 'รายจ่ายรวม', amount: Math.round(Number(snapshot.stats.totalExpense)), color: palette[0] });
+        }
+
+        if (top4.length === 0 && !snapshot.user?.referralCode) {
+          if (!silent) showToast('ยังไม่มีรายการรายจ่ายในแอปหลักให้ดึงมาคำนวณ', 'info');
+          return;
+        }
+
+        if (top4.length > 0) {
+          while (top4.length < 4) top4.push({ name: 'อื่นๆ', amount: 0, color: palette[top4.length % palette.length] });
+          state.story.categories = top4;
+          state.story.slipCount = Math.max(0, syncedCount);
+          document.getElementById('in-slip-count').value = state.story.slipCount;
+        }
+
+        if (snapshot.user?.referralCode) {
+          state.referral.code = snapshot.user.referralCode;
+        }
+
         renderCategoryInputs();
         updateStoryTotalsAndPreview();
+        renderReferralTab();
         saveState();
-        showToast(`ซิงก์ยอดจริง ${txs.length} สลิปจาก index.html ลงการ์ด IG Story แล้ว!`, 'success');
+        const totalSynced = top4.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+        if (!silent) {
+          showToast(`ซิงก์ยอดจริง ${totalSynced.toLocaleString('th-TH')} ฿ (${state.story.slipCount} รายการ) จากแอปหลักเรียบร้อย!`, 'success');
+        }
       } catch (_e) {
-        showToast('ไม่สามารถอ่านข้อมูลจาก Sandbox ได้', 'error');
+        if (!silent) showToast('ไม่สามารถอ่านข้อมูลจากแอปหลักได้', 'error');
       }
     }
 
@@ -1523,17 +1869,23 @@ export async function POST(req: NextRequest) {
     // 6. NAVIGATION, THEME, STORAGE & UTILITIES
     // =========================================================================
     function switchMainTab(tab) {
+      if (tab === 'dev' && !state.devMode) {
+        tab = 'story';
+      }
       state.activeTab = tab;
       ['story', 'referral', 'dev'].forEach(t => {
-        document.getElementById(`pane-${t}`).classList.toggle('hidden', t !== tab);
+        const pane = document.getElementById(`pane-${t}`);
+        if (pane) pane.classList.toggle('hidden', t !== tab || (t === 'dev' && !state.devMode));
         const btn = document.getElementById(`tab-${t}`);
-        btn.className = t === tab
-          ? 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-xs'
-          : 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+        if (!btn) return;
+        const hiddenCls = (t === 'dev' && !state.devMode) ? 'hidden ' : '';
+        btn.className = hiddenCls + (t === tab
+          ? 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm'
+          : 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white');
       });
       if (tab === 'story') renderStoryCanvas();
       if (tab === 'referral') renderReferralTab();
-      if (tab === 'dev') selectDevSnippet(state.activeDevTab);
+      if (tab === 'dev' && state.devMode) selectDevSnippet(state.activeDevTab);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1550,12 +1902,27 @@ export async function POST(req: NextRequest) {
       if (window.lucide) lucide.createIcons();
     }
 
-    function copyToClipboard(text, msg) {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast(msg, 'success'); } catch (_e) {}
-      document.body.removeChild(ta);
+    async function copyToClipboard(text, msg) {
+      let ok = false;
+      if (RT && typeof RT.safeCopyText === 'function') {
+        ok = await RT.safeCopyText(text);
+      } else {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          }
+        } catch (_e) {}
+        if (!ok) {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { ok = document.execCommand('copy'); } catch (_e) { ok = false; }
+          document.body.removeChild(ta);
+        }
+      }
+      if (ok) showToast(msg || 'คัดลอกเรียบร้อย', 'success');
+      else showToast('ไม่สามารถคัดลอกข้อความได้ กรุณาคัดลอกด้วยตนเอง', 'error');
     }
 
     function showToast(msg, type = 'info') {
@@ -1572,10 +1939,20 @@ export async function POST(req: NextRequest) {
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 3200);
     }
 
-    function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-    function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
+    function escapeHtml(s) {
+      if (RT && typeof RT.escapeHtml === 'function') return RT.escapeHtml(s);
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
 
     function saveState() {
+      if (RT && typeof RT.safeSaveStorage === 'function') {
+        const res = RT.safeSaveStorage(GROWTH_STORAGE_KEY, state);
+        if (res && res.quotaExceeded) {
+          showToast('พื้นที่จัดเก็บในเบราว์เซอร์เต็ม ไม่สามารถบันทึกการตั้งค่าเพิ่มเติมได้', 'error');
+        }
+        return;
+      }
       try { localStorage.setItem(GROWTH_STORAGE_KEY, JSON.stringify(state)); } catch (_e) {}
     }
 
@@ -1587,9 +1964,13 @@ export async function POST(req: NextRequest) {
           state = {
             ...state,
             ...parsed,
+            devMode: Boolean(parsed.devMode === true),
             story: { ...state.story, ...(parsed.story || {}) },
             referral: { ...state.referral, ...(parsed.referral || {}) },
           };
+          // Ensure non-negative budget & slip count on load
+          state.story.weeklyBudget = Math.max(0, Number(state.story.weeklyBudget) || 0);
+          state.story.slipCount = Math.max(0, Number(state.story.slipCount) || 0);
         }
       } catch (_e) {}
     }
@@ -1597,6 +1978,30 @@ export async function POST(req: NextRequest) {
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       applyTheme();
+
+      // Render mode status banner via shared runtime
+      if (RT && typeof RT.renderModeBanner === 'function') {
+        RT.renderModeBanner('#growth-mode-banner', {
+          onSaved: () => syncFromMainApp(true),
+        });
+      }
+
+      // Delegated listener for dev-only referral conversion buttons (no inline JS interpolation)
+      const refTbody = document.getElementById('ref-friends-tbody');
+      if (refTbody) {
+        refTbody.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-convert-friend-id]');
+          if (btn) convertPendingFriend(btn.getAttribute('data-convert-friend-id'));
+        });
+      }
+
+      // Close modals on Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+          closeStorySaveModal();
+        }
+      });
 
       // Hydrate form inputs
       document.getElementById('in-week-label').value = state.story.weekLabel;
@@ -1611,9 +2016,14 @@ export async function POST(req: NextRequest) {
       renderCategoryInputs();
       selectTemplate(state.template);
       updateStoryTotalsAndPreview();
-      renderReferralTab();
+      applyDevModeUI();
       selectDevSnippet(state.activeDevTab);
       switchMainTab(state.activeTab || 'story');
+
+      // Auto-sync silently when Live API + token is already configured
+      if (RT && RT.isLiveApiConfigured() && RT.getAuthToken()) {
+        syncFromMainApp(true);
+      }
 
       // Ensure webfonts are ready before final crisp Canvas paint
       if (document.fonts?.ready) {

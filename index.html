@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>จำไว้ให้ AI — ผังหน้าบ้าน / หลังบ้าน (Web · LINE · Admin)</title>
 <link rel="icon" type="image/png" href="assets/brand/favicon-64.png" />
+<script src="config.js"></script>
 <style>
   :root {
     --bg: #F6F7F5;
@@ -342,8 +343,10 @@
         <span class="badge b-line">💬 ใช้ใน LINE &amp; แอป</span>
         <span class="badge b-admin">🔒 ผู้ดูแลแอป (เว็บ)</span>
         <span class="badge b-be">⚙️ หลังบ้าน (ไม่อยู่บน Pages)</span>
+        <button type="button" class="btn" id="portalConnBtn" style="padding:4px 10px;font-size:11.5px;">ตั้งค่าเชื่อมต่อ API</button>
       </div>
     </header>
+    <div id="portalModeBanner" style="margin-bottom:18px;"></div>
 
     <!-- 1. Frontend: User -->
     <section class="zone">
@@ -376,7 +379,7 @@
               <h3>ศูนย์ความน่าเชื่อถือ PDPA &amp; คู่มือ</h3>
               <span class="badge b-web">🌐 หน้าเว็บ</span>
             </div>
-            <p>นโยบายความเป็นส่วนตัว กฎหมาย PDPA และคู่มือใช้งาน (เปิดจากลิงก์ใน LINE ได้ด้วย)</p>
+            <p>นโยบายความเป็นส่วนตัว กฎหมาย PDPA และคู่มือใช้งาน (รองรับยื่นคำร้องผ่าน <code>POST /api/pdpa/requests</code>)</p>
             <code class="path">user/web/trust.html</code>
             <div class="actions">
               <button type="button" class="btn btn-p" data-view="user/web/trust.html">เปิดเล่นที่นี่</button>
@@ -390,7 +393,10 @@
       <div class="subzone">
         <div class="subzone-title">
           <strong>💬 กลุ่ม B: หน้าแอป &amp; ใช้ใน LINE LIFF <code>user/line-app/</code></strong>
-          <span class="desc">รวมหน้าที่ใช้ใน LINE และหน้าแอปหลักไว้ด้วยกัน</span>
+          <span class="desc">รวมหน้าที่ใช้ใน LINE และหน้าแอปหลักไว้ด้วยกัน · ใช้ <code>config.js</code> ร่วมกัน</span>
+        </div>
+        <div style="font-size:12px;color:#047A34;background:#E8FBEF;border:1px solid #BBF7D0;border-radius:8px;padding:7px 10px;margin-bottom:10px;">
+          💡 <strong>หมายเหตุสำหรับ LINE LIFF OAuth:</strong> การเข้าสู่ระบบผ่าน LINE Login / <code>liff.init()</code> จำเป็นต้องกดปุ่ม <strong>เปิดหน้าเต็ม ↗</strong> (ไม่สามารถทำ OAuth redirect ภายใน iframe ได้)
         </div>
         <div class="grid">
           <article class="card">
@@ -398,7 +404,7 @@
               <h3>แอปหลัก จำไว้ให้ AI</h3>
               <span class="badge b-line">💬 ใช้ใน LINE (LIFF) + แอป</span>
             </div>
-            <p>บอร์ดความจำ การเงิน ตู้นิรภัย PIN (ทดลอง: <strong>1234</strong>) แชร์ &amp; ชวนเพื่อน ปุ่ม ก+ และโหมดมืด</p>
+            <p>บอร์ดความจำ การเงิน ตู้นิรภัย PIN แชร์ &amp; ชวนเพื่อน ปุ่ม ก+ โหมดมืด เชื่อมต่อ <code>/api/*</code> หรือโหมดพรีวิวออฟไลน์</p>
             <code class="path">user/line-app/index.html</code>
             <div class="actions">
               <button type="button" class="btn btn-p" data-view="user/line-app/index.html">เปิดเล่นที่นี่</button>
@@ -411,7 +417,7 @@
               <h3>Customer LIFF Web App (รุ่นเต็ม)</h3>
               <span class="badge b-line">💬 ใช้ใน LINE (LIFF)</span>
             </div>
-            <p>หน้าลูกค้าสำหรับเชื่อม Backend REST API จริง (บอร์ด 8 หมวด สแกนสลิป ตู้นิรภัย)</p>
+            <p>หน้าลูกค้าสำหรับเชื่อม Backend REST API <code>/api/*</code> (บอร์ด 8 หมวด สแกนสลิป ตู้นิรภัย)</p>
             <code class="path">user/line-app/liff-full.html</code>
             <div class="actions">
               <button type="button" class="btn btn-p" data-view="user/line-app/liff-full.html">เปิดเล่นที่นี่</button>
@@ -424,7 +430,7 @@
               <h3>IG Story Studio &amp; Referral Hub</h3>
               <span class="badge b-line">💬 ใช้ใน LINE / แอป</span>
             </div>
-            <p>สร้างการ์ดสรุปแชร์ IG Story และลิงก์ชวนเพื่อนรับสิทธิ์ Pro ฟรี +30 วัน</p>
+            <p>สร้างการ์ดสรุปแชร์ IG Story และลิงก์ชวนเพื่อนรับสิทธิ์ Pro ฟรี +30 วัน (ซิงก์ยอดจากแอปหลักอัตโนมัติ)</p>
             <code class="path">user/line-app/growth.html</code>
             <div class="actions">
               <button type="button" class="btn btn-p" data-view="user/line-app/growth.html">เปิดเล่นที่นี่</button>
@@ -442,7 +448,7 @@
       </div>
       <div class="subzone admin-box">
         <div class="warn-note">
-          ⚠️ <strong>แยกขาดจากฝั่งผู้ใช้:</strong> หน้านี้เปิดดูบน GitHub Pages เพื่อทดลอง UI เท่านั้น — เมื่อใช้งานจริงต้องแยก deploy และบังคับยืนยันตัวตน / <code>x-admin-secret</code> ห้ามเปิดให้ลูกค้าทั่วไปเข้าถึง
+          ⚠️ <strong>แยกขาดจากฝั่งผู้ใช้ &amp; ล็อกด้วย Login Gate:</strong> หน้านี้บังคับยืนยันตัวตนด้วย <code>x-admin-secret</code> ผ่าน <code>GET /api/admin/overview</code> ก่อนแสดงข้อมูลจริง (หรือกดเข้าโหมด Demo Preview แบบจำลองชัดเจน) — สำหรับใช้งานจริงควรแยก deploy บน origin/subdomain เฉพาะผู้ดูแลระบบ
         </div>
         <div class="grid">
           <article class="card">
@@ -450,7 +456,7 @@
               <h3>Owner Admin Command Center</h3>
               <span class="badge b-admin">🔒 ผู้ดูแลแอป · เว็บเท่านั้น</span>
             </div>
-            <p>หน้าหลังบ้านผู้ดูแลระบบ ดู KPI กราฟ D3 Telemetry และสถานะระบบ (ไม่ใช้ใน LINE ลูกค้า)</p>
+            <p>หน้าหลังบ้านผู้ดูแลระบบ ดู KPI กราฟ D3 Telemetry จัดการคำร้อง PDPA และสถานะระบบ (ไม่ใช้ใน LINE ลูกค้า)</p>
             <code class="path">admin/index.html</code>
             <div class="actions">
               <button type="button" class="btn btn-warn" data-view="admin/index.html">เปิดเล่นที่นี่</button>
@@ -473,29 +479,34 @@
             <tr>
               <th>Endpoint / ส่วนประกอบ</th>
               <th>ไฟล์หลังบ้าน</th>
-              <th>หน้าที่</th>
+              <th>หน้าที่ &amp; การยืนยันตัวตน</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><code>GET /health</code></td>
-              <td><code>backend/src/server.ts</code></td>
-              <td>ตรวจสถานะเซิร์ฟเวอร์และโหมด Batching</td>
+              <td><code>backend/src/routes/health.ts</code></td>
+              <td>ตรวจสถานะเซิร์ฟเวอร์, <code>storageMode</code> (<code>supabase|memory</code>) และฟีเจอร์ที่เปิดใช้ (เปิด CORS)</td>
             </tr>
             <tr>
               <td><code>POST /webhook/line</code></td>
-              <td><code>backend/src/server.ts</code></td>
-              <td>รับข้อความ/รูป/สลิปจาก LINE OA (ตรวจ HMAC + กัน Event ซ้ำ)</td>
+              <td><code>backend/src/routes/webhook.ts</code></td>
+              <td>รับข้อความ/รูป/สลิปจาก LINE OA (ตรวจ HMAC-SHA256 คืน JSON <code>401</code> เมื่อไม่ผ่าน + กัน Event ซ้ำ)</td>
             </tr>
             <tr>
-              <td><code>/api/*</code> (REST API)</td>
+              <td><code>/api/*</code> (User LIFF &amp; PDPA API)</td>
               <td><code>backend/src/routes/liffApi.ts</code></td>
-              <td>API สำหรับ <code>user/line-app/liff-full.html</code> (memories, summary, vault decrypt)</td>
+              <td><code>me</code>, <code>memories</code>, <code>transactions</code> (+summary TZ ไทย), <code>vault</code> (PIN+HKDF+AAD+Lockout), <code>payment/verify</code>, <code>referrals</code> (Bearer LINE ID Token) และ <code>POST /api/pdpa/requests</code></td>
             </tr>
             <tr>
-              <td>Database &amp; Storage</td>
-              <td><code>backend/supabase/schema.sql</code></td>
-              <td>7 ตาราง + <code>pgvector</code> + Storage Bucket <code>jamwaihai-media</code> + RLS</td>
+              <td><code>/api/admin/*</code> (Owner Admin API)</td>
+              <td><code>backend/src/routes/adminApi.ts</code></td>
+              <td><code>overview</code>, <code>users</code>, <code>pdpa-requests</code>, <code>copilot</code> — ตรวจ <code>x-admin-secret</code> แบบ timing-safe + <code>no-store</code></td>
+            </tr>
+            <tr>
+              <td>App Factory &amp; Database</td>
+              <td><code>backend/src/app.ts</code> · <code>backend/supabase/schema.sql</code></td>
+              <td><code>createApp(deps)</code> รองรับ <code>STORAGE_MODE=supabase|memory</code> + 10 ตาราง + <code>pgvector</code> + Private Storage Bucket <code>jamwaihai-media</code> + Hardened RLS/RPC</td>
             </tr>
           </tbody>
         </table>
@@ -589,6 +600,11 @@
         btn.addEventListener('click', () => openView(btn.dataset.view, true));
       });
       document.getElementById('backPortal').addEventListener('click', () => showPortal(true));
+      const connBtn = document.getElementById('portalConnBtn');
+      if (connBtn && window.JamwaihaiRuntime) {
+        connBtn.addEventListener('click', () => window.JamwaihaiRuntime.openConnectionModal());
+        window.JamwaihaiRuntime.renderModeBanner('#portalModeBanner', { compact: true });
+      }
       window.addEventListener('hashchange', syncFromHash);
       syncFromHash();
     })();
