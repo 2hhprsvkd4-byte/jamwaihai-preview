@@ -5,6 +5,7 @@
   var STORAGE_KEYS = Object.freeze({
     RUNTIME_SETTINGS: 'jamwaihai_runtime_settings_v1',
     ADMIN_SESSION: 'jamwaihai_admin_session_v1',
+    WEB_SESSION: 'jamwaihai_web_session_v1',
     SHARED_SNAPSHOT: 'jamwaihai_shared_snapshot_v1',
     MAIN_APP: 'jamwaihai_v3',
     LIFF_FULL: 'jamwaihai_customer_liff_v2',
@@ -25,9 +26,14 @@
     Object.freeze({ id: 'health_personal', labelTh: 'สุขภาพ/ส่วนตัว', shortTh: 'สุขภาพ' }),
   ]);
 
+  var DEMO_WEB_LOGIN = Object.freeze({
+    identifier: 'demo@jamwaihai.in.th',
+    passcode: '123456',
+  });
+
   var CONFIG = Object.freeze({
     APP_NAME: 'จำไว้ให้ AI',
-    APP_VERSION: '2.0.0',
+    APP_VERSION: '3.0.0',
     API_BASE_URL: '',
     LIFF_ID: '',
     LINE_OA_HANDLE: '@jamwaihai',
@@ -35,13 +41,14 @@
     PROMPTPAY_TARGET: '',
     PRO_PRICE_THB: 590,
     FREE_QUOTA_LIMIT: 150,
-    PRO_QUOTA_LIMIT: 2000,
+    PRO_QUOTA_LIMIT: 5000,
     DPO_EMAIL: 'privacy@jamwaihai.in.th',
     SUPPORT_HOURS: '09:00–20:00 น. (เวลาประเทศไทย)',
     PDPA_SLA_TEXT: 'ตอบรับภายใน 7 วันทำการ (ดำเนินการเสร็จสิ้นไม่เกิน 30 วันตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562)',
     STORAGE_BACKEND_NAME: 'Supabase (PostgreSQL + Private Storage Bucket: jamwaihai-media)',
     VAULT_SECURITY_SUMMARY: 'เข้ารหัส AES-256-GCM พร้อมแยกกุญแจรายผู้ใช้และยืนยันรหัส PIN ฝั่งเซิร์ฟเวอร์ (โหมดเชื่อมต่อจริง) หรือ PBKDF2-SHA256 + AES-256-GCM บนเบราว์เซอร์ (โหมดพรีวิวออฟไลน์)',
     DEMO_MODE: false,
+    DEMO_WEB_LOGIN: DEMO_WEB_LOGIN,
     STORAGE_KEYS: STORAGE_KEYS,
     CATEGORIES: CATEGORIES,
   });
@@ -188,6 +195,14 @@
     }
   }
 
+  var publicConfigCache = null;
+  var publicConfigCacheKey = '';
+
+  function invalidatePublicConfigCache() {
+    publicConfigCache = null;
+    publicConfigCacheKey = '';
+  }
+
   function saveSettings(patch) {
     var current = getSettings();
     var p = patch && typeof patch === 'object' ? patch : {};
@@ -209,6 +224,7 @@
         : current.devToken,
     };
     safeSaveStorage(STORAGE_KEYS.RUNTIME_SETTINGS, next);
+    invalidatePublicConfigCache();
     refreshRegisteredBanners();
     return getSettings();
   }
@@ -218,6 +234,7 @@
       var ls = getLocalStorage();
       if (ls) ls.removeItem(STORAGE_KEYS.RUNTIME_SETTINGS);
     } catch (_e) {}
+    invalidatePublicConfigCache();
     refreshRegisteredBanners();
   }
 
@@ -238,10 +255,371 @@
     return !isLiveApiConfigured();
   }
 
+  function isLineClient() {
+    try {
+      if (global.liff && typeof global.liff.isInClient === 'function' && global.liff.isInClient()) {
+        return true;
+      }
+    } catch (_e) {}
+    try {
+      var nav = getNavigator();
+      var ua = nav && typeof nav.userAgent === 'string' ? nav.userAgent : '';
+      return /Line\//i.test(ua);
+    } catch (_e2) {
+      return false;
+    }
+  }
+
+  function normalizeWebIdentifier(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    if (s.indexOf('@') !== -1) {
+      var email = s.toLowerCase();
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '';
+    }
+    var cleaned = s.replace(/[\s\-().]/g, '');
+    if (cleaned.indexOf('+66') === 0) {
+      cleaned = '0' + cleaned.slice(3);
+    } else if (cleaned.indexOf('66') === 0 && cleaned.length === 11) {
+      cleaned = '0' + cleaned.slice(2);
+    }
+    if (/^0[0-9]{8,9}$/.test(cleaned)) {
+      return cleaned;
+    }
+    return '';
+  }
+
+  function clearWebSession() {
+    try {
+      var ls = getLocalStorage();
+      if (ls) ls.removeItem(STORAGE_KEYS.WEB_SESSION);
+    } catch (_e) {}
+    refreshRegisteredBanners();
+  }
+
+  function saveWebSession(session) {
+    if (!session || typeof session !== 'object') return null;
+    var token = String(session.token == null ? '' : session.token).trim();
+    if (!token) return null;
+    var expRaw = session.expiresAt;
+    var expiresAt = '';
+    if (typeof expRaw === 'number' && Number.isFinite(expRaw)) {
+      expiresAt = new Date(expRaw).toISOString();
+    } else if (typeof expRaw === 'string' && expRaw.trim()) {
+      var parsedMs = Date.parse(expRaw.trim());
+      if (Number.isFinite(parsedMs)) {
+        expiresAt = new Date(parsedMs).toISOString();
+      }
+    }
+    var payload = {
+      token: token,
+      expiresAt: expiresAt,
+      user: session.user && typeof session.user === 'object' ? session.user : null,
+      mode: session.mode === 'live' ? 'live' : 'demo',
+      savedAt: new Date().toISOString(),
+    };
+    safeSaveStorage(STORAGE_KEYS.WEB_SESSION, payload);
+    refreshRegisteredBanners();
+    return payload;
+  }
+
+  function getWebSession() {
+    try {
+      var ls = getLocalStorage();
+      if (!ls) return null;
+      var raw = ls.getItem(STORAGE_KEYS.WEB_SESSION);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') {
+        clearWebSession();
+        return null;
+      }
+      var token = String(parsed.token == null ? '' : parsed.token).trim();
+      if (!token) {
+        clearWebSession();
+        return null;
+      }
+      if (parsed.expiresAt) {
+        var expMs =
+          typeof parsed.expiresAt === 'number'
+            ? parsed.expiresAt
+            : Date.parse(String(parsed.expiresAt));
+        if (!Number.isFinite(expMs) || expMs <= Date.now()) {
+          clearWebSession();
+          return null;
+        }
+      }
+      return {
+        token: token,
+        expiresAt: parsed.expiresAt || '',
+        user: parsed.user && typeof parsed.user === 'object' ? parsed.user : null,
+        mode: parsed.mode === 'live' ? 'live' : 'demo',
+        savedAt: parsed.savedAt || '',
+      };
+    } catch (_e) {
+      return null;
+    }
+  }
+
   function getAuthToken(liffIdToken) {
-    var t = String(liffIdToken == null ? '' : liffIdToken).trim();
-    if (t) return t;
+    var liffTok = String(liffIdToken == null ? '' : liffIdToken).trim();
+    var ws = getWebSession();
+    if (isLineClient() && liffTok) return liffTok;
+    if (ws && ws.mode === 'live' && ws.token) return ws.token;
+    if (liffTok) return liffTok;
     return getSettings().devToken;
+  }
+
+  function getDefaultPublicConfig() {
+    return {
+      promptpayTarget: CONFIG.PROMPTPAY_TARGET || '',
+      proPriceThb: CONFIG.PRO_PRICE_THB || 590,
+      freeQuotaLimit: CONFIG.FREE_QUOTA_LIMIT || 150,
+      proQuotaLimit: CONFIG.PRO_QUOTA_LIMIT || 5000,
+      lineOaHandle: CONFIG.LINE_OA_HANDLE || '@jamwaihai',
+      lineOaUrl: CONFIG.LINE_OA_URL || 'https://line.me/R/ti/p/@jamwaihai',
+      dpoEmail: CONFIG.DPO_EMAIL || 'privacy@jamwaihai.in.th',
+      features: {
+        webLogin: true,
+        manualSlipReview: true,
+        aiProvider: 'demo',
+        aiConfigured: false,
+      },
+      source: 'defaults',
+    };
+  }
+
+  function clonePublicConfig(cfg) {
+    return {
+      promptpayTarget: cfg.promptpayTarget,
+      proPriceThb: cfg.proPriceThb,
+      freeQuotaLimit: cfg.freeQuotaLimit,
+      proQuotaLimit: cfg.proQuotaLimit,
+      lineOaHandle: cfg.lineOaHandle,
+      lineOaUrl: cfg.lineOaUrl,
+      dpoEmail: cfg.dpoEmail,
+      features: cfg.features ? Object.assign({}, cfg.features) : {},
+      source: cfg.source || 'defaults',
+    };
+  }
+
+  async function loadPublicConfig(force) {
+    var defaults = getDefaultPublicConfig();
+    if (!isLiveApiConfigured()) {
+      return defaults;
+    }
+    var cacheKey = getApiBaseUrl();
+    if (!force && publicConfigCache && publicConfigCacheKey === cacheKey) {
+      return clonePublicConfig(publicConfigCache);
+    }
+    try {
+      var data = await apiFetch('/api/config/public', {
+        method: 'GET',
+        timeoutMs: 8000,
+      });
+      if (!data || typeof data !== 'object') {
+        return defaults;
+      }
+      var merged = {
+        promptpayTarget:
+          typeof data.promptpayTarget === 'string' ? data.promptpayTarget.trim() : defaults.promptpayTarget,
+        proPriceThb:
+          Number.isFinite(Number(data.proPriceThb)) && Number(data.proPriceThb) > 0
+            ? Number(data.proPriceThb)
+            : defaults.proPriceThb,
+        freeQuotaLimit:
+          Number.isFinite(Number(data.freeQuotaLimit)) && Number(data.freeQuotaLimit) > 0
+            ? Number(data.freeQuotaLimit)
+            : defaults.freeQuotaLimit,
+        proQuotaLimit:
+          Number.isFinite(Number(data.proQuotaLimit)) && Number(data.proQuotaLimit) > 0
+            ? Number(data.proQuotaLimit)
+            : defaults.proQuotaLimit,
+        lineOaHandle:
+          typeof data.lineOaHandle === 'string' && data.lineOaHandle.trim()
+            ? data.lineOaHandle.trim()
+            : defaults.lineOaHandle,
+        lineOaUrl:
+          typeof data.lineOaUrl === 'string' && data.lineOaUrl.trim()
+            ? data.lineOaUrl.trim()
+            : defaults.lineOaUrl,
+        dpoEmail:
+          typeof data.dpoEmail === 'string' && data.dpoEmail.trim()
+            ? data.dpoEmail.trim()
+            : defaults.dpoEmail,
+        features:
+          data.features && typeof data.features === 'object'
+            ? Object.assign({}, defaults.features, data.features)
+            : defaults.features,
+        source: 'live',
+      };
+      publicConfigCache = merged;
+      publicConfigCacheKey = cacheKey;
+      return clonePublicConfig(merged);
+    } catch (_err) {
+      return defaults;
+    }
+  }
+
+  function crc16CcittFalse(str) {
+    var crc = 0xffff;
+    for (var i = 0; i < str.length; i++) {
+      crc ^= (str.charCodeAt(i) & 0xff) << 8;
+      for (var j = 0; j < 8; j++) {
+        if (crc & 0x8000) {
+          crc = ((crc << 1) ^ 0x1021) & 0xffff;
+        } else {
+          crc = (crc << 1) & 0xffff;
+        }
+      }
+    }
+    return crc.toString(16).toUpperCase().padStart(4, '0');
+  }
+
+  function emvTlv(id, value) {
+    var v = String(value);
+    return id + String(v.length).padStart(2, '0') + v;
+  }
+
+  function buildPromptPayPayload(target, amount) {
+    var raw = String(target == null ? '' : target).trim();
+    if (!raw) return '';
+    var compact = raw.replace(/[\s\-().]/g, '');
+    if (compact.indexOf('+66') === 0) {
+      compact = '0' + compact.slice(3);
+    }
+    var digits = compact.replace(/\D/g, '');
+    if (digits.length === 11 && digits.slice(0, 2) === '66') {
+      digits = '0' + digits.slice(2);
+    }
+
+    var accountTag = '';
+    var accountVal = '';
+    if (/^0[0-9]{9}$/.test(digits)) {
+      accountTag = '01';
+      accountVal = '0066' + digits.slice(1);
+    } else if (/^[0-9]{13}$/.test(digits)) {
+      accountTag = '02';
+      accountVal = digits;
+    } else {
+      return '';
+    }
+
+    var hasAmount = false;
+    var amountStr = '';
+    if (amount !== undefined && amount !== null && amount !== '') {
+      var amtNum = Number(amount);
+      if (Number.isFinite(amtNum) && amtNum > 0) {
+        hasAmount = true;
+        amountStr = amtNum.toFixed(2);
+      }
+    }
+
+    var merchantInfo = emvTlv('00', 'A000000677010111') + emvTlv(accountTag, accountVal);
+    var parts = [
+      emvTlv('00', '01'),
+      emvTlv('01', hasAmount ? '12' : '11'),
+      emvTlv('29', merchantInfo),
+      emvTlv('53', '764'),
+    ];
+    if (hasAmount) {
+      parts.push(emvTlv('54', amountStr));
+    }
+    parts.push(emvTlv('58', 'TH'));
+
+    var payloadNoCrc = parts.join('') + '6304';
+    return payloadNoCrc + crc16CcittFalse(payloadNoCrc);
+  }
+
+  async function webLogin(credentials) {
+    var creds = credentials && typeof credentials === 'object' ? credentials : {};
+    var rawId = String(creds.identifier == null ? '' : creds.identifier).trim();
+    var rawPass = String(creds.passcode == null ? '' : creds.passcode).trim();
+    if (!rawId || !rawPass) {
+      return {
+        ok: false,
+        mode: isLiveApiConfigured() ? 'live' : 'demo',
+        code: 'MISSING_FIELDS',
+        error: 'กรุณากรอกเบอร์มือถือ/อีเมล และรหัสผ่านให้ครบถ้วน',
+      };
+    }
+
+    if (isLiveApiConfigured()) {
+      try {
+        var data = await apiFetch('/api/auth/web-login', {
+          method: 'POST',
+          body: { identifier: rawId, passcode: rawPass },
+          timeoutMs: 12000,
+        });
+        if (!data || !data.token) {
+          return {
+            ok: false,
+            mode: 'live',
+            code: 'INVALID_RESPONSE',
+            error: 'เซิร์ฟเวอร์ตอบกลับข้อมูลการเข้าสู่ระบบไม่สมบูรณ์',
+          };
+        }
+        saveWebSession({
+          token: data.token,
+          expiresAt: data.expiresAt || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          user: data.user || { displayName: rawId, plan: 'free', webLoginId: rawId },
+          mode: 'live',
+        });
+        return {
+          ok: true,
+          mode: 'live',
+          token: data.token,
+          expiresAt: data.expiresAt || '',
+          user: data.user || null,
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          mode: 'live',
+          status: err && err.status ? err.status : 0,
+          code: (err && err.code) || 'LOGIN_FAILED',
+          error: (err && err.message) || 'เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบเบอร์/อีเมลและรหัสผ่าน',
+          details: err && err.details ? err.details : null,
+        };
+      }
+    }
+
+    var normalized = normalizeWebIdentifier(rawId);
+    var demoEmail = normalizeWebIdentifier(DEMO_WEB_LOGIN.identifier);
+    var demoPhone = normalizeWebIdentifier('0812345678');
+    if (
+      normalized &&
+      (normalized === demoEmail || normalized === demoPhone) &&
+      rawPass === DEMO_WEB_LOGIN.passcode
+    ) {
+      var exp = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      var demoUser = {
+        id: 'demo-web-user',
+        displayName: 'คุณผู้ใช้ (โหมดทดลอง)',
+        plan: 'free',
+        webLoginId: normalized,
+      };
+      saveWebSession({
+        token: 'demo-web-session',
+        expiresAt: exp,
+        user: demoUser,
+        mode: 'demo',
+      });
+      return {
+        ok: true,
+        mode: 'demo',
+        token: 'demo-web-session',
+        expiresAt: exp,
+        user: demoUser,
+      };
+    }
+
+    return {
+      ok: false,
+      mode: 'demo',
+      code: 'INVALID_CREDENTIALS',
+      error: 'เบอร์/อีเมล หรือรหัสผ่านไม่ถูกต้อง (โหมดทดลองใช้ demo@jamwaihai.in.th / 123456)',
+    };
   }
 
   function createApiError(status, code, message, details) {
@@ -848,7 +1226,15 @@
     getLiffId: getLiffId,
     isLiveApiConfigured: isLiveApiConfigured,
     isDemoMode: isDemoMode,
+    isLineClient: isLineClient,
+    normalizeWebIdentifier: normalizeWebIdentifier,
+    getWebSession: getWebSession,
+    saveWebSession: saveWebSession,
+    clearWebSession: clearWebSession,
     getAuthToken: getAuthToken,
+    loadPublicConfig: loadPublicConfig,
+    buildPromptPayPayload: buildPromptPayPayload,
+    webLogin: webLogin,
     apiFetch: apiFetch,
     checkHealth: checkHealth,
     buildReferralUrl: buildReferralUrl,

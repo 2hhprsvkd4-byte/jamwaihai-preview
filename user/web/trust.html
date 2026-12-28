@@ -12,26 +12,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-        }
-      }
-    };
-  </script>
+  <!-- Compiled Tailwind CSS -->
+  <link rel="stylesheet" href="../../assets/styles.css" />
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
+    body { font-family: "Noto Sans Thai", Inter, system-ui, sans-serif; }
+    .font-mono, code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
@@ -71,7 +60,7 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand + Back Navigation -->
       <div class="flex items-center gap-2.5 flex-wrap">
-        <a href="landing.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 transition whitespace-nowrap">
+        <a href="../../index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 transition whitespace-nowrap">
           ← กลับหน้าแรก
         </a>
         <a href="#privacy" onclick="switchTab('privacy')" class="flex items-center gap-2 group">
@@ -151,7 +140,7 @@
           </p>
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-400 pt-1">
             <span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-400"></i>อัปเดตล่าสุด: 28 ธันวาคม 2569</span>
-            <span class="inline-flex items-center gap-1"><i data-lucide="tag" class="w-3.5 h-3.5 text-indigo-400"></i>เอกสารเวอร์ชัน 2.0 (ไทย)</span>
+            <span class="inline-flex items-center gap-1"><i data-lucide="tag" class="w-3.5 h-3.5 text-indigo-400"></i>เอกสารเวอร์ชัน 3.0 (ไทย)</span>
             <span class="inline-flex items-center gap-1"><i data-lucide="building-2" class="w-3.5 h-3.5 text-sky-400"></i>ผู้ดูแลระบบ: ทีมพัฒนา @jamwaihai</span>
           </div>
         </div>
@@ -283,9 +272,14 @@
                   <td class="py-2.5 px-3">จัดเก็บโดยได้รับความยินยอมชัดเจนจากผู้ใช้ และเข้ารหัส AES-256-GCM</td>
                 </tr>
                 <tr>
-                  <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">ข้อมูลการชำระเงิน</td>
-                  <td class="py-2.5 px-3">เลขอ้างอิงสลิป PromptPay 590฿, วันที่ชำระเงิน, สถานะใบเสร็จ</td>
-                  <td class="py-2.5 px-3">เพื่อยืนยันการเปิดสิทธิ์ Pro รายปี และจัดทำหลักฐานทางบัญชีตามกฎหมาย</td>
+                  <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">บัญชีเข้าสู่ระบบบนเว็บ (Web Passcode)</td>
+                  <td class="py-2.5 px-3">เบอร์มือถือหรืออีเมลที่ผู้ใช้ผูกเองผ่านคำสั่ง <code>ตั้งรหัสเว็บ</code> และรหัสผ่านถาวรที่เก็บในรูปแฮชทางเดียว (<code>scrypt</code> + Salt เท่านั้น)</td>
+                  <td class="py-2.5 px-3">เพื่อยืนยันตัวตนเปิดดูข้อมูลบนเว็บเบราว์เซอร์ (ล็อก 15 นาทีเมื่อผิด 5 ครั้ง · สั่งลบได้ทุกเมื่อด้วย <code>ลบรหัสเว็บ</code>)</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">ข้อมูลการชำระเงิน &amp; สลิป Pro</td>
+                  <td class="py-2.5 px-3">เลขอ้างอิงและภาพสลิป PromptPay 590฿ ที่ผู้ใช้แนบส่งเข้าคิวตรวจสอบโดยทีมงาน, วันที่ชำระเงิน, สถานะอนุมัติและบันทึก Audit Log</td>
+                  <td class="py-2.5 px-3">เพื่อตรวจสอบความถูกต้องก่อนเปิดสิทธิ์ Pro รายปีแบบ Manual Approval และจัดทำหลักฐานทางบัญชีตามกฎหมาย</td>
                 </tr>
               </tbody>
             </table>
@@ -302,7 +296,7 @@
             นโยบายการประมวลผลด้วย AI และคำรับรองการไม่นำไปฝึกโมเดล (No AI Training)
           </h2>
           <ul class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc ml-5">
-            <li><strong>ประมวลผลเฉพาะกิจผ่าน API เชิงพาณิชย์:</strong> รูปภาพและข้อความที่คุณส่งมาจะถูกส่งไปยัง AI Model Router (Google Gemini API) เพื่อแยกหมวดหมู่และอ่านตัวเลขสลิปเท่านั้น ภายใต้เงื่อนไข API ที่<strong>ไม่อนุญาตให้ผู้ให้บริการนำข้อมูลลูกค้าไปฝึกสอน (Train) โมเดลพื้นฐาน</strong></li>
+            <li><strong>ประมวลผลเฉพาะกิจผ่าน API เชิงพาณิชย์ (OpenRouter / Google Gemini):</strong> รูปภาพสลิปและข้อความที่คุณส่งมาจะถูกส่งไปยัง Pluggable AI Router (<strong>OpenRouter — Qwen Vision / DeepSeek Text</strong> และ/หรือ <strong>Google Gemini API</strong>) เพื่อแยกหมวดหมู่และอ่านตัวเลขสลิปเท่านั้น ภายใต้เงื่อนไข API เชิงพาณิชย์ที่<strong>ไม่อนุญาตให้ผู้ให้บริการนำข้อมูลลูกค้าไปฝึกสอน (Train) โมเดลพื้นฐาน</strong></li>
             <li><strong>คำนวณตัวเลขด้วย SQL ไม่ใช้ AI เดายอด:</strong> การรวมยอดรายรับ-รายจ่ายและเงินต้นทั้งหมดคำนวณด้วยคำสั่ง SQL (ชนิดข้อมูล <code>NUMERIC(12,2)</code>) ในเขตเวลาเอเชีย/กรุงเทพฯ เพื่อความแม่นยำและลดการส่งข้อมูลบัญชีทั้งหมดออกไปให้ AI</li>
             <li><strong>ห้ามทำ Vector Embedding กับข้อมูลลับ:</strong> ข้อมูลที่ถูกจัดเข้าหมวด <code>Privacy Vault</code> จะไม่ถูกนำไปสร้าง Vector Embedding (<code>embedding = NULL</code>) เพื่อไม่ให้ข้อมูลความลับหลุดเข้าไปอยู่ในระบบค้นหาความหมาย (Semantic Search)</li>
           </ul>
@@ -312,7 +306,7 @@
         <div id="pdpa-3" class="scroll-mt-24 print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-3">
           <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
             <span class="w-6 h-6 rounded-lg bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center justify-center">3</span>
-            มาตรการรักษาความปลอดภัย Privacy Vault (AES-256-GCM &amp; PIN Guard)
+            มาตรการรักษาความปลอดภัย Privacy Vault &amp; รหัสเข้าสู่ระบบเว็บ (AES-256-GCM · scrypt)
           </h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
@@ -320,16 +314,16 @@
               <p id="trust-vault-summary" class="text-slate-600 dark:text-slate-300 leading-relaxed">เข้ารหัส AES-256-GCM พร้อมแยกกุญแจรายผู้ใช้ (HKDF + AAD + 16-byte authTag) และยืนยันรหัส PIN ฝั่งเซิร์ฟเวอร์ (โหมดเชื่อมต่อจริง) หรือ PBKDF2-SHA256 + AES-256-GCM บนเบราว์เซอร์ (โหมดพรีวิวออฟไลน์)</p>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-              <div class="font-bold text-slate-900 dark:text-white mb-1">การป้องกันการเดารหัส (Brute-Force Protection)</div>
-              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">รหัส PIN ของคุณเก็บในรูป Hash ทางเดียว (<code>scrypt</code> + Salt เฉพาะผู้ใช้ และเปรียบเทียบแบบ Timing-Safe) หากกรอก PIN ผิดครบ <strong>5 ครั้ง</strong> ระบบจะล็อกช่องกรอกชั่วคราวเป็นเวลา <strong>15 นาที</strong></p>
+              <div class="font-bold text-slate-900 dark:text-white mb-1">การป้องกันการเดารหัส PIN &amp; รหัสเว็บ (scrypt + 5-Strike Lockout)</div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">ทั้งรหัส PIN ของ Vault และรหัสผ่านถาวรเข้าดูบนเว็บ (LINE-to-Web Passcode) เก็บในรูป Hash ทางเดียว (<code>scrypt</code> + Salt 16 ไบต์เฉพาะผู้ใช้ และเปรียบเทียบแบบ <code>timingSafeEqual</code>) หากกรอกผิดครบ <strong>5 ครั้ง</strong> ระบบจะล็อกชั่วคราวเป็นเวลา <strong>15 นาที</strong></p>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
               <div class="font-bold text-slate-900 dark:text-white mb-1">ไม่แสดงรหัสผ่านดิบในแชต LINE และไม่แคช</div>
-              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">หากคุณพิมพ์ถามหารหัสผ่านในแชต บอทจะไม่ส่งข้อความรหัสผ่านออกมา แต่จะให้เปิดหน้า LIFF เพื่อยืนยัน PIN พร้อมส่งส่วนหัว <code>Cache-Control: no-store</code> ทุกคำขอ Vault</p>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">หากคุณพิมพ์ถามหารหัสผ่านในแชต บอทจะไม่ส่งข้อความรหัสผ่านออกมา แต่จะให้เปิดหน้าแอปเพื่อยืนยัน PIN พร้อมส่งส่วนหัว <code>Cache-Control: no-store</code> ทุกคำขอ Vault และการล็อกอินเว็บ</p>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-              <div class="font-bold text-slate-900 dark:text-white mb-1">การยืนยันตัวตนทุกคำขอ (Strict Auth &amp; Isolation)</div>
-              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">ทุก Webhook ตรวจสอบลายเซ็น HMAC-SHA256 และทุกคำขอจากหน้า LIFF ตรวจ LINE ID Token ฝั่งเซิร์ฟเวอร์ พร้อมบังคับแยกข้อมูลตาม <code>user_id</code> และเปิด Row Level Security บนทุกตาราง</p>
+              <div class="font-bold text-slate-900 dark:text-white mb-1">การยืนยันตัวตนทุกคำขอ (LIFF + Signed Web Session)</div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">ทุก Webhook ตรวจสอบลายเซ็น HMAC-SHA256 และทุกคำขอจากหน้าแอปตรวจ LINE LIFF ID Token หรือโทเคนเว็บเซสชันลงลายเซ็น HMAC-SHA256 (<code>jwhs1.*</code> อายุ 7 วัน) พร้อมบังคับแยกข้อมูลตาม <code>user_id</code> และเปิด Row Level Security บนทุกตาราง</p>
             </div>
           </div>
         </div>
@@ -346,7 +340,7 @@
           <div class="p-3.5 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 text-xs text-sky-900 dark:text-sky-200 flex items-start gap-2.5">
             <i data-lucide="eye-off" class="w-4 h-4 shrink-0 mt-0.5 text-sky-600 dark:text-sky-400"></i>
             <div>
-              <strong>ทางเลือกความเป็นส่วนตัวขั้นสุด (Zero-Image Mode):</strong> คุณสามารถเปิดสวิตช์ <em>"ลบรูปต้นฉบับทันทีหลัง AI แกะข้อมูลเสร็จ"</em> ในหน้าตั้งค่า LIFF ได้ตลอดเวลา เมื่อเปิดใช้งาน ระบบจะเก็บเฉพาะข้อมูลตัวเลข/ข้อความที่สรุปได้ และจะ<strong>ไม่อัปโหลดไฟล์รูปภาพต้นฉบับลง Storage</strong>
+              <strong>ทางเลือกความเป็นส่วนตัวขั้นสุด (Zero-Image Mode):</strong> คุณสามารถเปิดสวิตช์ <em>"ลบรูปต้นฉบับทันทีหลัง AI แกะข้อมูลเสร็จ"</em> ในหน้าตั้งค่าแอปได้ตลอดเวลา เมื่อเปิดใช้งาน ระบบจะเก็บเฉพาะข้อมูลตัวเลข/ข้อความที่สรุปได้ และจะ<strong>ไม่อัปโหลดไฟล์รูปภาพต้นฉบับลง Storage</strong>
             </div>
           </div>
         </div>
@@ -362,7 +356,7 @@
             <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><strong>LINE Corporation:</strong> รับ-ส่งข้อความแชตและยืนยันตัวตน LIFF ID Token</div>
             <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><strong>Supabase (PostgreSQL + pgvector):</strong> จัดเก็บฐานข้อมูลและเข้ารหัสที่ระดับดิสก์</div>
             <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><strong>Supabase Private Storage (<code>jamwaihai-media</code>):</strong> จัดเก็บไฟล์รูปภาพแบบปิดสาธารณะและไฟล์ Vault เข้ารหัส</div>
-            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><strong>Google Gemini API:</strong> ประมวลผล OCR/คัดแยกหมวดหมู่และสรุปข้อความเฉพาะกิจ (ไม่เทรนโมเดล)</div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><strong>OpenRouter (Qwen / DeepSeek) &amp; Google Gemini API:</strong> ประมวลผล OCR/คัดแยกหมวดหมู่และสรุปข้อความเฉพาะกิจผ่าน API เชิงพาณิชย์ (ไม่เทรนโมเดล)</div>
           </div>
         </div>
 

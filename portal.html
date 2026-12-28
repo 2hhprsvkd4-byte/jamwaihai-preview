@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>จำไว้ให้ AI v3 — Developer Architecture Portal (Web · LINE · Admin · Backend)</title>
+<link rel="icon" type="image/png" href="assets/brand/favicon-64.png" />
+<link rel="stylesheet" href="assets/styles.css" />
+<script src="config.js"></script>
+<style>
+  :root {
+    --bg: #F6F7F5;
+    --card: #FFFFFF;
+    --line: #E2E6DF;
+    --ink: #16211D;
+    --sub: #52635C;
+    --brand: #115B42;
+    --brand-h: #0B4532;
+    --soft: #E9F3EE;
+    --line-ch: #06C755;
+    --line-bg: #E8FBEF;
+    --line-ink: #047A34;
+    --web-bg: #EAF2FF;
+    --web-ink: #1D4ED8;
+    --adm-bg: #FEF2F2;
+    --adm-ink: #B91C1C;
+    --adm-line: #FECACA;
+    --be-bg: #F3F4F6;
+    --be-ink: #374151;
+    --gold-bg: #FEF3C7;
+    --gold-ink: #92400E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  #portal {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px 16px 52px;
+  }
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-brand img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    padding: 3px;
+  }
+  .hero h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--brand);
+    line-height: 1.25;
+  }
+  .hero p {
+    font-size: 13px;
+    color: var(--sub);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .b-web { background: var(--web-bg); color: var(--web-ink); }
+  .b-line { background: var(--line-bg); color: var(--line-ink); }
+  .b-admin { background: var(--adm-bg); color: var(--adm-ink); }
+  .b-be { background: var(--be-bg); color: var(--be-ink); }
+  .b-v3 { background: var(--gold-bg); color: var(--gold-ink); }
+
+  .zone { margin-bottom: 26px; }
+  .zone-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .zone-head h2 {
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .zone-head code {
+    font-size: 12px;
+    background: #E8ECE7;
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: var(--ink);
+  }
+  .subzone {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .subzone.admin-box {
+    border-color: var(--adm-line);
+    background: #FFFAFA;
+  }
+  .subzone-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .subzone-title strong { font-size: 14px; }
+  .subzone-title span.desc { font-size: 12px; color: var(--sub); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 10px;
+  }
+  .card {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card h3 { font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+  .card p { font-size: 12.5px; color: var(--sub); flex: 1; }
+  .card code.path {
+    font-size: 11.5px;
+    color: #3E524A;
+    background: var(--bg);
+    padding: 2px 6px;
+    border-radius: 5px;
+    align-self: flex-start;
+    word-break: break-all;
+  }
+  .actions { display: flex; gap: 6px; margin-top: 2px; }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: #FFFFFF;
+    color: var(--ink);
+    text-decoration: none;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--soft); border-color: var(--brand); }
+  .btn-p {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #FFFFFF;
+    flex: 1;
+  }
+  .btn-p:hover { background: var(--brand-h); color: #FFFFFF; }
+  .btn-warn {
+    background: var(--adm-ink);
+    border-color: var(--adm-ink);
+    color: #FFFFFF;
+    flex: 1;
+  }
+  .btn-warn:hover { background: #991B1B; color: #FFFFFF; }
+
+  .warn-note {
+    font-size: 12.5px;
+    color: var(--adm-ink);
+    background: var(--adm-bg);
+    border: 1px solid var(--adm-line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+  .info-note {
+    font-size: 12px;
+    color: #047A34;
+    background: #E8FBEF;
+    border: 1px solid #BBF7D0;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+  }
+  .be-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .be-table th, .be-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .be-table th {
+    font-size: 11.5px;
+    color: var(--sub);
+    font-weight: 700;
+    background: var(--bg);
+  }
+  .be-table tr:last-child td { border-bottom: 0; }
+  .be-table code {
+    font-size: 11.8px;
+    background: var(--be-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .table-wrap { overflow-x: auto; }
+
+  /* Viewer Mode */
+  #viewerWrap {
+    display: none;
+    position: fixed;
+    inset: 0;
+    flex-direction: column;
+    background: #FFFFFF;
+    z-index: 50;
+  }
+  #viewerWrap.open { display: flex; }
+  .vbar {
+    height: 48px;
+    flex-shrink: 0;
+    background: var(--brand);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--brand-h);
+  }
+  .vbtn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    text-decoration: none;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .vbtn:hover { background: rgba(255, 255, 255, 0.22); }
+  .vbtn.active { background: #FFFFFF; color: var(--brand); border-color: #FFFFFF; }
+  .vtabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: 1;
+    min-width: 0;
+  }
+  .vtabs::-webkit-scrollbar { display: none; }
+  .vsep {
+    width: 1px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.28);
+    flex-shrink: 0;
+    margin: 0 2px;
+  }
+  #activeBadge { flex-shrink: 0; }
+  #viewerFrame {
+    width: 100%;
+    flex: 1;
+    border: 0;
+    background: #FFFFFF;
+  }
+  @media (max-width: 640px) {
+    #activeBadge { display: none; }
+    .open-txt { display: none; }
+  }
+</style>
+</head>
+<body>
+  <main id="portal">
+    <header class="hero">
+      <div class="hero-brand">
+        <img src="assets/brand/logo-primary.png" alt="จำไว้ให้ AI" />
+        <div>
+          <h1>จำไว้ให้ AI v3 — Developer Architecture Portal</h1>
+          <p>ผังโครงสร้าง v3: Landing จริงที่ราก (<code>/</code>) · แอปผู้ใช้ตัวเดียวครบวงจร · การ์ดหารบิล · คิวอนุมัติ Pro · OpenRouter</p>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="badge b-v3">v3.0.0</span>
+        <span class="badge b-web">🌐 หน้าเว็บสาธารณะ</span>
+        <span class="badge b-line">💬 แอปผู้ใช้ (LIFF + Web)</span>
+        <span class="badge b-admin">🔒 ผู้ดูแลแอป (Admin)</span>
+        <span class="badge b-be">⚙️ Backend API</span>
+        <button type="button" class="btn" id="portalConnBtn" style="padding:4px 10px;font-size:11.5px;">ตั้งค่าเชื่อมต่อ API</button>
+      </div>
+    </header>
+    <div id="portalModeBanner" style="margin-bottom:18px;"></div>
+
+    <!-- 1. Frontend: User -->
+    <section class="zone">
+      <div class="zone-head">
+        <h2>1. หน้าบ้าน — ฝั่งผู้ใช้ทั่วไป <code>frontend/</code></h2>
+      </div>
+
+      <!-- 1A. Public Web -->
+      <div class="subzone">
+        <div class="subzone-title">
+          <strong>🌐 กลุ่ม A: หน้าเว็บสาธารณะ (Public Web &amp; SEO)</strong>
+          <span class="desc">เปิดผ่านเบราว์เซอร์ทั่วไป · ไม่เชื่อมไปหน้า Admin · คอมไพล์ CSS เป็น <code>assets/styles.css</code></span>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="card-top">
+              <h3>Landing Page จริง + Web Login ด้วยรหัส LINE</h3>
+              <span class="badge b-web">🌐 Root /</span>
+            </div>
+            <p>หน้าแรกสาธารณะ (SEO + OpenGraph + JSON-LD), แชต LINE โต้ตอบได้, ฟอร์มเข้าสู่ระบบด้วยรหัสผ่านถาวรจาก LINE และ auto-redirect เมื่อเปิดจากแอป LINE (เว้น <code>?stay=1</code>) · <code>user/web/landing.html</code> redirect มาที่นี่</p>
+            <code class="path">index.html</code>
+            <div class="actions">
+              <button type="button" class="btn btn-p" data-view="index.html">เปิดเล่นที่นี่</button>
+              <a class="btn" href="index.html" target="_blank" rel="noopener">เปิดหน้าเต็ม ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <h3>ศูนย์ความน่าเชื่อถือ PDPA &amp; คู่มือ</h3>
+              <span class="badge b-web">🌐 หน้าเว็บ</span>
+            </div>
+            <p>นโยบาย PDPA 3.0 (OpenRouter/Gemini ไม่เทรน AI, รหัสเว็บ <code>scrypt</code> + 5-strike lockout, คิวตรวจสลิป Pro โดยทีมงาน), คู่มือ &amp; FAQ และยื่นคำร้องผ่าน <code>POST /api/pdpa/requests</code></p>
+            <code class="path">user/web/trust.html</code>
+            <div class="actions">
+              <button type="button" class="btn btn-p" data-view="user/web/trust.html">เปิดเล่นที่นี่</button>
+              <a class="btn" href="user/web/trust.html" target="_blank" rel="noopener">เปิดหน้าเต็ม ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- 1B. Unified User App & Share Studio -->
+      <div class="subzone">
+        <div class="subzone-title">
+          <strong>💬 กลุ่ม B: แอปผู้ใช้ครบวงจร &amp; แชร์ <code>user/line-app/</code></strong>
+          <span class="desc">รวมเป็นแอปหลักตัวเดียว (รองรับทั้ง LINE LIFF และ Web Session) · ใช้ <code>config.js</code> + <code>assets/styles.css</code></span>
+        </div>
+        <div class="info-note">
+          💡 <strong>Unified App v3:</strong> เส้นทางเก่า <code>user/line-app/liff-full.html</code> จะ redirect อัตโนมัติมาที่ <code>user/line-app/index.html</code> (คง query/hash) — สำหรับ LINE LIFF OAuth ให้กด <strong>เปิดหน้าเต็ม ↗</strong>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="card-top">
+              <h3>แอปผู้ใช้ตัวเดียวครบวงจร (LIFF + Web Session)</h3>
+              <span class="badge b-line">💬 แอปหลัก v3</span>
+            </div>
+            <p>บอร์ด 8 หมวด, การเงิน D3 + Multi-Wallet + คิวสลิปรอตรวจ + ปุ่มหารบิล, ตู้นิรภัย PIN, ตั้งรหัสเข้าดูบนเว็บ และหน้าอัปเกรด Pro 590฿ พร้อมแนบสลิปส่งคิวตรวจสอบ</p>
+            <code class="path">user/line-app/index.html</code>
+            <div class="actions">
+              <button type="button" class="btn btn-p" data-view="user/line-app/index.html">เปิดเล่นที่นี่</button>
+              <a class="btn" href="user/line-app/index.html" target="_blank" rel="noopener">เปิดหน้าเต็ม ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <h3>IG Story Studio + การ์ดหารบิล QR พร้อมเพย์ + ชวนเพื่อน</h3>
+              <span class="badge b-line">💬 Growth &amp; Split</span>
+            </div>
+            <p>สร้างการ์ดสรุป IG Story (1080×1920), <strong>การ์ดหารบิลพร้อม QR พร้อมเพย์ EMVCo</strong> (<code>#split</code> ดึงรายจ่ายจากแอปหลักได้) และลิงก์ชวนเพื่อนรับสิทธิ์ Pro +30 วัน</p>
+            <code class="path">user/line-app/growth.html</code>
+            <div class="actions">
+              <button type="button" class="btn btn-p" data-view="user/line-app/growth.html">เปิดเล่นที่นี่</button>
+              <a class="btn" href="user/line-app/growth.html#split" target="_blank" rel="noopener">เปิดหน้าหารบิล ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Frontend: Admin -->
+    <section class="zone">
+      <div class="zone-head">
+        <h2>2. หน้าบ้าน — ฝั่งผู้ดูแลแอป <code>frontend/admin/</code></h2>
+      </div>
+      <div class="subzone admin-box">
+        <div class="warn-note">
+          ⚠️ <strong>แยกขาดจากเมนูลูกค้า &amp; ล็อกด้วย Login Gate:</strong> บังคับยืนยันตัวตนด้วย <code>x-admin-secret</code> ผ่าน <code>GET /api/admin/overview</code> ก่อนแสดงข้อมูลจริง (หรือกดโหมด Demo Preview) — แนะนำ deploy แยก origin/subdomain เฉพาะผู้ดูแลระบบ
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="card-top">
+              <h3>Owner Admin Command Center</h3>
+              <span class="badge b-admin">🔒 ผู้ดูแลแอป · เว็บเท่านั้น</span>
+            </div>
+            <p>ดู KPI &amp; สถานะ OpenRouter (Qwen/DeepSeek), <strong>คิวอนุมัติสลิป Pro 590฿</strong> (<code>pending_review → approved/rejected</code>), Live Audit Log, จัดการคำร้อง PDPA และ Admin AI Copilot</p>
+            <code class="path">admin/index.html</code>
+            <div class="actions">
+              <button type="button" class="btn btn-warn" data-view="admin/index.html">เปิดเล่นที่นี่</button>
+              <a class="btn" href="admin/index.html" target="_blank" rel="noopener">เปิดหน้าเต็ม ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Backend (Server & Database) -->
+    <section class="zone">
+      <div class="zone-head">
+        <h2>3. หลังบ้าน (Server, AI Router &amp; Database) <code>backend/</code></h2>
+        <span class="badge b-be">⚙️ แยกออก · ไม่อัปโหลดขึ้น Public Static Pages</span>
+      </div>
+      <div class="subzone table-wrap">
+        <table class="be-table">
+          <thead>
+            <tr>
+              <th>Endpoint / ส่วนประกอบ</th>
+              <th>ไฟล์หลังบ้าน</th>
+              <th>หน้าที่ &amp; การยืนยันตัวตน (v3)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>GET /health</code><br /><code>GET /api/config/public</code></td>
+              <td><code>backend/src/routes/health.ts</code></td>
+              <td>ตรวจสถานะระบบ, <code>aiProvider</code>, <code>textModel</code>, <code>visionModel</code>, <code>promptpayConfigured</code> และคืนค่าคอนฟิกสาธารณะ (<code>promptpayTarget</code>, ราคา/โควตา, LINE OA) โดยไม่มี secret</td>
+            </tr>
+            <tr>
+              <td><code>POST /webhook/line</code></td>
+              <td><code>backend/src/routes/webhook.ts</code></td>
+              <td>รับข้อความ/รูป/สลิปจาก LINE OA + คำสั่ง <code>ตั้งรหัสเว็บ</code> / <code>เปลี่ยนรหัสเว็บ</code> / <code>ลบรหัสเว็บ</code> (ตรวจ HMAC-SHA256 + กัน Event ซ้ำ)</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/auth/web-login</code><br /><code>POST /api/me/web-passcode</code></td>
+              <td><code>backend/src/routes/liffApi.ts</code></td>
+              <td>ล็อกอินเว็บด้วยเบอร์/อีเมล + รหัสผ่านถาวร (<code>scrypt</code> + 5-strike/15m lockout) ออกโทเคน HMAC-SHA256 <code>jwhs1.*</code> อายุ 7 วัน ใช้แทน Bearer ได้ทุก <code>/api/*</code></td>
+            </tr>
+            <tr>
+              <td><code>POST /api/payment/submit</code><br /><code>GET /api/payment/orders</code></td>
+              <td><code>backend/src/routes/liffApi.ts</code></td>
+              <td>แนบสลิปอัปเกรด Pro 590฿ เข้าคิวตรวจสอบ (<code>status: 'pending_review'</code> · ไม่เปิด Pro อัตโนมัติ) พร้อมเช็ก <code>slipRef</code> ซ้ำและดูประวัติคำขอ</td>
+            </tr>
+            <tr>
+              <td><code>/api/*</code> (User API)</td>
+              <td><code>backend/src/routes/liffApi.ts</code></td>
+              <td><code>me</code>, <code>memories</code>, <code>transactions</code> (+summary TZ ไทย), <code>vault</code> (PIN+HKDF+AAD+Lockout), <code>referrals</code>, <code>POST /api/pdpa/requests</code> (รองรับทั้ง LIFF ID Token และ Web Session <code>jwhs1.*</code>)</td>
+            </tr>
+            <tr>
+              <td><code>GET /api/admin/orders</code><br /><code>PATCH /api/admin/orders/:id</code><br /><code>GET /api/admin/audit-logs</code></td>
+              <td><code>backend/src/routes/adminApi.ts</code></td>
+              <td>คิวอนุมัติ/ปฏิเสธสลิป Pro 590฿ (อนุมัติแล้วเปิด Pro +365 วัน โควตา 5,000 + บันทึก Audit Log), <code>overview</code>, <code>users</code>, <code>pdpa-requests</code>, <code>copilot</code> — ตรวจ <code>x-admin-secret</code> แบบ timing-safe + <code>no-store</code></td>
+            </tr>
+            <tr>
+              <td>AI Router (OpenRouter + Gemini)</td>
+              <td><code>backend/src/services/aiRouter.ts</code></td>
+              <td>Pluggable AI Router: <strong>OpenRouter</strong> (Vision: <code>qwen/qwen2.5-vl-72b-instruct</code>, Text &amp; Copilot: <code>deepseek/deepseek-chat</code>) + Fallback <strong>Google Gemini API</strong></td>
+            </tr>
+            <tr>
+              <td>Database &amp; Migrations</td>
+              <td><code>backend/supabase/schema.sql</code><br /><code>supabase/migrations/20261228_v3_web_login_and_orders.sql</code></td>
+              <td><code>STORAGE_MODE=supabase|memory</code> + <code>users.web_login_id/passcode_hash/pro_expires_at</code> + <code>payment_orders</code> review fields + <code>admin_audit_logs</code> (RLS) + <code>pgvector</code> / <code>pg_trgm</code> + Private Bucket <code>jamwaihai-media</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-height iframe viewer -->
+  <div id="viewerWrap" aria-hidden="true">
+    <header class="vbar">
+      <button type="button" class="vbtn" id="backPortal">← ผังรวม</button>
+      <span class="badge" id="activeBadge"></span>
+      <nav class="vtabs" id="vtabs" aria-label="สลับหน้า"></nav>
+      <a class="vbtn" id="openFull" href="index.html" target="_blank" rel="noopener">
+        <span class="open-txt">เปิดหน้าเต็ม </span>↗
+      </a>
+    </header>
+    <iframe id="viewerFrame" title="จำไว้ให้ AI Preview"></iframe>
+  </div>
+
+  <script>
+    (function () {
+      var PAGES = [
+        { path: 'index.html', label: 'Landing & Login', badge: '🌐 Root /', cls: 'b-web' },
+        { path: 'user/web/trust.html', label: 'PDPA & คู่มือ', badge: '🌐 หน้าเว็บ', cls: 'b-web' },
+        { path: 'user/line-app/index.html', label: 'แอปผู้ใช้ v3', badge: '💬 LIFF + Web App', cls: 'b-line', sepBefore: true },
+        { path: 'user/line-app/growth.html', label: 'IG Story & หารบิล', badge: '💬 Growth & Split', cls: 'b-line' },
+        { path: 'admin/index.html', label: 'Admin Center', badge: '🔒 ผู้ดูแลแอป (เว็บ)', cls: 'b-admin', sepBefore: true },
+      ];
+      var byPath = new Map(PAGES.map(function (p) { return [p.path, p]; }));
+      var portal = document.getElementById('portal');
+      var wrap = document.getElementById('viewerWrap');
+      var frame = document.getElementById('viewerFrame');
+      var vtabs = document.getElementById('vtabs');
+      var activeBadge = document.getElementById('activeBadge');
+      var openFull = document.getElementById('openFull');
+
+      PAGES.forEach(function (p) {
+        if (p.sepBefore) {
+          var sep = document.createElement('span');
+          sep.className = 'vsep';
+          vtabs.appendChild(sep);
+        }
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vbtn';
+        b.textContent = p.label;
+        b.dataset.path = p.path;
+        b.addEventListener('click', function () { openView(p.path, true); });
+        vtabs.appendChild(b);
+      });
+
+      function showPortal(updateHash) {
+        wrap.classList.remove('open');
+        wrap.setAttribute('aria-hidden', 'true');
+        portal.style.display = '';
+        document.title = 'จำไว้ให้ AI v3 — Developer Architecture Portal (Web · LINE · Admin · Backend)';
+        if (updateHash && location.hash) {
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+      }
+
+      function openView(path, updateHash) {
+        var meta = byPath.get(path);
+        if (!meta) return showPortal(false);
+        var encoded = encodeURI(meta.path);
+        if (frame.getAttribute('src') !== encoded) frame.setAttribute('src', encoded);
+        openFull.setAttribute('href', encoded);
+        activeBadge.textContent = meta.badge;
+        activeBadge.className = 'badge ' + meta.cls;
+        document.title = meta.label + ' — ' + meta.badge;
+        vtabs.querySelectorAll('.vbtn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.path === meta.path);
+        });
+        portal.style.display = 'none';
+        wrap.classList.add('open');
+        wrap.setAttribute('aria-hidden', 'false');
+        if (updateHash) {
+          history.replaceState(null, '', '#view=' + encodeURIComponent(meta.path));
+        }
+      }
+
+      function syncFromHash() {
+        var m = location.hash.match(/^#view=(.+)$/);
+        if (m) openView(decodeURIComponent(m[1]), false);
+        else showPortal(false);
+      }
+
+      document.querySelectorAll('[data-view]').forEach(function (btn) {
+        btn.addEventListener('click', function () { openView(btn.dataset.view, true); });
+      });
+      document.getElementById('backPortal').addEventListener('click', function () { showPortal(true); });
+      var connBtn = document.getElementById('portalConnBtn');
+      if (connBtn && window.JamwaihaiRuntime) {
+        connBtn.addEventListener('click', function () { window.JamwaihaiRuntime.openConnectionModal(); });
+        window.JamwaihaiRuntime.renderModeBanner('#portalModeBanner', { compact: true });
+      }
+      window.addEventListener('hashchange', syncFromHash);
+      syncFromHash();
+    })();
+  </script>
+</body>
+</html>

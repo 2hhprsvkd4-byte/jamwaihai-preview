@@ -14,31 +14,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS with Dark Mode class strategy -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-              900: '#1e1b4b',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <!-- Compiled Tailwind CSS v3 (Zero CDN runtime) -->
+  <link rel="stylesheet" href="../assets/styles.css" />
 
   <!-- Lucide Icons & D3.js v7 for interactive visualizations -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -384,6 +361,18 @@
             </div>
           </div>
 
+          <!-- Live AI & Infra Status Panel (populated from /health & /api/admin/overview) -->
+          <div id="overview-infra-status-card" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="activity" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                <h2 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">สถานะ AI Router &amp; Infrastructure (Live Config)</h2>
+              </div>
+              <button type="button" onclick="switchSection('infra')" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">ตั้งค่า / ทดสอบ /health →</button>
+            </div>
+            <div id="overview-infra-status-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs"></div>
+          </div>
+
           <!-- Live PDPA Requests Overview Banner/Card (shown when live PDPA tickets exist or in live mode) -->
           <div id="overview-pdpa-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-indigo-200 dark:border-indigo-500/30 p-5 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -563,19 +552,32 @@
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm font-bold text-slate-900 dark:text-white">รายการชำระเงินและตรวจสลิป PromptPay (ตาราง payment_orders)</h2>
-              <button id="btn-sim-order" onclick="simulateNewPromptPayOrder()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">+ จำลองลูกค้าโอน 590฿ เข้ามา</button>
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">คิวอนุมัติสลิป Pro 590฿ แบบตรวจสอบเอง (Manual Pro Slip Approval Queue)</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">ดึงข้อมูลจาก <code class="font-mono">GET /api/admin/orders?status=all</code> · อนุมัติ/ปฏิเสธผ่าน <code class="font-mono">PATCH /api/admin/orders/:id</code></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-orders-refresh" type="button" onclick="refreshLiveAdminData()" class="hidden px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:opacity-80 transition">รีเฟรชคิว</button>
+                <button id="btn-sim-order" type="button" onclick="simulateNewPromptPayOrder()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">+ จำลองลูกค้าโอน 590฿ เข้ามา</button>
+              </div>
+            </div>
+            <!-- Status Filter Tabs -->
+            <div id="order-filter-tabs" class="flex flex-wrap items-center gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <button type="button" data-order-filter="pending_review" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">รอตรวจสอบ (<span id="ord-tab-cnt-pending">0</span>)</button>
+              <button type="button" data-order-filter="approved" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">อนุมัติแล้ว (<span id="ord-tab-cnt-approved">0</span>)</button>
+              <button type="button" data-order-filter="rejected" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">ปฏิเสธแล้ว (<span id="ord-tab-cnt-rejected">0</span>)</button>
+              <button type="button" data-order-filter="all" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">ทั้งหมด (<span id="ord-tab-cnt-all">0</span>)</button>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold">
-                    <th class="py-3 px-3">เลขอ้างอิง (Payment Ref)</th>
-                    <th class="py-3 px-3">ลูกค้า</th>
-                    <th class="py-3 px-3">แพ็กเกจ / ยอดเงิน</th>
-                    <th class="py-3 px-3">Mini-QR Hash</th>
+                    <th class="py-3 px-3">Order ID / เวลาส่ง</th>
+                    <th class="py-3 px-3">ผู้ใช้ / webLoginId</th>
+                    <th class="py-3 px-3">ยอดเงิน</th>
+                    <th class="py-3 px-3">slipRef / หมายเหตุ</th>
                     <th class="py-3 px-3">สถานะ</th>
-                    <th class="py-3 px-3 text-right">การดำเนินการ</th>
+                    <th class="py-3 px-3 text-right">หลักฐาน &amp; การดำเนินการ</th>
                   </tr>
                 </thead>
                 <tbody id="orders-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
@@ -797,9 +799,15 @@
 
             <!-- Immutable Owner Audit Log -->
             <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
-              <div class="flex items-center justify-between">
-                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Immutable Admin Audit Log</h2>
-                <button onclick="exportAuditJSON()" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:opacity-80 transition">Export JSON</button>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 dark:text-white">Immutable Admin Audit Log</h2>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">ดึงบันทึกจริงจาก <code class="font-mono">GET /api/admin/audit-logs</code> ในโหมด Live</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-audit-refresh" type="button" onclick="refreshLiveAdminData()" class="hidden px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:opacity-80 transition">รีเฟรช Log</button>
+                  <button type="button" onclick="exportAuditJSON()" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:opacity-80 transition">Export JSON</button>
+                </div>
               </div>
               <div id="audit-log-list" class="space-y-2 max-h-[340px] overflow-y-auto pr-1 font-mono text-[11px]"></div>
             </div>
@@ -810,6 +818,18 @@
         <!-- SECTION 7: LIVE INFRASTRUCTURE CONNECTOR & SQL OPS STUDIO         -->
         <!-- ================================================================= -->
         <section id="sec-infra" class="hidden space-y-4">
+          <!-- Live Runtime AI & Infra Status Snapshot -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="cpu" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                <span>สถานะ AI &amp; Infrastructure ปัจจุบัน (จาก <code class="font-mono text-xs">/health</code> &amp; <code class="font-mono text-xs">/api/admin/overview</code>)</span>
+              </h2>
+              <span id="infra-status-source" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Demo Preview</span>
+            </div>
+            <div id="infra-live-status-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs"></div>
+          </div>
+
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <!-- Real Backend Connection -->
             <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
@@ -941,15 +961,20 @@
     let liveApiBaseUrl = '';
     let liveAdminSecret = '';
     let liveOverview = null;
+    let liveHealth = null;
     let liveUsers = [];
     let livePdpaRequests = [];
+    let liveOrders = [];
+    let liveOrdersSummary = { pending: 0, approved: 0, rejected: 0, totalRevenueThb: 0 };
+    let liveAuditLogs = [];
+    let orderStatusFilter = 'pending_review';
     let telemetryInterval = null;
     let adminUiInitialized = false;
 
     const SECTION_META = {
       overview:   { title: 'Mission Control', subtitle: 'ภาพรวมธุรกิจ ต้นทุน AI โควตา LINE Reply และสุขภาพระบบแบบเรียลไทม์' },
       users:      { title: 'จัดการผู้ใช้ & แพ็กเกจ (User CRM)', subtitle: 'ดูโควตา มอบสิทธิ์ Pro รีเซ็ตโควตา และปลดล็อก PIN ให้ลูกค้าได้ทันที' },
-      orders:     { title: 'ออเดอร์ PromptPay 590฿ & ตรวจสลิป', subtitle: 'อนุมัติสลิปเพื่อเปิดสิทธิ์ Pro รายปีอัตโนมัติ (ค่าธรรมเนียม Gateway 0%)' },
+      orders:     { title: 'คิวอนุมัติสลิป Pro 590฿ (Manual Slip Queue)', subtitle: 'ตรวจสอบสลิปจริงและกดอนุมัติ Pro (+365 วัน) หรือปฏิเสธพร้อมเหตุผล' },
       'ai-router':{ title: 'AI Model Router & เครื่องคำนวณกำไร', subtitle: 'สลับโมเดล AI ปรับ Smart Batch และจำลอง Unit Economics' },
       flags:      { title: 'Feature Flags & กติการะบบ', subtitle: 'สวิตช์เปิด-ปิดความสามารถหลักและโหมดปิดปรับปรุง (Kill-Switches)' },
       security:   { title: 'Security, Privacy Vault & PDPA', subtitle: 'จัดการคิวคำขอ PDPA, Brute-Force Lockouts และ Audit Log' },
@@ -1070,10 +1095,10 @@ export function requireAdminAuth(expectedSecret: string) {
           { id: 'u_106', line_user_id: 'U1b3d***5a8c', display_name: 'ศุภชัย ทดลองฟรี (Demo)', plan: 'free', quota_used: 29, quota_limit: 150, cards: 42, storage_mb: 4.3, vault_locked: false, auto_delete: false, expires_at: null, last_active: '2 ชม. ที่แล้ว' },
         ],
         orders: [
-          { id: 'ord_901', user_id: 'u_103', customer: 'นัทชา ช้อปเก่ง (Demo)', plan: 'pro', amount: 590.00, payment_ref: 'PP590-884120', qr_hash: '9f8e1a2b4c7d...e109', status: 'pending', created_at: '14 ธ.ค. 14:52' },
-          { id: 'ord_902', user_id: 'u_106', customer: 'ศุภชัย ทดลองฟรี (Demo)', plan: 'pro', amount: 590.00, payment_ref: 'PP590-884091', qr_hash: '4b7c2d9a1f3e...88a1', status: 'pending', created_at: '14 ธ.ค. 14:15' },
-          { id: 'ord_899', user_id: 'u_104', customer: 'กิตติภพ (ลืม PIN)', plan: 'pro', amount: 590.00, payment_ref: 'PP590-882405', qr_hash: '2a5d8e1c7b9f...04c2', status: 'paid', created_at: '01 ธ.ค. 11:08' },
-          { id: 'ord_898', user_id: 'u_101', customer: 'พิมพ์ชนก ก. (Demo)', plan: 'pro', amount: 590.00, payment_ref: 'PP590-880914', qr_hash: '5f3b2c8d1a6e...91b7', status: 'paid', created_at: '20 พ.ย. 09:45' },
+          { id: 'ord_901', userId: 'u_103', userDisplayName: 'นัทชา ช้อปเก่ง (Demo)', webLoginId: 'natcha.demo@jamwaihai.in.th', plan: 'pro', amountThb: 590.00, slipRef: 'PP590-884120', qrHash: '9f8e1a2b4c7d...e109', slipImageDataUrl: '', note: 'โอนจากบัญชี SCB เวลา 14:51 น. รบกวนเปิด Pro ให้ด้วยค่ะ', status: 'pending_review', reviewNote: '', createdAt: '28 ธ.ค. 14:52', reviewedAt: '' },
+          { id: 'ord_902', userId: 'u_106', userDisplayName: 'ศุภชัย ทดลองฟรี (Demo)', webLoginId: '0891234567', plan: 'pro', amountThb: 590.00, slipRef: 'PP590-884091', qrHash: '4b7c2d9a1f3e...88a1', slipImageDataUrl: '', note: 'สแกน PromptPay 590 บาท (KBank)', status: 'pending_review', reviewNote: '', createdAt: '28 ธ.ค. 14:15', reviewedAt: '' },
+          { id: 'ord_899', userId: 'u_104', userDisplayName: 'กิตติภพ (ลืม PIN)', webLoginId: 'kittipop@jamwaihai.in.th', plan: 'pro', amountThb: 590.00, slipRef: 'PP590-882405', qrHash: '2a5d8e1c7b9f...04c2', slipImageDataUrl: '', note: 'ต่ออายุ Pro รายปี', status: 'approved', reviewNote: 'ตรวจสอบยอดเงินเข้าบัญชีเรียบร้อย', createdAt: '01 ธ.ค. 11:08', reviewedAt: '01 ธ.ค. 11:20' },
+          { id: 'ord_898', userId: 'u_101', userDisplayName: 'พิมพ์ชนก ก. (Demo)', webLoginId: 'pimchanok@jamwaihai.in.th', plan: 'pro', amountThb: 590.00, slipRef: 'PP590-880914', qrHash: '5f3b2c8d1a6e...91b7', slipImageDataUrl: '', note: 'สมัคร Pro รายปีครั้งแรก', status: 'approved', reviewNote: 'ตรวจสอบยอดเงินเข้าบัญชีเรียบร้อย', createdAt: '20 พ.ย. 09:45', reviewedAt: '20 พ.ย. 09:53' },
         ],
         pdpaDemoRequests: [
           { id: 'demo_pdpa_1', ticket_id: 'PDPA-20261228-DEMO01', request_type: 'access', full_name: 'ตัวอย่าง ผู้ใช้งาน', contact_email: 'demo@example.com', details: 'ขอสำเนาข้อมูลบัญชี (Demo Preview Item)', status: 'received', created_at: new Date().toISOString() },
@@ -1165,6 +1190,8 @@ export function requireAdminAuth(expectedSecret: string) {
       const streamToggleBtn = document.getElementById('btn-stream-toggle');
       const addUserBtn = document.getElementById('btn-add-demo-user');
       const simOrderBtn = document.getElementById('btn-sim-order');
+      const ordersRefreshBtn = document.getElementById('btn-orders-refresh');
+      const auditRefreshBtn = document.getElementById('btn-audit-refresh');
 
       if (authMode === 'live') {
         let host = liveApiBaseUrl;
@@ -1174,6 +1201,8 @@ export function requireAdminAuth(expectedSecret: string) {
         if (label) label.textContent = `Connected Live (${host})`;
         if (demoBanner) demoBanner.classList.add('hidden');
         if (liveRefreshBtn) { liveRefreshBtn.classList.remove('hidden'); liveRefreshBtn.classList.add('inline-flex'); }
+        if (ordersRefreshBtn) ordersRefreshBtn.classList.remove('hidden');
+        if (auditRefreshBtn) auditRefreshBtn.classList.remove('hidden');
         if (simEventBtn) simEventBtn.classList.add('hidden');
         if (streamToggleBtn) streamToggleBtn.classList.add('hidden');
         if (addUserBtn) addUserBtn.classList.add('hidden');
@@ -1184,11 +1213,141 @@ export function requireAdminAuth(expectedSecret: string) {
         if (label) label.textContent = 'Demo Preview (Offline)';
         if (demoBanner) demoBanner.classList.remove('hidden');
         if (liveRefreshBtn) { liveRefreshBtn.classList.add('hidden'); liveRefreshBtn.classList.remove('inline-flex'); }
+        if (ordersRefreshBtn) ordersRefreshBtn.classList.add('hidden');
+        if (auditRefreshBtn) auditRefreshBtn.classList.add('hidden');
         if (simEventBtn) simEventBtn.classList.remove('hidden');
         if (streamToggleBtn) streamToggleBtn.classList.remove('hidden');
         if (addUserBtn) addUserBtn.classList.remove('hidden');
         if (simOrderBtn) simOrderBtn.classList.remove('hidden');
       }
+    }
+
+    function normalizeOrderStatus(rawStatus) {
+      const s = String(rawStatus || '').toLowerCase();
+      if (s === 'paid' || s === 'verified' || s === 'approved') return 'approved';
+      if (s === 'pending' || s === 'pending_review') return 'pending_review';
+      if (s === 'rejected' || s === 'refunded') return 'rejected';
+      return s || 'pending_review';
+    }
+
+    function sanitizeSlipImageUrl(rawUrl) {
+      const s = String(rawUrl || '').trim();
+      if (!s) return '';
+      if (/^data:image\/(png|jpe?g|webp|gif|bmp);base64,/i.test(s)) return s;
+      if (/^https?:\/\//i.test(s)) return s;
+      return '';
+    }
+
+    function normalizeOrder(o) {
+      if (!o || typeof o !== 'object') return null;
+      const amountRaw = o.amountThb ?? o.amount_thb ?? o.amount ?? 590;
+      const slipRef = o.slipRef ?? o.slip_ref ?? o.payment_ref ?? o.transRef ?? o.trans_ref ?? '';
+      const rawImg = o.slipImageDataUrl ?? o.slip_image_data_url ?? o.slipImageUrl ?? o.slip_image_url ?? '';
+      return {
+        id: String(o.id || ''),
+        userId: String(o.userId ?? o.user_id ?? ''),
+        userDisplayName: String(o.userDisplayName ?? o.user_display_name ?? o.customer ?? 'ลูกค้า @jamwaihai'),
+        webLoginId: String(o.webLoginId ?? o.web_login_id ?? ''),
+        plan: String(o.plan ?? o.plan_tier ?? 'pro'),
+        amountThb: Number.isFinite(Number(amountRaw)) ? Number(amountRaw) : 590,
+        slipRef: String(slipRef || ''),
+        qrHash: String(o.qrHash ?? o.qr_hash ?? o.slipRefHash ?? o.slip_ref_hash ?? ''),
+        slipImageDataUrl: sanitizeSlipImageUrl(rawImg),
+        note: String(o.note ?? ''),
+        status: normalizeOrderStatus(o.status),
+        reviewNote: String(o.reviewNote ?? o.review_note ?? ''),
+        createdAt: String(o.createdAt ?? o.created_at ?? ''),
+        reviewedAt: String(o.reviewedAt ?? o.reviewed_at ?? ''),
+      };
+    }
+
+    function normalizeAuditLog(l) {
+      if (!l || typeof l !== 'object') return null;
+      const createdAt = l.createdAt ?? l.created_at ?? '';
+      let timeText = l.time || '';
+      if (!timeText && createdAt) {
+        timeText = formatDateTimeTh(createdAt);
+      }
+      return {
+        id: String(l.id || ''),
+        actor: String(l.actor || 'Owner'),
+        action: String(l.action || 'EVENT'),
+        targetType: String(l.targetType ?? l.target_type ?? ''),
+        targetId: String(l.targetId ?? l.target_id ?? ''),
+        note: String(l.note ?? l.detail ?? ''),
+        details: l.details && typeof l.details === 'object' ? l.details : null,
+        createdAt: String(createdAt || ''),
+        time: timeText || '-',
+      };
+    }
+
+    function formatDateTimeTh(val) {
+      if (!val) return '-';
+      const s = String(val).trim();
+      if (!s) return '-';
+      const ms = Date.parse(s);
+      if (!Number.isFinite(ms)) return s;
+      return new Date(ms).toLocaleString('th-TH', {
+        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+      });
+    }
+
+    function getOrdersSummary() {
+      if (authMode === 'live') {
+        const fallbackPending = Number(liveOverview?.kpis?.pending_orders ?? liveOverview?.pendingOrders ?? liveOrders.filter(o => o.status === 'pending_review').length) || 0;
+        const hasOrders = Array.isArray(liveOrders) && liveOrders.length > 0;
+        const hasSummary = liveOrdersSummary && typeof liveOrdersSummary.pending === 'number';
+        return {
+          pending: hasSummary && (hasOrders || liveOrdersSummary.pending > 0 || !liveOverview?.kpis?.pending_orders) ? liveOrdersSummary.pending : fallbackPending,
+          approved: Number(liveOrdersSummary?.approved ?? liveOrders.filter(o => o.status === 'approved').length) || 0,
+          rejected: Number(liveOrdersSummary?.rejected ?? liveOrders.filter(o => o.status === 'rejected').length) || 0,
+          totalRevenueThb: Number(liveOrdersSummary?.totalRevenueThb ?? liveOrders.filter(o => o.status === 'approved').reduce((s, o) => s + o.amountThb, 0)) || 0,
+        };
+      }
+      const list = (adminState.orders || []).map(normalizeOrder).filter(Boolean);
+      const approvedList = list.filter(o => o.status === 'approved');
+      return {
+        pending: list.filter(o => o.status === 'pending_review').length,
+        approved: approvedList.length,
+        rejected: list.filter(o => o.status === 'rejected').length,
+        totalRevenueThb: approvedList.reduce((s, o) => s + o.amountThb, 0),
+      };
+    }
+
+    function getInfraStatusSnapshot() {
+      if (authMode !== 'live') {
+        return {
+          source: 'Demo Preview',
+          aiProvider: 'openrouter (demo)',
+          textModel: adminState.routerConfig.proModel || 'deepseek/deepseek-chat',
+          visionModel: adminState.routerConfig.freeModel || 'qwen/qwen2.5-vl-72b-instruct',
+          promptpayConfigured: false,
+          storageMode: 'demo-local',
+          aiConfigured: false,
+          db: 'demo',
+        };
+      }
+      const ov = liveOverview || {};
+      const ovH = ov.health || {};
+      const hl = liveHealth || {};
+      const hlF = hl.features || {};
+      const aiConfigured = ovH.ai === 'configured' || ovH.ai === true || ovH.gemini === 'configured' || ovH.gemini === true || hlF.aiConfigured === true || hlF.gemini === true;
+      const aiProvider = ov.aiProvider ?? ov.ai_provider ?? ovH.aiProvider ?? ovH.ai_provider ?? hl.aiProvider ?? hl.ai_provider ?? hlF.aiProvider ?? hlF.ai_provider ?? ((ovH.gemini === 'configured' || hlF.gemini === true) ? 'gemini' : 'unconfigured');
+      const textModel = ov.textModel ?? ov.text_model ?? ovH.textModel ?? ovH.text_model ?? hl.textModel ?? hl.text_model ?? hlF.textModel ?? hlF.text_model ?? '-';
+      const visionModel = ov.visionModel ?? ov.vision_model ?? ovH.visionModel ?? ovH.vision_model ?? hl.visionModel ?? hl.vision_model ?? hlF.visionModel ?? hlF.vision_model ?? '-';
+      const ppRaw = ov.promptpayConfigured ?? ov.promptpay_configured ?? ovH.promptpayConfigured ?? ovH.promptpay_configured ?? hl.promptpayConfigured ?? hl.promptpay_configured ?? hlF.promptpayConfigured ?? hlF.promptpay_configured;
+      const promptpayConfigured = typeof ppRaw === 'boolean' ? ppRaw : null;
+      const storageMode = ov.storageMode ?? ov.storage_mode ?? hl.storageMode ?? hl.storage_mode ?? '-';
+      return {
+        source: liveHealth ? '/health + /api/admin/overview' : '/api/admin/overview',
+        aiProvider: String(aiProvider || 'unconfigured'),
+        textModel: String(textModel || '-'),
+        visionModel: String(visionModel || '-'),
+        promptpayConfigured,
+        storageMode: String(storageMode || '-'),
+        aiConfigured,
+        db: String(ovH.db || (hl.status === 'ok' ? 'ok' : '-')),
+      };
     }
 
     async function verifyAndUnlockLive(baseUrl, adminSecret, silent = false) {
@@ -1236,17 +1395,20 @@ export function requireAdminAuth(expectedSecret: string) {
         clearInterval(telemetryInterval);
         telemetryInterval = null;
 
-        // Hydrate users & PDPA requests in parallel
+        // Hydrate users, orders, PDPA requests, audit logs & health in parallel
         await refreshLiveAdminData(true, overview);
 
         unlockDashboardShell();
-        addAudit('ADMIN_LOGIN', `ยืนยันสิทธิ์เข้าสู่ระบบเซิร์ฟเวอร์จริงสำเร็จ (${cleanUrl})`, false);
         if (!silent) showToast('ยืนยันสิทธิ์ Admin สำเร็จ — เชื่อมต่อเซิร์ฟเวอร์จริงแล้ว', 'success');
         return true;
       } catch (err) {
         authMode = 'locked';
         liveAdminSecret = '';
         liveOverview = null;
+        liveHealth = null;
+        liveOrders = [];
+        liveOrdersSummary = { pending: 0, approved: 0, rejected: 0, totalRevenueThb: 0 };
+        liveAuditLogs = [];
         try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_e) {}
         const statusLabel = err && err.status ? `HTTP ${err.status}` : 'NETWORK';
         const codeLabel = err && err.code ? ` (${err.code})` : '';
@@ -1264,29 +1426,64 @@ export function requireAdminAuth(expectedSecret: string) {
     async function refreshLiveAdminData(silent = false, preloadedOverview = null) {
       if (authMode !== 'live' || !liveApiBaseUrl || !liveAdminSecret) return;
       try {
-        const [ov, usersRes, pdpaRes] = await Promise.all([
+        const [ov, usersRes, pdpaRes, ordersRes, auditRes, healthRes] = await Promise.all([
           preloadedOverview ? Promise.resolve(preloadedOverview) : apiFetchHelper('/api/admin/overview', { baseUrl: liveApiBaseUrl, adminSecret: liveAdminSecret }),
           apiFetchHelper('/api/admin/users?limit=100', { baseUrl: liveApiBaseUrl, adminSecret: liveAdminSecret }),
           apiFetchHelper('/api/admin/pdpa-requests?limit=100', { baseUrl: liveApiBaseUrl, adminSecret: liveAdminSecret }),
+          apiFetchHelper('/api/admin/orders?status=all', { baseUrl: liveApiBaseUrl, adminSecret: liveAdminSecret }).catch(err => {
+            if (err && err.status === 401) throw err;
+            return { _err: err };
+          }),
+          apiFetchHelper('/api/admin/audit-logs', { baseUrl: liveApiBaseUrl, adminSecret: liveAdminSecret }).catch(err => {
+            if (err && err.status === 401) throw err;
+            return { _err: err };
+          }),
+          (RT && typeof RT.checkHealth === 'function'
+            ? RT.checkHealth(liveApiBaseUrl)
+            : apiFetchHelper('/health', { baseUrl: liveApiBaseUrl, method: 'GET' })
+          ).catch(() => null),
         ]);
 
         liveOverview = ov;
+        if (healthRes && typeof healthRes === 'object') liveHealth = healthRes;
         liveUsers = Array.isArray(usersRes?.items) ? usersRes.items.map(u => ({
           id: u.id,
           line_user_id: u.line_user_id_masked || u.id,
+          web_login_id: u.web_login_id ?? u.webLoginId ?? '',
           display_name: u.display_name || 'ผู้ใช้ LINE',
           plan: u.plan_tier || 'free',
           quota_used: Number(u.monthly_ai_used) || 0,
-          quota_limit: Number(u.monthly_ai_quota) || (u.plan_tier === 'pro' ? 2000 : 150),
+          quota_limit: Number(u.monthly_ai_quota) || (u.plan_tier === 'pro' ? 5000 : 150),
           cards: Number(u.memory_count) || 0,
           storage_mb: 0,
           vault_locked: Boolean(u.vault_locked),
           auto_delete: false,
-          expires_at: null,
+          expires_at: (u.pro_expires_at ?? u.proExpiresAt) ? formatDateTimeTh(u.pro_expires_at ?? u.proExpiresAt) : null,
           last_active: u.created_at ? new Date(u.created_at).toLocaleDateString('th-TH') : '-',
           _live: true,
         })) : [];
         livePdpaRequests = Array.isArray(pdpaRes?.items) ? pdpaRes.items : [];
+
+        if (ordersRes && !ordersRes._err) {
+          const rawOrders = Array.isArray(ordersRes.orders) ? ordersRes.orders : (Array.isArray(ordersRes.items) ? ordersRes.items : []);
+          liveOrders = rawOrders.map(normalizeOrder).filter(Boolean);
+          const sm = ordersRes.summary || {};
+          liveOrdersSummary = {
+            pending: Number(sm.pending ?? liveOrders.filter(o => o.status === 'pending_review').length) || 0,
+            approved: Number(sm.approved ?? liveOrders.filter(o => o.status === 'approved').length) || 0,
+            rejected: Number(sm.rejected ?? liveOrders.filter(o => o.status === 'rejected').length) || 0,
+            totalRevenueThb: Number(sm.totalRevenueThb ?? sm.total_revenue_thb ?? liveOrders.filter(o => o.status === 'approved').reduce((s, o) => s + o.amountThb, 0)) || 0,
+          };
+        } else if (ordersRes && ordersRes._err && !silent) {
+          showToast(`โหลดคิวออเดอร์ไม่สำเร็จ: ${ordersRes._err.message || 'Error'}`, 'error');
+        }
+
+        if (auditRes && !auditRes._err) {
+          const rawLogs = Array.isArray(auditRes.logs) ? auditRes.logs : (Array.isArray(auditRes.items) ? auditRes.items : []);
+          liveAuditLogs = rawLogs.map(normalizeAuditLog).filter(Boolean);
+        } else if (auditRes && auditRes._err && !silent) {
+          showToast(`โหลด Audit Log ไม่สำเร็จ: ${auditRes._err.message || 'Error'}`, 'error');
+        }
 
         if (!silent) {
           renderAll();
@@ -1307,8 +1504,12 @@ export function requireAdminAuth(expectedSecret: string) {
       liveApiBaseUrl = '';
       liveAdminSecret = '';
       liveOverview = null;
+      liveHealth = null;
       liveUsers = [];
       livePdpaRequests = [];
+      liveOrders = [];
+      liveOrdersSummary = { pending: 0, approved: 0, rejected: 0, totalRevenueThb: 0 };
+      liveAuditLogs = [];
       try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_e) {}
 
       loadAdminState();
@@ -1326,7 +1527,7 @@ export function requireAdminAuth(expectedSecret: string) {
       initAdminShellOnce();
       updateEnvStatusBadge();
 
-      // Pre-fill infra URL from liveApiBaseUrl or saved runtime settings (NEVER hardcoded localhost:3000)
+      // Pre-fill infra URL from liveApiBaseUrl or saved runtime settings
       const infraUrlInput = document.getElementById('infra-url');
       if (infraUrlInput) {
         infraUrlInput.value = liveApiBaseUrl || (RT ? RT.getApiBaseUrl() : '') || '';
@@ -1345,8 +1546,12 @@ export function requireAdminAuth(expectedSecret: string) {
       authMode = 'locked';
       liveAdminSecret = '';
       liveOverview = null;
+      liveHealth = null;
       liveUsers = [];
       livePdpaRequests = [];
+      liveOrders = [];
+      liveOrdersSummary = { pending: 0, approved: 0, rejected: 0, totalRevenueThb: 0 };
+      liveAuditLogs = [];
       try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_e) {}
 
       closeModal();
@@ -1395,6 +1600,11 @@ export function requireAdminAuth(expectedSecret: string) {
           };
         }
       } catch (_e) {}
+      if (Array.isArray(adminState.orders)) {
+        adminState.orders = adminState.orders.map(normalizeOrder).filter(Boolean);
+      } else {
+        adminState.orders = createDefaultDemoState().orders;
+      }
       syncFromSandboxApp(true);
     }
 
@@ -1530,7 +1740,7 @@ export function requireAdminAuth(expectedSecret: string) {
           { month: 'ปัจจุบัน (Live)', revenue: estRev, cost: estCost },
         ];
       } else {
-        const paidOrdersSum = adminState.orders.filter(o => o.status === 'paid').reduce((s, o) => s + Number(o.amount), 0);
+        const paidOrdersSum = getOrdersSummary().totalRevenueThb;
         data = MONTHLY_SERIES.map((d, i) => i === MONTHLY_SERIES.length - 1 ? { ...d, revenue: d.revenue + paidOrdersSum } : d);
       }
 
@@ -1700,14 +1910,15 @@ export function requireAdminAuth(expectedSecret: string) {
         document.getElementById('kpi-r2-gb').textContent = `${pendingPdpa} คำขอ`;
         document.getElementById('kpi-4-unit').textContent = `ทั้งหมด ${livePdpaRequests.length}`;
         const h = liveOverview.health || {};
-        document.getElementById('kpi-4-sub').innerHTML = `<span>DB: <strong class="text-emerald-600 dark:text-emerald-400">${escapeHtml(String(h.db || 'ok'))}</strong></span><span class="font-mono text-sky-600 dark:text-sky-400 font-semibold">Gemini: ${h.gemini ? 'ON' : 'OFF'}</span>`;
+        const inf = getInfraStatusSnapshot();
+        document.getElementById('kpi-4-sub').innerHTML = `<span>DB: <strong class="text-emerald-600 dark:text-emerald-400">${escapeHtml(String(h.db || 'ok'))}</strong></span><span class="font-mono ${inf.aiConfigured ? 'text-sky-600 dark:text-sky-400' : 'text-amber-600 dark:text-amber-400'} font-semibold">${escapeHtml(inf.aiProvider)}: ${inf.aiConfigured ? 'ON' : 'OFF'}</span>`;
 
         document.getElementById('sidebar-quota-pct').textContent = `${aiPct}%`;
         document.getElementById('sidebar-quota-bar').style.width = `${aiPct}%`;
         document.getElementById('sidebar-quota-num').textContent = `${aiUsed.toLocaleString('th-TH')} AI calls`;
-        document.getElementById('sidebar-sandbox-sync').textContent = `Live (${liveOverview.storage_mode || 'api'})`;
+        document.getElementById('sidebar-sandbox-sync').textContent = `Live (${inf.storageMode || 'api'})`;
 
-        document.getElementById('quick-pending-num').textContent = '0';
+        document.getElementById('quick-pending-num').textContent = String(getOrdersSummary().pending);
         document.getElementById('quick-pdpa-num').textContent = String(pendingPdpa);
         document.getElementById('active-banner-text').textContent = adminState.liffBanner;
         document.getElementById('telemetry-heading').textContent = 'Live Backend Recent Webhooks';
@@ -1736,9 +1947,8 @@ export function requireAdminAuth(expectedSecret: string) {
       } else {
         // Demo Preview Mode
         if (pdpaCard) pdpaCard.classList.add('hidden');
-        const paidOrders = adminState.orders.filter(o => o.status === 'paid');
-        const pendingOrders = adminState.orders.filter(o => o.status === 'pending');
-        const totalRev = 79650 + paidOrders.reduce((s, o) => s + Number(o.amount), 0);
+        const ordSummary = getOrdersSummary();
+        const totalRev = 79650 + ordSummary.totalRevenueThb;
         const proUsers = adminState.users.filter(u => u.plan !== 'free').length + 131;
 
         const qPct = Math.min(100, Math.round((adminState.lineQuota.used / adminState.lineQuota.limit) * 100));
@@ -1772,7 +1982,7 @@ export function requireAdminAuth(expectedSecret: string) {
         document.getElementById('sidebar-quota-num').textContent = `${adminState.lineQuota.used.toLocaleString('th-TH')} / ${adminState.lineQuota.limit.toLocaleString('th-TH')}`;
         document.getElementById('badge-ai-unit').textContent = `${aiCostPerPro.toFixed(1)}฿`;
 
-        document.getElementById('quick-pending-num').textContent = String(pendingOrders.length);
+        document.getElementById('quick-pending-num').textContent = String(ordSummary.pending);
         document.getElementById('quick-pdpa-num').textContent = String((adminState.pdpaDemoRequests || []).filter(r => r.status === 'received' || r.status === 'in_progress').length);
         document.getElementById('active-banner-text').textContent = adminState.liffBanner;
         document.getElementById('telemetry-heading').textContent = 'Simulated Telemetry Stream (Demo Preview)';
@@ -1907,7 +2117,7 @@ export function requireAdminAuth(expectedSecret: string) {
       const rows = source.filter(u => {
         if (filter === 'locked' && !u.vault_locked) return false;
         if (filter !== 'all' && filter !== 'locked' && u.plan !== filter) return false;
-        if (q && !`${u.display_name} ${u.line_user_id} ${u.id}`.toLowerCase().includes(q)) return false;
+        if (q && !`${u.display_name} ${u.line_user_id} ${u.web_login_id || ''} ${u.id}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
@@ -1924,7 +2134,7 @@ export function requireAdminAuth(expectedSecret: string) {
             ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
 
-        const limit = u.quota_limit || (u.plan === 'free' ? defaultFreeLimit : 2000);
+        const limit = u.quota_limit || (u.plan === 'free' ? defaultFreeLimit : 5000);
         const quotaWarn = u.plan === 'free' && u.quota_used >= limit;
         const actionsHtml = authMode === 'live'
           ? `<span class="text-[11px] text-slate-400">Read-Only Live View</span>`
@@ -1943,7 +2153,7 @@ export function requireAdminAuth(expectedSecret: string) {
                 ${u._live ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold">LIVE</span>' : ''}
                 ${u._fromSandbox ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[9px] font-bold">SNAPSHOT</span>' : ''}
               </div>
-              <div class="font-mono text-[10px] text-slate-400">${escapeHtml(u.line_user_id)} • ${escapeHtml(u.last_active)}</div>
+              <div class="font-mono text-[10px] text-slate-400">${escapeHtml(u.line_user_id)}${u.web_login_id ? ` • ${escapeHtml(u.web_login_id)}` : ''} • ${escapeHtml(u.last_active)}</div>
             </td>
             <td class="py-3 px-3">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${planBadge}">${escapeHtml(u.plan)}</span>
@@ -1970,38 +2180,94 @@ export function requireAdminAuth(expectedSecret: string) {
     }
 
     function renderOrdersSection() {
-      const paid = adminState.orders.filter(o => o.status === 'paid');
-      const pending = adminState.orders.filter(o => o.status === 'pending');
-      const totalPaid = paid.reduce((s, o) => s + Number(o.amount), 0);
+      const summary = getOrdersSummary();
+      const source = authMode === 'live'
+        ? liveOrders
+        : (adminState.orders || []).map(normalizeOrder).filter(Boolean);
+      const totalPaid = summary.totalRevenueThb;
       const feeSaved = totalPaid * 0.03;
 
       document.getElementById('ord-total-paid').textContent = `${totalPaid.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿`;
-      document.getElementById('ord-count-paid').textContent = `${paid.length} ออเดอร์สำเร็จ`;
-      document.getElementById('ord-count-pending').textContent = `${pending.length} รายการ`;
+      document.getElementById('ord-count-paid').textContent = `${summary.approved} ออเดอร์สำเร็จ`;
+      document.getElementById('ord-count-pending').textContent = `${summary.pending} รายการ`;
       document.getElementById('ord-fee-saved').textContent = `${feeSaved.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿`;
 
+      // Update filter tab counts and active styling
+      const tabCounts = {
+        pending: summary.pending,
+        approved: summary.approved,
+        rejected: summary.rejected,
+        all: source.length,
+      };
+      const elPending = document.getElementById('ord-tab-cnt-pending');
+      const elApproved = document.getElementById('ord-tab-cnt-approved');
+      const elRejected = document.getElementById('ord-tab-cnt-rejected');
+      const elAll = document.getElementById('ord-tab-cnt-all');
+      if (elPending) elPending.textContent = String(tabCounts.pending);
+      if (elApproved) elApproved.textContent = String(tabCounts.approved);
+      if (elRejected) elRejected.textContent = String(tabCounts.rejected);
+      if (elAll) elAll.textContent = String(tabCounts.all);
+
+      document.querySelectorAll('#order-filter-tabs [data-order-filter]').forEach(btn => {
+        const active = btn.getAttribute('data-order-filter') === orderStatusFilter;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      });
+
+      const filtered = source.filter(o => orderStatusFilter === 'all' || o.status === orderStatusFilter);
       const tbody = document.getElementById('orders-table-body');
-      tbody.innerHTML = adminState.orders.map(o => {
-        const badge = o.status === 'paid'
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">ไม่มีรายการออเดอร์ในแท็บนี้ (${escapeHtml(orderStatusFilter)})</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const badge = o.status === 'approved'
           ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-          : o.status === 'pending'
-            ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+          : o.status === 'pending_review'
+            ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300'
             : 'bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300';
+        const statusLabel = o.status === 'approved'
+          ? 'อนุมัติแล้ว'
+          : o.status === 'pending_review'
+            ? 'รอตรวจสอบ'
+            : 'ปฏิเสธแล้ว';
+        const amountLabel = `฿${o.amountThb.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        const hasSlipImg = Boolean(sanitizeSlipImageUrl(o.slipImageDataUrl));
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
-            <td class="py-3 px-3 font-mono font-bold">${escapeHtml(o.payment_ref)}<div class="text-[10px] font-sans font-normal text-slate-400">${escapeHtml(o.created_at)}</div></td>
-            <td class="py-3 px-3 font-semibold">${escapeHtml(o.customer)}</td>
-            <td class="py-3 px-3"><span class="uppercase font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(o.plan)}</span> • <span class="font-mono font-bold">${Number(o.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿</span></td>
-            <td class="py-3 px-3 font-mono text-[10px] text-slate-500">${escapeHtml(o.qr_hash)}</td>
-            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge}">${escapeHtml(o.status)}</span></td>
+            <td class="py-3 px-3">
+              <div class="font-mono font-bold text-slate-900 dark:text-white break-all">${escapeHtml(o.id)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(formatDateTimeTh(o.createdAt))}</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(o.userDisplayName)}</div>
+              <div class="font-mono text-[10px] text-slate-400 break-all">${escapeHtml(o.webLoginId || o.userId || '-')}</div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <div class="font-mono font-extrabold text-emerald-700 dark:text-emerald-400">${amountLabel}</div>
+              <div class="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400">${escapeHtml(o.plan)}</div>
+            </td>
+            <td class="py-3 px-3 max-w-[220px]">
+              <div class="font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200 break-all">${escapeHtml(o.slipRef || '— ไม่มี slipRef —')}</div>
+              ${o.note ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5" title="${escapeAttr(o.note)}">${escapeHtml(o.note)}</div>` : ''}
+            </td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${badge}">${statusLabel}</span>
+              ${o.reviewNote ? `<div class="text-[10px] text-slate-400 mt-1 max-w-[160px] truncate" title="${escapeAttr(o.reviewNote)}">${escapeHtml(o.reviewNote)}</div>` : ''}
+            </td>
             <td class="py-3 px-3 text-right">
-              ${o.status === 'pending'
-                ? `<div class="inline-flex gap-1.5">
-                    <button type="button" data-order-id="${escapeAttr(o.id)}" data-order-status="paid" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition">✓ อนุมัติ Pro</button>
-                    <button type="button" data-order-id="${escapeAttr(o.id)}" data-order-status="rejected" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold text-[11px] transition">ปฏิเสธ</button>
-                  </div>`
-                : `<span class="text-[11px] text-slate-400">ดำเนินการแล้ว</span>`
-              }
+              <div class="inline-flex flex-wrap justify-end gap-1.5">
+                <button type="button" data-order-slip-id="${escapeAttr(o.id)}" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-[11px] transition whitespace-nowrap">
+                  ${hasSlipImg ? 'ดูรูปสลิป' : 'ดูรายละเอียดสลิป'}
+                </button>
+                ${o.status === 'pending_review'
+                  ? `<button type="button" data-order-action="approve" data-order-id="${escapeAttr(o.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition whitespace-nowrap">อนุมัติ Pro (+365 วัน)</button>
+                     <button type="button" data-order-action="reject" data-order-id="${escapeAttr(o.id)}" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 text-rose-600 dark:text-rose-400 font-semibold text-[11px] transition whitespace-nowrap">ปฏิเสธ</button>`
+                  : `<span class="self-center text-[10px] text-slate-400 whitespace-nowrap">${o.reviewedAt ? escapeHtml(formatDateTimeTh(o.reviewedAt)) : 'ดำเนินการแล้ว'}</span>`
+                }
+              </div>
             </td>
           </tr>`;
       }).join('');
@@ -2052,23 +2318,78 @@ export function requireAdminAuth(expectedSecret: string) {
             ${authMode === 'demo' ? `<button type="button" data-unlock-pin-id="${escapeAttr(u.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] shrink-0">ปลดล็อกให้ลูกค้า</button>` : '<span class="text-[10px] font-bold text-rose-600">Lock 15m</span>'}
           </div>`).join('');
 
-      document.getElementById('audit-log-list').innerHTML = adminState.auditLogs.map(l => `
-        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-start gap-2">
-          <span class="text-slate-400 shrink-0">[${escapeHtml(l.time)}]</span>
-          <span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold shrink-0">${escapeHtml(l.action)}</span>
-          <span class="text-slate-700 dark:text-slate-200 break-words">${escapeHtml(l.detail)}</span>
-        </div>`).join('');
+      const auditEl = document.getElementById('audit-log-list');
+      const auditSource = authMode === 'live'
+        ? liveAuditLogs
+        : (adminState.auditLogs || []).map(normalizeAuditLog).filter(Boolean);
+      if (auditSource.length === 0) {
+        auditEl.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-400 text-center">ยังไม่มีบันทึก Audit Log</div>`;
+      } else {
+        auditEl.innerHTML = auditSource.map(l => `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-wrap items-start gap-1.5">
+            <span class="text-slate-400 shrink-0">[${escapeHtml(l.time || formatDateTimeTh(l.createdAt))}]</span>
+            <span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold shrink-0">${escapeHtml(l.action)}</span>
+            <span class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] shrink-0">${escapeHtml(l.actor)}</span>
+            ${l.targetType ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] shrink-0">${escapeHtml(l.targetType)}</span>` : ''}
+            <span class="text-slate-700 dark:text-slate-200 break-words flex-1 min-w-[140px]">${escapeHtml(l.note || '—')}</span>
+          </div>`).join('');
+      }
+    }
+
+    function renderInfraStatusCards() {
+      const st = getInfraStatusSnapshot();
+      const ppBadge = st.promptpayConfigured === true
+        ? { label: 'ตั้งค่าแล้ว (พร้อมใช้งาน)', cls: 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30' }
+        : st.promptpayConfigured === false
+          ? { label: 'ยังไม่ตั้งค่า', cls: 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30' }
+          : { label: 'ไม่ระบุ', cls: 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700' };
+
+      const cardsHtml = `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <div class="text-[10px] uppercase font-bold text-slate-400">aiProvider</div>
+          <div class="font-mono font-bold text-slate-900 dark:text-white mt-0.5 break-all">${escapeHtml(st.aiProvider)}</div>
+          <div class="text-[10px] mt-1 font-semibold ${st.aiConfigured ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">${st.aiConfigured ? '● Configured' : '○ Unconfigured'}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <div class="text-[10px] uppercase font-bold text-slate-400">textModel</div>
+          <div class="font-mono text-[11px] font-bold text-indigo-700 dark:text-indigo-300 mt-0.5 break-all">${escapeHtml(st.textModel)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <div class="text-[10px] uppercase font-bold text-slate-400">visionModel</div>
+          <div class="font-mono text-[11px] font-bold text-sky-700 dark:text-sky-300 mt-0.5 break-all">${escapeHtml(st.visionModel)}</div>
+        </div>
+        <div class="p-3 rounded-xl border ${ppBadge.cls}">
+          <div class="text-[10px] uppercase font-bold opacity-75">promptpayConfigured</div>
+          <div class="font-bold mt-0.5">${ppBadge.label}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <div class="text-[10px] uppercase font-bold text-slate-400">storageMode</div>
+          <div class="font-mono font-bold text-slate-900 dark:text-white mt-0.5 break-all">${escapeHtml(st.storageMode)}</div>
+          <div class="text-[10px] text-slate-400 mt-1">DB: ${escapeHtml(st.db)}</div>
+        </div>`;
+
+      const ovGrid = document.getElementById('overview-infra-status-grid');
+      if (ovGrid) ovGrid.innerHTML = cardsHtml;
+      const infraGrid = document.getElementById('infra-live-status-grid');
+      if (infraGrid) infraGrid.innerHTML = cardsHtml;
+      const srcEl = document.getElementById('infra-status-source');
+      if (srcEl) {
+        srcEl.textContent = st.source;
+        srcEl.className = authMode === 'live'
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300';
+      }
     }
 
     function renderBadges() {
       const users = getActiveUsersList();
-      const pendingOrders = adminState.orders.filter(o => o.status === 'pending').length;
+      const pendingOrders = getOrdersSummary().pending;
       const lockedUsers = users.filter(u => u.vault_locked).length;
       const pdpaList = authMode === 'live' ? livePdpaRequests : (adminState.pdpaDemoRequests || []);
       const pendingPdpa = pdpaList.filter(r => r.status === 'received' || r.status === 'in_progress').length;
 
       document.getElementById('badge-users-count').textContent = String(users.length);
-      document.getElementById('badge-pending-orders').textContent = authMode === 'live' ? '0' : String(pendingOrders);
+      document.getElementById('badge-pending-orders').textContent = String(pendingOrders);
       document.getElementById('badge-sec-alerts').textContent = String(lockedUsers + pendingPdpa);
 
       const maint = adminState.flags.find(f => f.key === 'maintenance_mode')?.enabled;
@@ -2082,6 +2403,7 @@ export function requireAdminAuth(expectedSecret: string) {
     function renderAll() {
       if (authMode === 'locked') return;
       renderBadges();
+      renderInfraStatusCards();
       if (adminState.activeSection === 'overview') renderOverview();
       if (adminState.activeSection === 'users') renderUsersSection();
       if (adminState.activeSection === 'orders') renderOrdersSection();
@@ -2198,24 +2520,187 @@ export function requireAdminAuth(expectedSecret: string) {
       showToast(`เพิ่มผู้ใช้ ${name} เรียบร้อย`, 'success');
     }
 
-    function processOrder(orderId, newStatus) {
-      const o = adminState.orders.find(x => x.id === orderId);
+    function getOrderById(orderId) {
+      const source = authMode === 'live'
+        ? liveOrders
+        : (adminState.orders || []).map(normalizeOrder).filter(Boolean);
+      return source.find(x => x.id === orderId) || null;
+    }
+
+    function openOrderSlipModal(orderId) {
+      const o = getOrderById(orderId);
       if (!o) return;
-      o.status = newStatus;
-      if (newStatus === 'paid') {
-        const u = adminState.users.find(x => x.id === o.user_id);
+      const safeImg = sanitizeSlipImageUrl(o.slipImageDataUrl);
+      const imgBlock = safeImg
+        ? `<div class="space-y-2">
+            <img id="slip-lightbox-img" src="${escapeAttr(safeImg)}" alt="หลักฐานสลิปโอนเงิน ${escapeAttr(o.slipRef || o.id)}" class="max-h-[52vh] w-auto mx-auto rounded-xl border border-slate-200 dark:border-slate-700 object-contain bg-slate-100 dark:bg-slate-950" />
+            <div id="slip-lightbox-img-fallback" class="hidden p-4 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-200 text-center">
+              ไม่สามารถโหลดรูปภาพสลิปได้ — กรุณาตรวจสอบข้อมูลเลขอ้างอิงด้านล่าง
+            </div>
+          </div>`
+        : `<div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
+            <div class="w-10 h-10 mx-auto rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center">
+              <i data-lucide="image-off" class="w-5 h-5"></i>
+            </div>
+            <div class="font-bold text-slate-800 dark:text-slate-100">ไม่มีไฟล์รูปภาพสลิปแนบมาในรายการนี้</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">กรุณาตรวจสอบยอดเงินจริงในบัญชีธนาคารเทียบกับ slipRef และหมายเหตุด้านล่าง</div>
+          </div>`;
+
+      const statusText = o.status === 'approved' ? 'อนุมัติแล้ว' : o.status === 'rejected' ? 'ปฏิเสธแล้ว' : 'รอตรวจสอบ';
+      const body = `
+        <div class="space-y-3">
+          ${imgBlock}
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5">
+            <div class="flex justify-between gap-2"><span class="text-slate-400">Order ID</span><span class="font-mono font-bold break-all">${escapeHtml(o.id)}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400">ผู้ใช้</span><span class="font-bold text-right">${escapeHtml(o.userDisplayName)}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400">webLoginId</span><span class="font-mono text-right break-all">${escapeHtml(o.webLoginId || o.userId || '-')}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400">ยอดเงิน</span><span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">฿${o.amountThb.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400">slipRef</span><span class="font-mono font-bold break-all">${escapeHtml(o.slipRef || '-')}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400">เวลาที่ส่ง</span><span class="text-right">${escapeHtml(formatDateTimeTh(o.createdAt))}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400">สถานะ</span><span class="font-bold">${escapeHtml(statusText)}</span></div>
+            <div class="pt-1.5 border-t border-slate-200 dark:border-slate-700">
+              <div class="text-slate-400 text-[10px] mb-0.5">หมายเหตุจากผู้ใช้ (note)</div>
+              <div class="text-slate-700 dark:text-slate-200 break-words">${escapeHtml(o.note || '— ไม่มีหมายเหตุเพิ่มเติม —')}</div>
+            </div>
+            ${o.reviewNote ? `<div class="pt-1.5 border-t border-slate-200 dark:border-slate-700">
+              <div class="text-slate-400 text-[10px] mb-0.5">บันทึกการตรวจสอบจาก Admin</div>
+              <div class="text-slate-700 dark:text-slate-200 break-words">${escapeHtml(o.reviewNote)}</div>
+            </div>` : ''}
+          </div>
+        </div>`;
+
+      const footer = o.status === 'pending_review'
+        ? `<button type="button" onclick="closeModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">ปิด</button>
+           <button type="button" onclick="openRejectOrderModal('${escapeAttr(o.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 font-bold">ปฏิเสธ</button>
+           <button type="button" onclick="openApproveOrderModal('${escapeAttr(o.id)}')" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">อนุมัติ Pro (+365 วัน)</button>`
+        : `<button type="button" onclick="closeModal()" class="px-4 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">ปิดหน้าต่าง</button>`;
+
+      openModal(`ตรวจสอบหลักฐานสลิป — ${o.slipRef || o.id}`, body, footer);
+      const imgEl = document.getElementById('slip-lightbox-img');
+      if (imgEl) {
+        imgEl.addEventListener('error', () => {
+          imgEl.classList.add('hidden');
+          const fb = document.getElementById('slip-lightbox-img-fallback');
+          if (fb) fb.classList.remove('hidden');
+        });
+      }
+    }
+
+    function openApproveOrderModal(orderId) {
+      const o = getOrderById(orderId);
+      if (!o || o.status !== 'pending_review') return;
+      openModal(
+        'ยืนยันอนุมัติ Pro (+365 วัน)',
+        `<div class="space-y-3">
+          <p>ยืนยันว่าได้รับเงิน <strong>฿${o.amountThb.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</strong> จาก <strong>${escapeHtml(o.userDisplayName)}</strong> (${escapeHtml(o.webLoginId || o.userId)}) และต้องการเปิดสิทธิ์ <strong>Pro +365 วัน (โควตา 5,000/เดือน)</strong> ใช่หรือไม่?</p>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[11px]">
+            Order: ${escapeHtml(o.id)} · slipRef: ${escapeHtml(o.slipRef || '-')}
+          </div>
+          <div>
+            <label for="approve-order-note" class="block font-bold mb-1">หมายเหตุการอนุมัติ (ไม่บังคับ)</label>
+            <input id="approve-order-note" type="text" value="ตรวจสอบยอดเงินเข้าบัญชีเรียบร้อย" placeholder="เช่น ยอดตรง SCB 14:51" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>`,
+        `<button type="button" onclick="closeModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">ยกเลิก</button>
+         <button id="btn-confirm-approve-order" type="button" onclick="submitOrderDecision('${escapeAttr(o.id)}', 'approved', document.getElementById('approve-order-note')?.value || '')" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">ยืนยันอนุมัติ Pro (+365 วัน)</button>`
+      );
+    }
+
+    function openRejectOrderModal(orderId) {
+      const o = getOrderById(orderId);
+      if (!o || o.status !== 'pending_review') return;
+      openModal(
+        'ปฏิเสธรายการสลิป',
+        `<div class="space-y-3">
+          <p>ระบุเหตุผลการปฏิเสธสลิปของ <strong>${escapeHtml(o.userDisplayName)}</strong> (Order: <code class="font-mono">${escapeHtml(o.id)}</code>)</p>
+          <div>
+            <label for="reject-order-note" class="block font-bold mb-1">เหตุผลการปฏิเสธ</label>
+            <input id="reject-order-note" type="text" autofocus placeholder="เช่น ยอดเงินไม่ตรง / สลิปซ้ำ / รูปไม่ชัดเจน" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>`,
+        `<button type="button" onclick="closeModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">ยกเลิก</button>
+         <button id="btn-confirm-reject-order" type="button" onclick="submitOrderDecision('${escapeAttr(o.id)}', 'rejected', document.getElementById('reject-order-note')?.value || '')" class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">ยืนยันปฏิเสธสลิป</button>`
+      );
+    }
+
+    async function submitOrderDecision(orderId, decision, rawNote) {
+      const note = String(rawNote || '').trim();
+      const targetStatus = decision === 'approved' ? 'approved' : 'rejected';
+      if (targetStatus === 'rejected' && !note) {
+        showToast('กรุณาระบุเหตุผลการปฏิเสธสลิป', 'error');
+        document.getElementById('reject-order-note')?.focus();
+        return;
+      }
+
+      const confirmBtn = document.getElementById(targetStatus === 'approved' ? 'btn-confirm-approve-order' : 'btn-confirm-reject-order');
+      if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.classList.add('opacity-60');
+      }
+
+      if (authMode === 'live') {
+        try {
+          await apiFetchHelper(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
+            method: 'PATCH',
+            baseUrl: liveApiBaseUrl,
+            adminSecret: liveAdminSecret,
+            body: { status: targetStatus, note: note || undefined },
+          });
+          closeModal();
+          await refreshLiveAdminData(true);
+          renderAll();
+          showToast(
+            targetStatus === 'approved'
+              ? `อนุมัติ Pro (+365 วัน) สำหรับ ${orderId} สำเร็จ!`
+              : `ปฏิเสธรายการ ${orderId} เรียบร้อยแล้ว`,
+            targetStatus === 'approved' ? 'success' : 'info'
+          );
+        } catch (err) {
+          if (err && err.status === 401) {
+            showToast('Session Admin หมดอายุหรือไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่', 'error');
+            signOutAdmin();
+            return;
+          }
+          if (err && (err.status === 409 || err.code === 'ORDER_ALREADY_REVIEWED')) {
+            closeModal();
+            await refreshLiveAdminData(true);
+            renderAll();
+            showToast('รายการนี้ถูกตรวจสอบไปแล้ว ระบบรีเฟรชข้อมูลล่าสุดให้แล้ว', 'info');
+            return;
+          }
+          showToast(`ดำเนินการไม่สำเร็จ: ${err?.message || 'Error'}`, 'error');
+          if (confirmBtn) {
+            confirmBtn.disabled = false;
+            confirmBtn.classList.remove('opacity-60');
+          }
+        }
+        return;
+      }
+
+      // Demo Preview Mode local mutation
+      const idx = (adminState.orders || []).findIndex(x => x.id === orderId);
+      if (idx < 0) return;
+      const o = normalizeOrder(adminState.orders[idx]);
+      o.status = targetStatus;
+      o.reviewNote = note;
+      o.reviewedAt = new Date().toISOString();
+      adminState.orders[idx] = o;
+
+      if (targetStatus === 'approved') {
+        const u = adminState.users.find(x => x.id === o.userId);
         if (u) {
-          u.plan = o.plan;
-          u.quota_limit = 2000;
+          u.plan = 'pro';
+          u.quota_limit = 5000;
           u.expires_at = new Date(Date.now() + 365 * 86400 * 1000).toISOString().slice(0, 10);
         }
-        addAudit('ORDER_APPROVE', `อนุมัติสลิป ${o.payment_ref} (${o.amount}฿) -> เปิดสิทธิ์ ${o.plan.toUpperCase()} ให้ ${o.customer}`);
-        pushTelemetry('PAYMENT_OK', 'text-emerald-400', `Approved ${o.payment_ref} (${o.amount} THB) -> ${o.customer} upgraded to PRO`);
-        showToast(`อนุมัติสลิป ${o.payment_ref} และเปิดสิทธิ์ PRO สำเร็จ!`, 'success');
+        addAudit('ORDER_APPROVE', `[Demo] อนุมัติสลิป ${o.slipRef || o.id} (฿${o.amountThb}) -> เปิดสิทธิ์ PRO +365 วัน ให้ ${o.userDisplayName}${note ? ' · ' + note : ''}`);
+        pushTelemetry('PAYMENT_OK', 'text-emerald-400', `Approved ${o.slipRef || o.id} (${o.amountThb} THB) -> ${o.userDisplayName} upgraded to PRO`);
+        showToast(`[Demo] อนุมัติสลิป ${o.slipRef || o.id} และเปิดสิทธิ์ PRO (+365 วัน) สำเร็จ!`, 'success');
       } else {
-        addAudit('ORDER_REJECT', `ปฏิเสธสลิป ${o.payment_ref} ของ ${o.customer}`);
-        showToast(`ปฏิเสธรายการ ${o.payment_ref} แล้ว`, 'info');
+        addAudit('ORDER_REJECT', `[Demo] ปฏิเสธสลิป ${o.slipRef || o.id} ของ ${o.userDisplayName}: ${note}`);
+        showToast(`[Demo] ปฏิเสธรายการ ${o.slipRef || o.id} แล้ว`, 'info');
       }
+      closeModal();
       saveAdminState();
       renderAll();
     }
@@ -2226,16 +2711,22 @@ export function requireAdminAuth(expectedSecret: string) {
       const ref = 'PP590-' + Math.floor(100000 + Math.random() * 899999);
       adminState.orders.unshift({
         id: 'ord_' + Date.now(),
-        user_id: freeUser.id,
-        customer: freeUser.display_name,
+        userId: freeUser.id,
+        userDisplayName: freeUser.display_name,
+        webLoginId: freeUser.web_login_id || 'demo.user@jamwaihai.in.th',
         plan: 'pro',
-        amount: 590.00,
-        payment_ref: ref,
-        qr_hash: Math.random().toString(16).slice(2, 14) + '...qr',
-        status: 'pending',
-        created_at: 'เมื่อสักครู่',
+        amountThb: 590.00,
+        slipRef: ref,
+        qrHash: Math.random().toString(16).slice(2, 14) + '...qr',
+        slipImageDataUrl: '',
+        note: 'จำลองการส่งสลิปโอนเงิน 590 บาท (Demo Preview)',
+        status: 'pending_review',
+        reviewNote: '',
+        createdAt: new Date().toISOString(),
+        reviewedAt: '',
       });
       pushTelemetry('NEW_SLIP', 'text-amber-400', `PromptPay 590 THB slip received (${ref}) from ${freeUser.display_name}`);
+      orderStatusFilter = 'pending_review';
       saveAdminState();
       renderAll();
       showToast(`มีออเดอร์โอน 590฿ ใหม่เข้ามา (${ref})`, 'info');
@@ -2386,6 +2877,9 @@ export function requireAdminAuth(expectedSecret: string) {
           throw Object.assign(new Error('รูปแบบข้อมูล /health ไม่ถูกต้อง (status !== "ok")'), { status: 502, code: 'INVALID_HEALTH' });
         }
 
+        liveHealth = data;
+        renderInfraStatusCards();
+
         box.className = 'p-3 rounded-xl font-mono text-[11px] bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30';
         box.textContent = `HTTP 200 OK -> ${JSON.stringify(data)}`;
         addAudit('INFRA_PING', `ทดสอบ ${url}/health สำเร็จ (HTTP 200, mode=${data.storageMode || '-'})`, false);
@@ -2525,8 +3019,8 @@ export function requireAdminAuth(expectedSecret: string) {
           });
           answer = data?.reply || 'ได้รับคำตอบว่างเปล่าจากเซิร์ฟเวอร์';
         } catch (err) {
-          if (err && (err.status === 503 || err.code === 'GEMINI_UNCONFIGURED')) {
-            answer = '⚠️ ยังไม่ได้ตั้งค่า GEMINI_API_KEY บนเซิร์ฟเวอร์ (HTTP 503 GEMINI_UNCONFIGURED) — กรุณาเพิ่มค่า GEMINI_API_KEY ใน Backend .env แล้วรีสตาร์ทเซิร์ฟเวอร์';
+          if (err && (err.status === 503 || err.code === 'AI_UNCONFIGURED' || err.code === 'GEMINI_UNCONFIGURED')) {
+            answer = '⚠️ ยังไม่ได้ตั้งค่า AI API Key (OPENROUTER_API_KEY หรือ GEMINI_API_KEY) บนเซิร์ฟเวอร์ (HTTP 503) — กรุณาเพิ่มค่าใน Backend .env แล้วรีสตาร์ทเซิร์ฟเวอร์';
           } else {
             answer = `❌ ไม่สามารถเรียก /api/admin/copilot ได้ (${err?.status ? 'HTTP ' + err.status : 'Error'}: ${err?.message || 'Unknown error'})`;
           }
@@ -2535,7 +3029,7 @@ export function requireAdminAuth(expectedSecret: string) {
         // Demo Preview Mode: deterministic offline reply with ZERO failing network calls
         const snapshot = {
           lineQuota: adminState.lineQuota,
-          pendingOrders: adminState.orders.filter(o => o.status === 'pending').length,
+          pendingOrders: getOrdersSummary().pending,
           lockedVaultUsers: adminState.users.filter(u => u.vault_locked).length,
           routerConfig: adminState.routerConfig,
           storageUsedGb: adminState.infraStats.storageUsedGb || 1.84,
@@ -2614,7 +3108,8 @@ export function requireAdminAuth(expectedSecret: string) {
     }
 
     function exportAuditJSON() {
-      downloadFile('jamwaihai-audit-log.json', JSON.stringify(adminState.auditLogs, null, 2), 'application/json');
+      const payload = authMode === 'live' ? liveAuditLogs : adminState.auditLogs;
+      downloadFile('jamwaihai-audit-log.json', JSON.stringify(payload, null, 2), 'application/json');
       showToast('ดาวน์โหลด Audit Log เป็น JSON แล้ว', 'success');
     }
 
@@ -2703,10 +3198,25 @@ export function requireAdminAuth(expectedSecret: string) {
         else if (action === 'erase') confirmPdpaErase(id);
       });
 
-      document.getElementById('orders-table-body').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-order-id]');
+      document.getElementById('order-filter-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-order-filter]');
         if (!btn) return;
-        processOrder(btn.getAttribute('data-order-id'), btn.getAttribute('data-order-status'));
+        orderStatusFilter = btn.getAttribute('data-order-filter') || 'all';
+        renderOrdersSection();
+      });
+
+      document.getElementById('orders-table-body').addEventListener('click', (e) => {
+        const slipBtn = e.target.closest('[data-order-slip-id]');
+        if (slipBtn) {
+          openOrderSlipModal(slipBtn.getAttribute('data-order-slip-id'));
+          return;
+        }
+        const actionBtn = e.target.closest('[data-order-action]');
+        if (!actionBtn) return;
+        const orderId = actionBtn.getAttribute('data-order-id');
+        const action = actionBtn.getAttribute('data-order-action');
+        if (action === 'approve') openApproveOrderModal(orderId);
+        else if (action === 'reject') openRejectOrderModal(orderId);
       });
 
       const handlePdpaClick = (e) => {
@@ -2758,7 +3268,7 @@ export function requireAdminAuth(expectedSecret: string) {
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      // Pre-fill Gate API Base URL from shared config (never hardcoded localhost:3000)
+      // Pre-fill Gate API Base URL from shared config
       const gateUrlInput = document.getElementById('gate-api-url');
       if (gateUrlInput) {
         gateUrlInput.value = (RT ? RT.getApiBaseUrl() : '') || '';

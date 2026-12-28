@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>จำไว้ให้ AI (@jamwaihai) — Weekly IG Story &amp; Referral Studio</title>
+  <title>จำไว้ให้ AI (@jamwaihai) — Share Studio, หารบิลพร้อมเพย์ &amp; Referral</title>
   <link rel="icon" type="image/png" href="../../assets/brand/favicon-64.png" />
 
   <!-- Shared Runtime Config (Zero Secrets) -->
@@ -14,27 +14,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-        }
-      }
-    };
-  </script>
+  <!-- Compiled Tailwind CSS (Zero CDN Runtime) -->
+  <link rel="stylesheet" href="../../assets/styles.css" />
 
-  <!-- Lucide Icons & QR Code Generator -->
+  <!-- Lucide Icons, QR Code Generator & Optional LINE LIFF SDK -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 
   <style>
+    body { font-family: "Noto Sans Thai", Inter, system-ui, -apple-system, sans-serif; }
+    code, pre, .font-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
@@ -46,53 +36,69 @@
       width: 100%;
       max-width: 340px;
     }
+
+    /* Bill Split Card 4:5 portrait preview (1080x1350) */
+    .split-frame {
+      aspect-ratio: 4 / 5;
+      width: 100%;
+      max-width: 360px;
+    }
   </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300 transition-colors duration-200 min-h-screen flex flex-col">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-300 transition-colors duration-200 min-h-screen flex flex-col">
 
   <!-- ==================== STICKY HEADER ==================== -->
   <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
       <!-- Brand & Back Nav -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-500 via-indigo-500 to-fuchsia-600 flex items-center justify-center text-white shadow-sm shrink-0">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
           <i data-lucide="sparkles" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center flex-wrap gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
-              จำไว้ให้ AI <span class="text-indigo-600 dark:text-indigo-400">@jamwaihai</span>
+              จำไว้ให้ AI <span class="text-emerald-700 dark:text-emerald-400">@jamwaihai</span>
             </h1>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-fuchsia-50 dark:bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-200 dark:border-fuchsia-500/30">
-              STORY &amp; REFERRAL
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+              SHARE &amp; SPLIT STUDIO
             </span>
           </div>
-          <div class="flex items-center gap-2.5 mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-            <a href="index.html" class="inline-flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+          <div class="flex items-center flex-wrap gap-2 mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+            <a href="index.html" class="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
               <span>← แอปหลัก</span>
             </a>
             <span aria-hidden="true" class="text-slate-300 dark:text-slate-700">•</span>
-            <a href="../web/trust.html" class="inline-flex items-center gap-1 font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline">
-              <span>PDPA</span>
+            <a href="../../index.html" class="inline-flex items-center gap-1 font-semibold text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline">
+              <span>หน้าแรก Landing</span>
+            </a>
+            <span aria-hidden="true" class="text-slate-300 dark:text-slate-700">•</span>
+            <a href="../web/trust.html" class="inline-flex items-center gap-1 font-semibold text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline">
+              <span>PDPA &amp; คู่มือ</span>
             </a>
           </div>
         </div>
       </div>
 
       <!-- Primary Mode Switcher -->
-      <nav class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 overflow-x-auto max-w-full">
-        <button onclick="switchMainTab('story')" id="tab-story"
+      <nav aria-label="สตูดิโอแชร์และหารบิล" class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 overflow-x-auto max-w-full">
+        <button onclick="switchMainTab('story')" id="tab-story" type="button"
           class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all">
           <i data-lucide="camera" class="w-4 h-4"></i>
           <span>IG Story การ์ดสรุป</span>
         </button>
-        <button onclick="switchMainTab('referral')" id="tab-referral"
+        <button onclick="switchMainTab('split')" id="tab-split" type="button"
+          class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
+          <i data-lucide="qr-code" class="w-4 h-4"></i>
+          <span>หารบิล + QR พร้อมเพย์</span>
+        </button>
+        <button onclick="switchMainTab('referral')" id="tab-referral" type="button"
           class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
           <i data-lucide="gift" class="w-4 h-4"></i>
           <span>ชวนเพื่อน +30 วัน</span>
           <span id="nav-bonus-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">+60 วัน</span>
         </button>
-        <button onclick="switchMainTab('dev')" id="tab-dev" data-dev-only
+        <button onclick="switchMainTab('dev')" id="tab-dev" type="button" data-dev-only
           class="hidden flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
           <i data-lucide="code-2" class="w-4 h-4"></i>
           <span>โค้ด Satori &amp; SQL</span>
@@ -101,12 +107,12 @@
 
       <!-- Right Utilities -->
       <div class="flex items-center gap-2">
-        <button id="btn-sync-main-app" onclick="syncFromMainApp()" title="ดึงยอดจริงจากแอปหลักหรือเซิร์ฟเวอร์"
+        <button id="btn-sync-main-app" type="button" onclick="syncFromMainApp()" title="ดึงยอดจริงจากแอปหลักหรือเซิร์ฟเวอร์"
           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold transition whitespace-nowrap">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
           <span>ซิงก์จากแอปหลัก</span>
         </button>
-        <button onclick="toggleTheme()" title="สลับโหมดสว่าง / โหมดมืด"
+        <button onclick="toggleTheme()" type="button" title="สลับโหมดสว่าง / โหมดมืด"
           class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
           <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
@@ -306,7 +312,211 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 2: REFERRAL SYSTEM (ชวนเพื่อนสมัคร Pro รับฟรี +30 วัน)          -->
+    <!-- TAB 2: BILL SPLIT CARD + PROMPTPAY QR (1080×1350)                   -->
+    <!-- =================================================================== -->
+    <section id="pane-split" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Controls (7 Cols) -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- Quick Pick from Synced Expenses -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="receipt" class="w-4 h-4 text-emerald-600"></i>
+                <span>เลือกจากรายการรายจ่ายล่าสุด (1 แตะกรอกอัตโนมัติ)</span>
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">ดึงจากแอปหลักหรือเซิร์ฟเวอร์จริง หรือพิมพ์ชื่อบิลและยอดรวมเองด้านล่าง</p>
+            </div>
+            <span id="split-quick-source-badge" class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">พร้อมใช้งาน</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="split-quick-select" onchange="pickQuickExpenseById(this.value)" aria-label="เลือกรายการรายจ่ายมาหารบิล"
+              class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:border-emerald-600">
+              <option value="">— เลือกรายการรายจ่ายที่ซิงก์มา หรือพิมพ์เองด้านล่าง —</option>
+            </select>
+            <button type="button" onclick="syncFromMainApp(false)"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold transition whitespace-nowrap">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>ดึงรายการล่าสุด</span>
+            </button>
+          </div>
+
+          <div id="split-quick-chips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Split Details & Math Controls -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="calculator" class="w-4 h-4 text-emerald-600"></i>
+              <span>ตั้งค่าการหารบิล</span>
+            </h3>
+            <span id="split-live-per-person-pill" class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 font-mono text-xs font-extrabold tabular-nums">
+              คนละ ฿300.00
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label for="split-title" class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">ชื่อบิล / ค่าใช้จ่าย</label>
+              <input id="split-title" type="text" maxlength="80" value="ค่าหมูกระทะกับเพื่อน" oninput="updateSplitFromInputs()"
+                placeholder="เช่น ค่าหมูกระทะ, ค่าห้องพักหัวหิน"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label for="split-date" class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">วันที่บนการ์ด</label>
+              <input id="split-date" type="text" maxlength="40" oninput="updateSplitFromInputs()"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-emerald-600" />
+            </div>
+
+            <div>
+              <label for="split-total" class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">ยอดรวมทั้งบิล (บาท)</label>
+              <input id="split-total" type="number" min="0.01" step="0.01" value="1200" oninput="updateSplitFromInputs()"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold tabular-nums focus:outline-none focus:border-emerald-600" />
+              <p id="split-total-error" class="hidden mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400">กรุณาระบุยอดรวมมากกว่า 0 บาท</p>
+            </div>
+
+            <div>
+              <label for="split-people" class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">จำนวนคนหาร (2–30 คน)</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="stepSplitPeople(-1)" aria-label="ลดจำนวนคน"
+                  class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-base transition">−</button>
+                <input id="split-people" type="number" min="2" max="30" step="1" value="4" oninput="updateSplitFromInputs()"
+                  class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold text-center tabular-nums focus:outline-none focus:border-emerald-600" />
+                <button type="button" onclick="stepSplitPeople(1)" aria-label="เพิ่มจำนวนคน"
+                  class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-base transition">+</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-1.5">
+                <button type="button" onclick="setSplitPeople(2)" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-[11px] font-semibold transition">2 คน</button>
+                <button type="button" onclick="setSplitPeople(3)" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-[11px] font-semibold transition">3 คน</button>
+                <button type="button" onclick="setSplitPeople(4)" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-[11px] font-semibold transition">4 คน</button>
+                <button type="button" onclick="setSplitPeople(5)" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-[11px] font-semibold transition">5 คน</button>
+                <button type="button" onclick="setSplitPeople(6)" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-[11px] font-semibold transition">6 คน</button>
+                <button type="button" onclick="setSplitPeople(8)" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-[11px] font-semibold transition">8 คน</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Custom Per-Person Override & Payee Note -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="split-custom-per-person" class="font-semibold text-slate-600 dark:text-slate-300">กำหนดยอดต่อคนเอง (ไม่บังคับ)</label>
+                <button type="button" id="btn-clear-custom-split" onclick="clearCustomPerPerson()" class="hidden text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline">กลับไปหารเท่ากัน</button>
+              </div>
+              <input id="split-custom-per-person" type="number" min="0.01" step="0.01" value="" oninput="updateSplitFromInputs()"
+                placeholder="ปล่อยว่าง = หารเท่ากันอัตโนมัติ"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono tabular-nums focus:outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label for="split-payee-note" class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">ชื่อผู้รับโอน / โน้ตบนการ์ด</label>
+              <input id="split-payee-note" type="text" maxlength="80" value="โอนมาที่บัญชีพร้อมเพย์ด้านล่างได้เลย" oninput="updateSplitFromInputs()"
+                placeholder="เช่น ค่าหมูกระทะ โอนมาที่บอล"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-emerald-600" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PromptPay Target Setup (Local Storage Only — Zero Hardcoded Number) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="qr-code" class="w-4 h-4 text-emerald-600"></i>
+              <span>พร้อมเพย์รับโอนเงินของคุณ (สแกนโอนคืนได้จริงทุกธนาคาร)</span>
+            </h3>
+            <button type="button" onclick="clearSplitPromptPay()" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition">ล้างเบอร์ที่จำไว้</button>
+          </div>
+
+          <div class="space-y-2">
+            <label for="split-promptpay" class="block font-semibold text-slate-600 dark:text-slate-300">เบอร์มือถือพร้อมเพย์ (10 หลัก) หรือเลขบัตรประชาชน (13 หลัก)</label>
+            <input id="split-promptpay" type="text" inputmode="numeric" autocomplete="off" maxlength="17" value="" oninput="updateSplitFromInputs()"
+              placeholder="กรอกเบอร์มือถือ 10 หลัก หรือเลขบัตรประชาชน 13 หลักของคุณ"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold tracking-wider focus:outline-none focus:border-emerald-600" />
+            <div id="split-pp-status" class="p-3 rounded-xl border text-[11px] font-semibold leading-relaxed"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <label class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 flex items-start gap-2.5 cursor-pointer">
+              <input id="split-mask-pp" type="checkbox" checked onchange="updateSplitFromInputs()" class="mt-0.5 w-4 h-4 rounded text-emerald-600" />
+              <div>
+                <div class="font-bold text-emerald-900 dark:text-emerald-200">บังบางหลักบนรูป (Privacy Mask)</div>
+                <div class="text-[11px] text-emerald-700/80 dark:text-emerald-300/80">แสดงเลขแบบปิดบางหลักบนการ์ด แต่ QR ยังสแกนโอนได้จริง</div>
+              </div>
+            </label>
+            <label class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-start gap-2.5 cursor-pointer">
+              <input id="split-show-ref" type="checkbox" checked onchange="updateSplitFromInputs()" class="mt-0.5 w-4 h-4 rounded text-amber-600" />
+              <div>
+                <div class="font-bold text-amber-900 dark:text-amber-200">แสดงโค้ดชวนเพื่อนมุมล่าง</div>
+                <div class="text-[11px] text-amber-700/80 dark:text-amber-300/80">แนบโค้ดรับ Pro +30 วันคู่ลายน้ำ @jamwaihai</div>
+              </div>
+            </label>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            🔒 หมายเลขพร้อมเพย์จะถูกบันทึกไว้เฉพาะในอุปกรณ์ของคุณ (<code class="font-mono">jamwaihai_split_promptpay_v1</code>) เพื่อความสะดวกครั้งถัดไป และไม่ถูกส่งไปเก็บที่เซิร์ฟเวอร์
+          </p>
+        </div>
+
+        <!-- Copyable Bill Split Summary Text -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-slate-900 dark:text-white">ข้อความสรุปหารบิลพร้อมส่งในกลุ่มแชต</div>
+            <button type="button" onclick="copySplitSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold transition shrink-0">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>คัดลอกข้อความสรุปหารบิล</span>
+            </button>
+          </div>
+          <pre id="split-summary-preview" class="whitespace-pre-wrap font-sans text-[11px] leading-relaxed p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"></pre>
+        </div>
+      </div>
+
+      <!-- Right Live Bill Split Card 4:5 Canvas Preview + Share Actions (5 Cols) -->
+      <div class="lg:col-span-5 flex flex-col items-center space-y-4 lg:sticky lg:top-24">
+        <div class="w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col items-center space-y-4">
+          <div class="w-full flex items-center justify-between">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              <span>Live Bill Split Card (พร้อมเพย์ QR)</span>
+            </div>
+            <span class="font-mono text-[11px] text-slate-400">1080 × 1350 px</span>
+          </div>
+
+          <!-- High-DPI Live Canvas (1080×1350) -->
+          <div class="split-frame relative rounded-[26px] overflow-hidden shadow-2xl ring-4 ring-emerald-900/10 dark:ring-white/10 bg-[#F6F7F5]">
+            <canvas id="split-canvas" width="1080" height="1350" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Primary Share & Save Actions -->
+          <div class="w-full space-y-2.5">
+            <button type="button" onclick="shareSplitCard()"
+              class="w-full min-h-[44px] py-3 px-4 rounded-2xl bg-[#115B42] hover:bg-[#0B4532] text-white text-xs sm:text-sm font-extrabold shadow-md flex items-center justify-center gap-2 transition active:scale-[0.98]">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span>แชร์ผ่านอุปกรณ์ / LINE</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="downloadSplitPng()"
+                class="min-h-[44px] py-2.5 px-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>บันทึกรูป PNG</span>
+              </button>
+              <button type="button" onclick="copySplitSummary()"
+                class="min-h-[44px] py-2.5 px-3 rounded-2xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>คัดลอกข้อความสรุป</span>
+              </button>
+            </div>
+          </div>
+          <p class="text-[11px] text-center text-slate-400 leading-relaxed">
+            รองรับ LINE ShareTargetPicker, แชร์รูปผ่านอุปกรณ์ (Web Share) และแตะค้างเพื่อบันทึกใน iOS / LINE WebView
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: REFERRAL SYSTEM (ชวนเพื่อนสมัคร Pro รับฟรี +30 วัน)          -->
     <!-- =================================================================== -->
     <section id="pane-referral" class="hidden space-y-6">
 
@@ -524,8 +734,9 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
       <div class="flex flex-wrap items-center gap-3">
         <span>จำไว้ให้ AI (<span class="font-mono">@jamwaihai</span>)</span>
-        <a href="index.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 font-medium">← กลับแอปหลัก</a>
-        <a href="../web/trust.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 font-medium">นโยบาย PDPA &amp; ความปลอดภัย</a>
+        <a href="index.html" class="hover:text-emerald-700 dark:hover:text-emerald-400 font-medium">← แอปหลัก</a>
+        <a href="../../index.html" class="hover:text-emerald-700 dark:hover:text-emerald-400 font-medium">หน้าแรก Landing</a>
+        <a href="../web/trust.html" class="hover:text-emerald-700 dark:hover:text-emerald-400 font-medium">PDPA &amp; คู่มือ</a>
       </div>
       <div class="flex items-center gap-3">
         <button id="btn-toggle-dev-mode" onclick="toggleDevMode()" type="button"
@@ -542,7 +753,7 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-sm font-bold text-slate-900 dark:text-white">ตั้งชื่อโค้ดชวนเพื่อนของคุณ</h3>
-        <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 space-y-3 text-xs">
         <p class="text-slate-500 dark:text-slate-400">ตั้งชื่อโค้ดจำง่ายๆ (ตัวอักษรภาษาอังกฤษหรือตัวเลข 4–12 ตัว) เพื่อแปะลง IG Story หรือหน้าโปรไฟล์</p>
@@ -550,8 +761,8 @@
           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold uppercase text-center text-base tracking-wider" />
       </div>
       <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
-        <button onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-700 text-xs font-semibold">ยกเลิก</button>
-        <button onclick="saveCustomRefCode()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">บันทึกโค้ด</button>
+        <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-700 text-xs font-semibold">ยกเลิก</button>
+        <button type="button" onclick="saveCustomRefCode()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">บันทึกโค้ด</button>
       </div>
     </div>
   </div>
@@ -560,13 +771,13 @@
   <div id="story-save-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xs w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="text-xs font-bold text-slate-900 dark:text-white">บันทึกภาพลงเครื่อง (LINE / iOS)</h3>
-        <button onclick="closeStorySaveModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <h3 id="story-save-modal-title" class="text-xs font-bold text-slate-900 dark:text-white">บันทึกภาพลงเครื่อง (LINE / iOS)</h3>
+        <button type="button" onclick="closeStorySaveModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-4 space-y-3 text-center">
         <p class="text-[11px] text-slate-500 dark:text-slate-400">หากเปิดใน LINE หรือ iOS และไฟล์ไม่ดาวน์โหลดอัตโนมัติ ให้ <strong>แตะค้างที่รูปด้านล่าง</strong> แล้วเลือก "บันทึกลงรูปภาพ"</p>
-        <img id="story-save-preview-img" alt="Jamwaihai Weekly Story Preview" class="w-44 mx-auto rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700" />
-        <button onclick="closeStorySaveModal()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">ปิดหน้าต่าง</button>
+        <img id="story-save-preview-img" alt="Jamwaihai Share Card Preview" class="w-52 mx-auto rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700" />
+        <button type="button" onclick="closeStorySaveModal()" class="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">ปิดหน้าต่าง</button>
       </div>
     </div>
   </div>
@@ -847,6 +1058,25 @@ export async function POST(req: NextRequest) {
 }`,
     };
 
+    const SPLIT_PROMPTPAY_KEY = 'jamwaihai_split_promptpay_v1';
+    let activePreviewBlobUrl = null;
+    let liffReady = false;
+    let splitQuickExpenses = [];
+    let splitQuickSourceLabel = 'ตัวอย่างยอดหาร';
+
+    function formatThaiDateToday() {
+      try {
+        return new Date().toLocaleDateString('th-TH', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          timeZone: 'Asia/Bangkok',
+        });
+      } catch (_e) {
+        return '28 ธ.ค. 2569';
+      }
+    }
+
     let state = {
       activeTab: 'story',
       activeDevTab: 'sql',
@@ -868,6 +1098,17 @@ export async function POST(req: NextRequest) {
           { name: 'ช้อปปิ้งออนไลน์', amount: 490, color: '#F59E0B' },
           { name: 'บิล / สมาชิกแอป', amount: 330, color: '#A855F7' },
         ],
+      },
+      split: {
+        title: 'ค่าหมูกระทะกับเพื่อน',
+        date: formatThaiDateToday(),
+        total: 1200,
+        people: 4,
+        customPerPerson: '',
+        payeeNote: 'โอนมาที่บัญชีพร้อมเพย์ด้านล่างได้เลย',
+        promptpay: '',
+        maskPromptPay: true,
+        showRefOnCard: true,
       },
       referral: {
         code: 'JAM-K9P2X',
@@ -1381,51 +1622,881 @@ export async function POST(req: NextRequest) {
       updateStoryFromInputs();
     }
 
-    function downloadStoryPng() {
-      const canvas = document.getElementById('story-canvas');
-      if (!canvas) return;
-      const dataUrl = canvas.toDataURL('image/png');
-      const a = document.createElement('a');
-      a.download = `jamwaihai-story-${state.template}-${Date.now()}.png`;
-      a.href = dataUrl;
-      a.click();
+    function revokePreviewBlobUrl() {
+      if (activePreviewBlobUrl) {
+        try { URL.revokeObjectURL(activePreviewBlobUrl); } catch (_e) {}
+        activePreviewBlobUrl = null;
+      }
+    }
 
-      // Provide iOS / LINE WebView long-press save fallback modal alongside <a download>
+    function openImageSaveModal(srcUrl, titleText, isBlobUrl = false) {
       const previewImg = document.getElementById('story-save-preview-img');
       const modal = document.getElementById('story-save-modal');
+      const titleEl = document.getElementById('story-save-modal-title');
+      if (titleEl && titleText) titleEl.textContent = titleText;
       if (previewImg && modal) {
-        previewImg.src = dataUrl;
+        revokePreviewBlobUrl();
+        if (isBlobUrl) activePreviewBlobUrl = srcUrl;
+        previewImg.src = srcUrl;
         modal.classList.remove('hidden');
         if (window.lucide) lucide.createIcons();
       }
-      showToast('สร้างภาพ IG Story 1080×1920 PNG เรียบร้อย พร้อมดาวน์โหลดหรือแตะค้างเพื่อบันทึก!', 'success');
     }
 
     function closeStorySaveModal() {
-      document.getElementById('story-save-modal')?.classList.add('hidden');
+      const modal = document.getElementById('story-save-modal');
+      if (modal) modal.classList.add('hidden');
+      const previewImg = document.getElementById('story-save-preview-img');
+      if (previewImg) previewImg.removeAttribute('src');
+      revokePreviewBlobUrl();
+    }
+
+    function canvasToPngBlob(canvas) {
+      return new Promise((resolve) => {
+        if (!canvas || typeof canvas.toBlob !== 'function') {
+          resolve(null);
+          return;
+        }
+        try {
+          canvas.toBlob((blob) => resolve(blob || null), 'image/png');
+        } catch (_e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function exportCanvasAsPng(canvas, filename, modalTitle, toastMsg) {
+      if (!canvas) return;
+      const blob = await canvasToPngBlob(canvas);
+      if (blob) {
+        const dlUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.download = filename;
+        a.href = dlUrl;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => { try { URL.revokeObjectURL(dlUrl); } catch (_e) {} }, 1500);
+
+        const previewUrl = URL.createObjectURL(blob);
+        openImageSaveModal(previewUrl, modalTitle, true);
+      } else {
+        const dataUrl = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.download = filename;
+        a.href = dataUrl;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        openImageSaveModal(dataUrl, modalTitle, false);
+      }
+      showToast(toastMsg, 'success');
+    }
+
+    async function downloadStoryPng() {
+      const canvas = document.getElementById('story-canvas');
+      await exportCanvasAsPng(
+        canvas,
+        `jamwaihai-story-${state.template}-${Date.now()}.png`,
+        'บันทึกภาพ IG Story (LINE / iOS)',
+        'สร้างภาพ IG Story 1080×1920 PNG เรียบร้อย พร้อมดาวน์โหลดหรือแตะค้างเพื่อบันทึก!'
+      );
     }
 
     async function shareStoryNative() {
       const canvas = document.getElementById('story-canvas');
       try {
         if (navigator.canShare && navigator.share) {
-          const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-          const file = new File([blob], 'jamwaihai-weekly-story.png', { type: 'image/png' });
-          if (navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              title: 'Weekly Cashflow Recap — @jamwaihai',
-              text: document.getElementById('story-caption-preview').textContent,
-              files: [file],
-            });
-            return;
+          const blob = await canvasToPngBlob(canvas);
+          if (blob) {
+            const file = new File([blob], 'jamwaihai-weekly-story.png', { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                title: 'Weekly Cashflow Recap — @jamwaihai',
+                text: document.getElementById('story-caption-preview').textContent,
+                files: [file],
+              });
+              return;
+            }
           }
         }
-      } catch (_e) {}
-      downloadStoryPng();
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      await downloadStoryPng();
     }
 
     function copyStoryCaption() {
       copyToClipboard(document.getElementById('story-caption-preview').textContent, 'คัดลอกแคปชันพร้อมโค้ดชวนเพื่อนแล้ว');
+    }
+
+    // =========================================================================
+    // 3B. BILL SPLIT CARD + EMVCo PROMPTPAY QR ENGINE (#split)
+    // =========================================================================
+    function normalizePromptPayDigits(raw) {
+      let digits = String(raw || '').replace(/\D+/g, '');
+      if (digits.startsWith('66') && digits.length === 11) {
+        digits = '0' + digits.slice(2);
+      }
+      return digits;
+    }
+
+    function isValidPromptPayDigits(digits) {
+      return /^0\d{9}$/.test(digits) || /^\d{13}$/.test(digits);
+    }
+
+    function formatPromptPayDisplay(raw, masked = true) {
+      const d = normalizePromptPayDigits(raw);
+      if (/^0\d{9}$/.test(d)) {
+        if (masked) return `${d.slice(0, 2)}X-XXX-${d.slice(6)}`;
+        return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+      }
+      if (/^\d{13}$/.test(d)) {
+        if (masked) return `X-XXXX-XXXXX-${d.slice(10, 12)}-${d.slice(12)}`;
+        return `${d.slice(0, 1)}-${d.slice(1, 5)}-${d.slice(5, 10)}-${d.slice(10, 12)}-${d.slice(12)}`;
+      }
+      return '';
+    }
+
+    function emvTlv(tag, val) {
+      const s = String(val || '');
+      return `${tag}${String(s.length).padStart(2, '0')}${s}`;
+    }
+
+    function crc16CcittFalse(payload) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= (payload.charCodeAt(i) & 0xFF) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? (((crc << 1) ^ 0x1021) & 0xFFFF) : ((crc << 1) & 0xFFFF);
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function buildPromptPayPayloadFallback(target, amount) {
+      const digits = normalizePromptPayDigits(target);
+      if (!isValidPromptPayDigits(digits)) return '';
+      const isPhone = digits.length === 10;
+      const formattedTarget = isPhone ? `0066${digits.slice(1)}` : digits;
+      const subTag = isPhone ? '01' : '02';
+      const merchantInfo = emvTlv('00', 'A000000677010111') + emvTlv(subTag, formattedTarget);
+      const amtNum = Number(amount);
+      const hasAmount = Number.isFinite(amtNum) && amtNum > 0;
+
+      let body =
+        emvTlv('00', '01') +
+        emvTlv('01', hasAmount ? '12' : '11') +
+        emvTlv('29', merchantInfo) +
+        emvTlv('58', 'TH') +
+        emvTlv('53', '764');
+
+      if (hasAmount) {
+        body += emvTlv('54', amtNum.toFixed(2));
+      }
+      body += '6304';
+      return body + crc16CcittFalse(body);
+    }
+
+    function getPromptPayPayload(target, amount) {
+      const digits = normalizePromptPayDigits(target);
+      if (!isValidPromptPayDigits(digits)) return '';
+      if (RT && typeof RT.buildPromptPayPayload === 'function') {
+        try {
+          const built = RT.buildPromptPayPayload(digits, amount);
+          if (typeof built === 'string' && built.length >= 40) return built;
+        } catch (_e) {}
+      }
+      return buildPromptPayPayloadFallback(digits, amount);
+    }
+
+    function formatThb(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n < 0) return '0.00';
+      return n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function computeSplitMetrics() {
+      const sp = state.split;
+      const total = Number(sp.total);
+      const totalValid = Number.isFinite(total) && total > 0;
+      const people = Math.min(30, Math.max(2, Math.floor(Number(sp.people) || 2)));
+      const equalPerPerson = totalValid ? Math.round((total / people) * 100) / 100 : 0;
+      const rawCustom = String(sp.customPerPerson ?? '').trim();
+      const customNum = rawCustom !== '' ? Number(rawCustom) : NaN;
+      const isCustom = rawCustom !== '' && Number.isFinite(customNum) && customNum > 0;
+      const perPerson = isCustom ? Math.round(customNum * 100) / 100 : equalPerPerson;
+      const ppDigits = normalizePromptPayDigits(sp.promptpay);
+      const ppEmpty = ppDigits.length === 0;
+      const ppValid = isValidPromptPayDigits(ppDigits);
+      const payload = (ppValid && perPerson > 0) ? getPromptPayPayload(ppDigits, perPerson) : '';
+      return {
+        total: totalValid ? total : 0,
+        totalValid,
+        people,
+        equalPerPerson,
+        isCustom,
+        perPerson,
+        ppDigits,
+        ppEmpty,
+        ppValid,
+        ppDisplay: ppValid ? formatPromptPayDisplay(ppDigits, sp.maskPromptPay) : '',
+        payload,
+      };
+    }
+
+    function collectLocalQuickExpenses() {
+      const items = [];
+      const seen = new Set();
+      const pushItem = (id, title, amount, meta) => {
+        const cleanTitle = String(title || '').trim();
+        const amt = Math.round((Number(amount) || 0) * 100) / 100;
+        if (!cleanTitle || amt <= 0) return;
+        const key = `${cleanTitle.toLowerCase()}__${amt}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        items.push({ id, title: cleanTitle, amount: amt, meta: meta || '' });
+      };
+
+      try {
+        const mainRaw = localStorage.getItem((CFG.STORAGE_KEYS && CFG.STORAGE_KEYS.MAIN_APP) || 'jamwaihai_v3');
+        if (mainRaw) {
+          const parsed = JSON.parse(mainRaw);
+          const txs = Array.isArray(parsed?.txs) ? parsed.txs : [];
+          txs
+            .filter(t => t && !t.tr && (t.type === 'out' || t.type === 'expense') && Number(t.amt) > 0)
+            .slice(0, 15)
+            .forEach((t, idx) => {
+              const title = t.title || t.note || t.merchant || t.cat || 'รายจ่าย';
+              pushItem(`main_${t.id || idx}`, title, t.amt, t.cat || 'แอปหลัก');
+            });
+        }
+      } catch (_e) {}
+
+      try {
+        const liffRaw = localStorage.getItem((CFG.STORAGE_KEYS && CFG.STORAGE_KEYS.LIFF_FULL) || 'jamwaihai_customer_liff_v2');
+        if (liffRaw) {
+          const parsed = JSON.parse(liffRaw);
+          const txs = Array.isArray(parsed?.transactions) ? parsed.transactions : [];
+          txs
+            .filter(t => t && t.type === 'expense' && (Number(t.amount) > 0 || Number(t.amount_satang) > 0))
+            .slice(0, 15)
+            .forEach((t, idx) => {
+              const amt = Number(t.amount) > 0 ? Number(t.amount) : (Number(t.amount_satang) || 0) / 100;
+              const title = t.merchant || t.title || t.note || t.sub_category || 'รายจ่าย';
+              pushItem(`liff_${t.id || idx}`, title, amt, t.sub_category || 'LIFF');
+            });
+        }
+      } catch (_e) {}
+
+      if (items.length === 0) {
+        try {
+          const snap = (RT && typeof RT.readSharedSnapshot === 'function')
+            ? RT.readSharedSnapshot()
+            : readFallbackSharedSnapshot();
+          const cats = Array.isArray(snap?.expenseByCategory) ? snap.expenseByCategory : [];
+          cats
+            .filter(c => Number(c?.amount) > 0)
+            .slice(0, 8)
+            .forEach((c, idx) => {
+              pushItem(`snap_${idx}`, `ยอดหมวด ${c.name || 'รายจ่าย'}`, c.amount, `${c.count || 1} รายการ`);
+            });
+        } catch (_e) {}
+      }
+
+      return items;
+    }
+
+    function loadSplitQuickExpenses(liveTxItems = null) {
+      if (Array.isArray(liveTxItems) && liveTxItems.length > 0) {
+        splitQuickExpenses = liveTxItems
+          .filter(t => t && t.tx_type === 'expense' && Number(t.amount) > 0)
+          .slice(0, 20)
+          .map((t, idx) => ({
+            id: `live_${t.id || idx}`,
+            title: String(t.merchant_or_party || t.expense_category || 'รายจ่ายล่าสุด').trim(),
+            amount: Math.round(Number(t.amount) * 100) / 100,
+            meta: t.expense_category || 'Live API',
+          }));
+        splitQuickSourceLabel = `ซิงก์จาก Live API (${splitQuickExpenses.length} รายการ)`;
+      } else {
+        const localItems = collectLocalQuickExpenses();
+        if (localItems.length > 0) {
+          splitQuickExpenses = localItems;
+          splitQuickSourceLabel = `ซิงก์จากแอปหลัก (${localItems.length} รายการ)`;
+        } else {
+          splitQuickExpenses = [
+            { id: 'preset_1', title: 'ค่าหมูกระทะกับเพื่อน', amount: 1200, meta: 'ตัวอย่าง' },
+            { id: 'preset_2', title: 'ค่ากาแฟและขนมออฟฟิศ', amount: 480, meta: 'ตัวอย่าง' },
+            { id: 'preset_3', title: 'ค่าน้ำมันทริปต่างจังหวัด', amount: 2400, meta: 'ตัวอย่าง' },
+          ];
+          splitQuickSourceLabel = 'ตัวอย่างยอดหาร (กดซิงก์เพื่อดึงจากแอปหลัก)';
+        }
+      }
+      renderSplitQuickPick();
+    }
+
+    function renderSplitQuickPick() {
+      const sel = document.getElementById('split-quick-select');
+      const chips = document.getElementById('split-quick-chips');
+      const badge = document.getElementById('split-quick-source-badge');
+      if (badge) badge.textContent = splitQuickSourceLabel;
+
+      if (sel) {
+        sel.innerHTML = '<option value="">— เลือกรายการรายจ่ายที่ซิงก์มา หรือพิมพ์เองด้านล่าง —</option>' +
+          splitQuickExpenses.map(item =>
+            `<option value="${escapeAttr(item.id)}">${escapeHtml(item.title)} — ฿${formatThb(item.amount)}${item.meta ? ` (${escapeHtml(item.meta)})` : ''}</option>`
+          ).join('');
+      }
+
+      if (chips) {
+        chips.innerHTML = splitQuickExpenses.slice(0, 6).map(item => `
+          <button type="button" data-quick-expense-id="${escapeAttr(item.id)}"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 border border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-500/40 text-xs transition">
+            <span class="font-semibold text-slate-800 dark:text-slate-100 max-w-[160px] truncate">${escapeHtml(item.title)}</span>
+            <span class="font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">฿${formatThb(item.amount)}</span>
+          </button>`).join('');
+      }
+    }
+
+    function pickQuickExpenseById(id) {
+      if (!id) return;
+      const item = splitQuickExpenses.find(x => x.id === id);
+      if (!item) return;
+      state.split.title = item.title;
+      state.split.total = item.amount;
+      state.split.customPerPerson = '';
+      const titleEl = document.getElementById('split-title');
+      const totalEl = document.getElementById('split-total');
+      const customEl = document.getElementById('split-custom-per-person');
+      if (titleEl) titleEl.value = item.title;
+      if (totalEl) totalEl.value = String(item.amount);
+      if (customEl) customEl.value = '';
+      updateSplitUIAndCanvas();
+      saveState();
+      showToast(`ดึงรายการ "${item.title}" (฿${formatThb(item.amount)}) มาหารบิลแล้ว`, 'success');
+    }
+
+    function stepSplitPeople(delta) {
+      const next = Math.min(30, Math.max(2, (Math.floor(Number(state.split.people) || 2)) + delta));
+      setSplitPeople(next);
+    }
+
+    function setSplitPeople(n) {
+      const clamped = Math.min(30, Math.max(2, Math.floor(Number(n) || 2)));
+      state.split.people = clamped;
+      const el = document.getElementById('split-people');
+      if (el) el.value = String(clamped);
+      updateSplitUIAndCanvas();
+      saveState();
+    }
+
+    function clearCustomPerPerson() {
+      state.split.customPerPerson = '';
+      const el = document.getElementById('split-custom-per-person');
+      if (el) el.value = '';
+      updateSplitUIAndCanvas();
+      saveState();
+    }
+
+    function saveSplitPromptPayLocal(raw) {
+      const clean = String(raw || '').trim();
+      try {
+        if (!clean) {
+          localStorage.removeItem(SPLIT_PROMPTPAY_KEY);
+        } else if (RT && typeof RT.safeSaveStorage === 'function') {
+          RT.safeSaveStorage(SPLIT_PROMPTPAY_KEY, clean);
+        } else {
+          localStorage.setItem(SPLIT_PROMPTPAY_KEY, clean);
+        }
+      } catch (_e) {}
+    }
+
+    function clearSplitPromptPay() {
+      state.split.promptpay = '';
+      const el = document.getElementById('split-promptpay');
+      if (el) el.value = '';
+      saveSplitPromptPayLocal('');
+      updateSplitUIAndCanvas();
+      showToast('ล้างหมายเลขพร้อมเพย์ที่จำไว้ในเครื่องเรียบร้อย', 'info');
+    }
+
+    function updateSplitFromInputs() {
+      const titleEl = document.getElementById('split-title');
+      const dateEl = document.getElementById('split-date');
+      const totalEl = document.getElementById('split-total');
+      const peopleEl = document.getElementById('split-people');
+      const customEl = document.getElementById('split-custom-per-person');
+      const payeeEl = document.getElementById('split-payee-note');
+      const ppEl = document.getElementById('split-promptpay');
+      const maskEl = document.getElementById('split-mask-pp');
+      const refEl = document.getElementById('split-show-ref');
+
+      state.split.title = titleEl ? titleEl.value : state.split.title;
+      state.split.date = dateEl ? dateEl.value : state.split.date;
+
+      const rawTotal = totalEl ? Number(totalEl.value) : state.split.total;
+      state.split.total = Number.isFinite(rawTotal) ? rawTotal : 0;
+
+      if (peopleEl && peopleEl.value !== '') {
+        const parsedPeople = Math.floor(Number(peopleEl.value));
+        if (Number.isFinite(parsedPeople)) {
+          const clamped = Math.min(30, Math.max(2, parsedPeople));
+          state.split.people = clamped;
+          if (parsedPeople > 30) peopleEl.value = '30';
+          if (parsedPeople < 2 && peopleEl.value.length >= 1 && parsedPeople <= 0) peopleEl.value = '2';
+        }
+      }
+
+      state.split.customPerPerson = customEl ? customEl.value.trim() : '';
+      state.split.payeeNote = payeeEl ? payeeEl.value : '';
+      state.split.promptpay = ppEl ? ppEl.value.trim() : '';
+      state.split.maskPromptPay = maskEl ? maskEl.checked : true;
+      state.split.showRefOnCard = refEl ? refEl.checked : true;
+
+      saveSplitPromptPayLocal(state.split.promptpay);
+      updateSplitUIAndCanvas();
+      saveState();
+    }
+
+    function buildSplitSummaryText() {
+      const sp = state.split;
+      const m = computeSplitMetrics();
+      const lines = [
+        `🧾 หารบิล: ${(sp.title || 'รายการค่าใช้จ่าย').trim()}`,
+        `📅 วันที่: ${(sp.date || formatThaiDateToday()).trim()}`,
+        `💰 ยอดรวม: ฿${formatThb(m.total)} (หาร ${m.people} คน)`,
+        `👉 ยอดที่ต้องโอนคนละ: ฿${formatThb(m.perPerson)}${m.isCustom ? ' (กำหนดเอง)' : ''}`,
+      ];
+      if ((sp.payeeNote || '').trim()) {
+        lines.push(`👤 ผู้รับโอน: ${sp.payeeNote.trim()}`);
+      }
+      if (m.ppValid) {
+        lines.push(`📲 พร้อมเพย์: ${m.ppDisplay}`);
+      } else {
+        lines.push('📲 พร้อมเพย์: (ยังไม่ได้ระบุเบอร์พร้อมเพย์)');
+      }
+      lines.push('✨ สร้างการ์ดหารบิลด้วย จำไว้ให้ AI (@jamwaihai)');
+      return lines.join('\n');
+    }
+
+    function updateSplitUIAndCanvas() {
+      const m = computeSplitMetrics();
+      const errEl = document.getElementById('split-total-error');
+      if (errEl) errEl.classList.toggle('hidden', m.totalValid);
+
+      const pill = document.getElementById('split-live-per-person-pill');
+      if (pill) {
+        pill.textContent = m.perPerson > 0
+          ? `คนละ ฿${formatThb(m.perPerson)}${m.isCustom ? ' (กำหนดเอง)' : ''}`
+          : 'ระบุยอดรวม > 0 ฿';
+      }
+
+      const clearCustomBtn = document.getElementById('btn-clear-custom-split');
+      if (clearCustomBtn) clearCustomBtn.classList.toggle('hidden', !m.isCustom);
+
+      const ppStatus = document.getElementById('split-pp-status');
+      if (ppStatus) {
+        if (m.ppEmpty) {
+          ppStatus.className = 'p-3 rounded-xl border text-[11px] font-semibold leading-relaxed bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-200';
+          ppStatus.textContent = 'ใส่เบอร์พร้อมเพย์ของคุณเพื่อให้เพื่อนสแกนโอนคืนได้ทันที';
+        } else if (m.ppValid) {
+          ppStatus.className = 'p-3 rounded-xl border text-[11px] font-semibold leading-relaxed bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200';
+          ppStatus.textContent = `✓ พร้อมเพย์พร้อมสแกน (EMVCo CRC16 · ${m.ppDigits.length === 10 ? 'เบอร์มือถือ 10 หลัก' : 'เลขประจำตัว 13 หลัก'}${m.perPerson > 0 ? ` · ล็อกยอด ฿${formatThb(m.perPerson)}` : ''})`;
+        } else {
+          ppStatus.className = 'p-3 rounded-xl border text-[11px] font-semibold leading-relaxed bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300';
+          ppStatus.textContent = 'กรุณากรอกเบอร์มือถือไทย 10 หลัก (ขึ้นต้นด้วย 0) หรือเลขบัตรประชาชน 13 หลักให้ครบถ้วน';
+        }
+      }
+
+      const summaryEl = document.getElementById('split-summary-preview');
+      if (summaryEl) summaryEl.textContent = buildSplitSummaryText();
+
+      renderSplitCanvas();
+    }
+
+    function drawQrOnCanvas(ctx, payload, x, y, boxSize) {
+      if (!window.qrcode || !payload) return false;
+      try {
+        const qr = qrcode(0, 'M');
+        qr.addData(payload);
+        qr.make();
+        const count = qr.getModuleCount();
+        const quietModules = 4;
+        const totalModules = count + quietModules * 2;
+        const cell = boxSize / totalModules;
+
+        // Crisp pure-white quiet zone
+        drawRoundRect(ctx, x, y, boxSize, boxSize, 24);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#D6E4DD';
+        ctx.stroke();
+
+        // Crisp black QR modules
+        ctx.fillStyle = '#0B1F17';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              const mx = x + (c + quietModules) * cell;
+              const my = y + (r + quietModules) * cell;
+              ctx.fillRect(Math.floor(mx), Math.floor(my), Math.ceil(cell), Math.ceil(cell));
+            }
+          }
+        }
+        return true;
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    function renderSplitCanvas() {
+      const canvas = document.getElementById('split-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = 1080, H = 1350;
+      const sp = state.split;
+      const m = computeSplitMetrics();
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.textBaseline = 'alphabetic';
+
+      // Warm Cream Base Surface (#F6F7F5)
+      ctx.fillStyle = '#F6F7F5';
+      ctx.fillRect(0, 0, W, H);
+
+      // Emerald Header Band (#115B42 -> #0B4532)
+      const headerH = 328;
+      const hdrGrad = ctx.createLinearGradient(0, 0, W, headerH);
+      hdrGrad.addColorStop(0, '#115B42');
+      hdrGrad.addColorStop(1, '#0B4532');
+      ctx.fillStyle = hdrGrad;
+      ctx.fillRect(0, 0, W, headerH);
+
+      // Subtle decorative emerald/gold arcs in header
+      ctx.fillStyle = 'rgba(198, 140, 58, 0.14)';
+      ctx.beginPath();
+      ctx.arc(980, 60, 210, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.beginPath();
+      ctx.arc(100, 290, 170, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gold accent hairline
+      ctx.fillStyle = '#C68C3A';
+      ctx.fillRect(0, headerH - 6, W, 6);
+
+      // Header top pill row
+      drawRoundRect(ctx, 64, 52, 340, 52, 26);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.fill();
+      ctx.fillStyle = '#E9F3EE';
+      ctx.font = '700 24px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText('จำไว้ให้ AI • BILL SPLIT', 92, 86);
+
+      // Date pill on top right
+      const dateStr = (sp.date || formatThaiDateToday()).trim();
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#FDE6C4';
+      ctx.font = '600 25px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(dateStr, W - 64, 86);
+      ctx.textAlign = 'left';
+
+      // Bill Title in Header
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 52px "Noto Sans Thai", Inter, sans-serif';
+      const billTitle = (sp.title || 'หารค่าใช้จ่าย').trim();
+      const titleLines = wrapTextLines(ctx, billTitle, W - 128, 2);
+      titleLines.forEach((ln, idx) => {
+        ctx.fillText(ln, 64, 174 + idx * 62);
+      });
+
+      // Elevated White Receipt Card
+      const cardX = 56, cardY = 266, cardW = W - 112, cardH = 978;
+      ctx.save();
+      ctx.shadowColor = 'rgba(11, 69, 50, 0.12)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 12;
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 38);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.restore();
+
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 38);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#E2E9E4';
+      ctx.stroke();
+
+      // Hero Per-Person Amount Section
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#5B7065';
+      ctx.font = '700 27px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(m.isCustom ? 'ยอดที่ต้องโอนต่อคน (กำหนดเอง)' : 'ยอดที่ต้องโอนคนละ', W / 2, cardY + 72);
+
+      // Bold Tabular Numeral Hero Amount
+      const heroAmtStr = m.perPerson > 0 ? `฿${formatThb(m.perPerson)}` : '฿0.00';
+      ctx.fillStyle = '#115B42';
+      ctx.font = '900 94px "JetBrains Mono", "Noto Sans Thai", monospace';
+      ctx.fillText(heroAmtStr, W / 2, cardY + 172);
+
+      // Gold accent bar under hero number
+      drawRoundRect(ctx, W / 2 - 90, cardY + 194, 180, 7, 4);
+      ctx.fillStyle = '#C68C3A';
+      ctx.fill();
+
+      // Summary Pills Row (Total & People Count)
+      const pillY = cardY + 230;
+      const boxGap = 20;
+      const boxW = (cardW - 88 - boxGap) / 2;
+
+      // Box 1: Total Bill
+      drawRoundRect(ctx, cardX + 44, pillY, boxW, 108, 22);
+      ctx.fillStyle = '#F6F7F5';
+      ctx.fill();
+      ctx.strokeStyle = '#E4EAE6';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#64746B';
+      ctx.font = '600 22px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText('ยอดรวมทั้งบิล', cardX + 70, pillY + 40);
+      ctx.fillStyle = '#102A20';
+      ctx.font = '800 34px "JetBrains Mono", "Noto Sans Thai", monospace';
+      ctx.fillText(`฿${formatThb(m.total)}`, cardX + 70, pillY + 86);
+
+      // Box 2: People Count
+      const box2X = cardX + 44 + boxW + boxGap;
+      drawRoundRect(ctx, box2X, pillY, boxW, 108, 22);
+      ctx.fillStyle = '#E9F3EE';
+      ctx.fill();
+      ctx.strokeStyle = '#C8DFD4';
+      ctx.stroke();
+
+      ctx.fillStyle = '#115B42';
+      ctx.font = '600 22px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText('จำนวนคนหาร', box2X + 26, pillY + 40);
+      ctx.fillStyle = '#0B4532';
+      ctx.font = '800 34px "JetBrains Mono", "Noto Sans Thai", monospace';
+      ctx.fillText(`${m.people} คน`, box2X + 26, pillY + 86);
+
+      // Dashed Ticket Divider with Circular Cutouts
+      const divY = cardY + 374;
+      ctx.strokeStyle = '#D5DFD9';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([12, 10]);
+      ctx.beginPath();
+      ctx.moveTo(cardX + 34, divY);
+      ctx.lineTo(cardX + cardW - 34, divY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Left & right ticket notches
+      ctx.fillStyle = '#F6F7F5';
+      ctx.beginPath(); ctx.arc(cardX, divY, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cardX + cardW, divY, 22, 0, Math.PI * 2); ctx.fill();
+
+      // PromptPay QR Header Pill
+      const qrBadgeY = divY + 32;
+      drawRoundRect(ctx, W / 2 - 190, qrBadgeY, 380, 52, 26);
+      ctx.fillStyle = '#113F67';
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 24px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText('PromptPay • สแกนโอนพร้อมเพย์', W / 2, qrBadgeY + 34);
+
+      // QR Code Area
+      const qrSize = 344;
+      const qrX = (W - qrSize) / 2;
+      const qrY = qrBadgeY + 72;
+
+      if (m.payload && drawQrOnCanvas(ctx, m.payload, qrX, qrY, qrSize)) {
+        // Payee Name / Note & PromptPay ID below QR
+        ctx.textAlign = 'center';
+        const payeeText = (sp.payeeNote || '').trim();
+        if (payeeText) {
+          ctx.fillStyle = '#102A20';
+          ctx.font = '700 30px "Noto Sans Thai", Inter, sans-serif';
+          const noteLines = wrapTextLines(ctx, payeeText, cardW - 110, 1);
+          ctx.fillText(noteLines[0] || payeeText, W / 2, qrY + qrSize + 48);
+        }
+
+        ctx.fillStyle = '#115B42';
+        ctx.font = '800 28px "JetBrains Mono", monospace';
+        ctx.fillText(`PromptPay: ${m.ppDisplay}`, W / 2, qrY + qrSize + (payeeText ? 92 : 58));
+
+        ctx.fillStyle = '#6B7D74';
+        ctx.font = '600 22px "Noto Sans Thai", Inter, sans-serif';
+        ctx.fillText('สแกนด้วยแอปธนาคารทุกธนาคาร • ระบุยอดอัตโนมัติ', W / 2, qrY + qrSize + (payeeText ? 132 : 98));
+      } else {
+        // Clean Empty/Invalid PromptPay Placeholder Box
+        drawRoundRect(ctx, cardX + 76, qrY + 10, cardW - 152, 324, 28);
+        ctx.fillStyle = '#FAF8F3';
+        ctx.fill();
+        ctx.strokeStyle = '#C68C3A';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([12, 10]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#C68C3A';
+        ctx.font = '800 34px "Noto Sans Thai", Inter, sans-serif';
+        ctx.fillText('ยังไม่ได้ระบุพร้อมเพย์', W / 2, qrY + 124);
+
+        ctx.fillStyle = '#4B5B53';
+        ctx.font = '600 27px "Noto Sans Thai", Inter, sans-serif';
+        const hintLines = wrapTextLines(
+          ctx,
+          'ใส่เบอร์พร้อมเพย์ของคุณเพื่อให้เพื่อนสแกนโอนคืนได้ทันที',
+          cardW - 220,
+          3
+        );
+        hintLines.forEach((ln, idx) => {
+          ctx.fillText(ln, W / 2, qrY + 186 + idx * 44);
+        });
+
+        const payeeText = (sp.payeeNote || '').trim();
+        if (payeeText) {
+          ctx.fillStyle = '#102A20';
+          ctx.font = '700 28px "Noto Sans Thai", Inter, sans-serif';
+          const noteLines = wrapTextLines(ctx, payeeText, cardW - 110, 1);
+          ctx.fillText(noteLines[0] || payeeText, W / 2, qrY + 392);
+        }
+      }
+
+      // Bottom Footer Watermark Strip
+      const footY = H - 46;
+      ctx.textAlign = 'left';
+      if (sp.showRefOnCard && state.referral.code) {
+        ctx.fillStyle = '#5B7065';
+        ctx.font = '700 22px "JetBrains Mono", "Noto Sans Thai", sans-serif';
+        ctx.fillText(`CODE: ${state.referral.code} (+30 วัน Pro)`, 64, footY);
+      } else {
+        ctx.fillStyle = '#5B7065';
+        ctx.font = '600 22px "Noto Sans Thai", Inter, sans-serif';
+        ctx.fillText('จดสลิป + หารบิลอัตโนมัติใน LINE', 64, footY);
+      }
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#115B42';
+      ctx.font = '900 30px "JetBrains Mono", "Noto Sans Thai", sans-serif';
+      ctx.fillText('@jamwaihai', W - 64, footY);
+      ctx.textAlign = 'left';
+    }
+
+    async function downloadSplitPng() {
+      const m = computeSplitMetrics();
+      if (!m.totalValid) {
+        showToast('กรุณาระบุยอดรวมมากกว่า 0 บาทก่อนบันทึกรูป', 'error');
+        return;
+      }
+      const canvas = document.getElementById('split-canvas');
+      await exportCanvasAsPng(
+        canvas,
+        `jamwaihai-bill-split-${Date.now()}.png`,
+        'บันทึกการ์ดหารบิลพร้อมเพย์ (LINE / iOS)',
+        'สร้างการ์ดหารบิล 1080×1350 PNG เรียบร้อย พร้อมดาวน์โหลดหรือแตะค้างเพื่อบันทึก!'
+      );
+    }
+
+    async function shareSplitCard() {
+      const m = computeSplitMetrics();
+      if (!m.totalValid) {
+        showToast('กรุณาระบุยอดรวมมากกว่า 0 บาทก่อนแชร์', 'error');
+        return;
+      }
+      const summaryText = buildSplitSummaryText();
+      const inLine = Boolean((RT && typeof RT.isLineClient === 'function' && RT.isLineClient()) || window.liff?.isInClient?.());
+
+      // 1) Inside LINE Client: prefer liff.shareTargetPicker when available
+      if (inLine && liffReady && window.liff && typeof window.liff.isApiAvailable === 'function' && window.liff.isApiAvailable('shareTargetPicker')) {
+        try {
+          const flexBubble = {
+            type: 'flex',
+            altText: `หารบิล ${(state.split.title || 'ค่าใช้จ่าย').trim()} คนละ ฿${formatThb(m.perPerson)}`,
+            contents: {
+              type: 'bubble',
+              header: {
+                type: 'box',
+                layout: 'vertical',
+                backgroundColor: '#115B42',
+                contents: [
+                  { type: 'text', text: 'จำไว้ให้ AI • หารบิลพร้อมเพย์', color: '#E9F3EE', size: 'xs', weight: 'bold' },
+                  { type: 'text', text: (state.split.title || 'หารค่าใช้จ่าย').trim(), color: '#FFFFFF', size: 'lg', weight: 'bold', wrap: true, margin: 'sm' },
+                ],
+              },
+              body: {
+                type: 'box',
+                layout: 'vertical',
+                spacing: 'sm',
+                contents: [
+                  { type: 'text', text: 'ยอดที่ต้องโอนคนละ', size: 'xs', color: '#64746B', align: 'center' },
+                  { type: 'text', text: `฿${formatThb(m.perPerson)}`, size: 'xxl', weight: 'bold', color: '#115B42', align: 'center' },
+                  { type: 'separator', margin: 'md' },
+                  { type: 'text', text: `ยอดรวม: ฿${formatThb(m.total)} (หาร ${m.people} คน)`, size: 'sm', color: '#334155', margin: 'md' },
+                  { type: 'text', text: m.ppValid ? `พร้อมเพย์: ${m.ppDisplay}` : 'พร้อมเพย์: ระบุในแชต', size: 'sm', color: '#115B42', weight: 'bold' },
+                  ...((state.split.payeeNote || '').trim()
+                    ? [{ type: 'text', text: `โน้ต: ${state.split.payeeNote.trim()}`, size: 'xs', color: '#64746B', wrap: true }]
+                    : []),
+                ],
+              },
+            },
+          };
+          const res = await window.liff.shareTargetPicker([flexBubble]);
+          if (res) {
+            showToast('ส่งการ์ดหารบิลผ่าน LINE เรียบร้อย!', 'success');
+            return;
+          }
+          return;
+        } catch (_liffErr) {
+          try {
+            const resText = await window.liff.shareTargetPicker([{ type: 'text', text: summaryText }]);
+            if (resText) {
+              showToast('ส่งสรุปหารบิลผ่าน LINE เรียบร้อย!', 'success');
+              return;
+            }
+          } catch (_liffTextErr) {}
+        }
+      }
+
+      // 2) Web Share API Level 2 with PNG file (Mobile Safari, Chrome Android, Desktop Share)
+      const canvas = document.getElementById('split-canvas');
+      try {
+        if (navigator.share) {
+          const blob = await canvasToPngBlob(canvas);
+          if (blob && typeof File !== 'undefined') {
+            const pngFile = new File([blob], 'jamwaihai-bill-split.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [pngFile] })) {
+              await navigator.share({
+                files: [pngFile],
+                title: `หารบิล: ${(state.split.title || 'ค่าใช้จ่าย').trim()}`,
+                text: summaryText,
+              });
+              showToast('แชร์การ์ดหารบิลเรียบร้อย!', 'success');
+              return;
+            }
+          }
+          await navigator.share({
+            title: `หารบิล: ${(state.split.title || 'ค่าใช้จ่าย').trim()}`,
+            text: summaryText,
+          });
+          showToast('แชร์สรุปหารบิลเรียบร้อย!', 'success');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      // 3) Clean Fallback: PNG Download + iOS/LINE WebView long-press preview modal
+      await downloadSplitPng();
+    }
+
+    function copySplitSummary() {
+      copyToClipboard(buildSplitSummaryText(), 'คัดลอกข้อความสรุปหารบิลเรียบร้อย!');
     }
 
     // =========================================================================
@@ -1640,6 +2711,7 @@ export async function POST(req: NextRequest) {
       closeModal();
       renderReferralTab();
       updateStoryTotalsAndPreview();
+      renderSplitCanvas();
       showToast(`เปลี่ยนโค้ดชวนเพื่อนเป็น ${raw} เรียบร้อย`, 'success');
     }
 
@@ -1709,7 +2781,7 @@ export async function POST(req: NextRequest) {
         const mainRaw = localStorage.getItem((CFG.STORAGE_KEYS && CFG.STORAGE_KEYS.MAIN_APP) || 'jamwaihai_v3');
         if (mainRaw) {
           const s = JSON.parse(mainRaw);
-          const txs = (s.txs || []).filter(t => t.type === 'expense' && !t.pending);
+          const txs = (s.txs || []).filter(t => (t.type === 'out' || t.type === 'expense') && !t.pending && !t.tr);
           const grouped = {};
           let totalExpense = 0;
           txs.forEach(t => {
@@ -1736,7 +2808,7 @@ export async function POST(req: NextRequest) {
           let totalExpense = 0;
           txs.forEach(t => {
             const cat = t.sub_category || 'อื่นๆ';
-            const amt = Math.max(0, (Number(t.amount_satang) || 0) / 100);
+            const amt = Number(t.amount) > 0 ? Number(t.amount) : Math.max(0, (Number(t.amount_satang) || 0) / 100);
             totalExpense += amt;
             grouped[cat] = (grouped[cat] || { name: cat, amount: 0, count: 0 });
             grouped[cat].amount += amt;
@@ -1757,14 +2829,18 @@ export async function POST(req: NextRequest) {
     async function syncFromMainApp(silent = false) {
       const palette = ['#10B981', '#38BDF8', '#F59E0B', '#A855F7'];
 
-      // 1) Live API Sync (GET /api/transactions/summary + GET /api/referrals/me)
+      // 1) Live API Sync (GET /api/transactions/summary + GET /api/transactions + GET /api/referrals/me)
       if (RT && RT.isLiveApiConfigured()) {
-        const token = RT.getAuthToken();
+        const liffTok = (liffReady && window.liff && typeof window.liff.getIDToken === 'function')
+          ? window.liff.getIDToken()
+          : '';
+        const token = typeof RT.getAuthToken === 'function' ? RT.getAuthToken(liffTok) : liffTok;
         if (token) {
           try {
-            const [summary, refData] = await Promise.all([
+            const [summary, refData, txRes] = await Promise.all([
               RT.apiFetch('/api/transactions/summary', { token }),
               RT.apiFetch('/api/referrals/me', { token }),
+              RT.apiFetch('/api/transactions?tx_type=expense&limit=20', { token }).catch(() => ({ items: [] })),
             ]);
 
             const expBreakdown = (summary?.breakdown || [])
@@ -1797,11 +2873,15 @@ export async function POST(req: NextRequest) {
               }));
             }
 
+            const liveTxItems = Array.isArray(txRes?.items) ? txRes.items : [];
+            loadSplitQuickExpenses(liveTxItems.length > 0 ? liveTxItems : null);
+
             renderCategoryInputs();
             updateStoryTotalsAndPreview();
             renderReferralTab();
+            renderSplitCanvas();
             saveState();
-            if (!silent) showToast('ซิงก์ยอดรายจ่ายและข้อมูลชวนเพื่อนจาก Live API เรียบร้อย!', 'success');
+            if (!silent) showToast('ซิงก์ยอดรายจ่าย รายการหารบิล และข้อมูลชวนเพื่อนจาก Live API เรียบร้อย!', 'success');
             return;
           } catch (err) {
             if (!silent) showToast(`ซิงก์จากเซิร์ฟเวอร์ไม่สำเร็จ (${err?.message || 'Error'}) — ลองอ่านข้อมูลจากแอปหลักในเครื่องแทน`, 'error');
@@ -1810,13 +2890,14 @@ export async function POST(req: NextRequest) {
       }
 
       // 2) Unified Shared Snapshot Sync (jamwaihai_shared_snapshot_v1 -> fallback v3 / liff_v2)
+      loadSplitQuickExpenses(null);
       try {
         const snapshot = (RT && typeof RT.readSharedSnapshot === 'function')
           ? RT.readSharedSnapshot()
           : readFallbackSharedSnapshot();
 
         if (!snapshot) {
-          if (!silent) showToast('ยังไม่พบข้อมูลจากแอปหลัก — กรุณาเปิดแอปหลัก (index.html) หรือ liff-full.html ก่อนแล้วกดซิงก์อีกครั้ง', 'info');
+          if (!silent) showToast('ยังไม่พบข้อมูลจากแอปหลัก — กรุณาเปิดแอปหลัก (index.html) ก่อนแล้วกดซิงก์อีกครั้ง', 'info');
           return;
         }
 
@@ -1855,6 +2936,7 @@ export async function POST(req: NextRequest) {
         renderCategoryInputs();
         updateStoryTotalsAndPreview();
         renderReferralTab();
+        renderSplitCanvas();
         saveState();
         const totalSynced = top4.reduce((s, c) => s + (Number(c.amount) || 0), 0);
         if (!silent) {
@@ -1866,24 +2948,81 @@ export async function POST(req: NextRequest) {
     }
 
     // =========================================================================
-    // 6. NAVIGATION, THEME, STORAGE & UTILITIES
+    // 6. NAVIGATION, HASH/QUERY ROUTING, THEME, STORAGE & UTILITIES
     // =========================================================================
-    function switchMainTab(tab) {
+    function resolveTabFromUrl() {
+      const hash = String(location.hash || '').replace(/^#/, '').toLowerCase();
+      const params = new URLSearchParams(location.search || '');
+      const qTab = String(params.get('tab') || '').toLowerCase();
+      const hasSplitQuery = params.has('amount') || params.has('title');
+
+      if (hash === 'split' || qTab === 'split') return 'split';
+      if (hash === 'referral' || qTab === 'referral') return 'referral';
+      if (hash === 'story' || qTab === 'story') return 'story';
+      if (hash === 'dev' && state.devMode) return 'dev';
+      if (hasSplitQuery) return 'split';
+      return null;
+    }
+
+    function applyQueryParamsToSplit() {
+      try {
+        const params = new URLSearchParams(location.search || '');
+        let touched = false;
+        if (params.has('amount')) {
+          const amt = Number(params.get('amount'));
+          if (Number.isFinite(amt) && amt > 0) {
+            state.split.total = Math.round(amt * 100) / 100;
+            state.split.customPerPerson = '';
+            touched = true;
+          }
+        }
+        if (params.has('title')) {
+          const title = String(params.get('title') || '').trim().slice(0, 80);
+          if (title) {
+            state.split.title = title;
+            touched = true;
+          }
+        }
+        if (params.has('people')) {
+          const ppl = Math.floor(Number(params.get('people')));
+          if (Number.isFinite(ppl) && ppl >= 2 && ppl <= 30) {
+            state.split.people = ppl;
+            touched = true;
+          }
+        }
+        return touched;
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    function switchMainTab(tab, updateHash = true) {
       if (tab === 'dev' && !state.devMode) {
         tab = 'story';
       }
+      if (!['story', 'split', 'referral', 'dev'].includes(tab)) {
+        tab = 'story';
+      }
       state.activeTab = tab;
-      ['story', 'referral', 'dev'].forEach(t => {
+      ['story', 'split', 'referral', 'dev'].forEach(t => {
         const pane = document.getElementById(`pane-${t}`);
         if (pane) pane.classList.toggle('hidden', t !== tab || (t === 'dev' && !state.devMode));
         const btn = document.getElementById(`tab-${t}`);
         if (!btn) return;
         const hiddenCls = (t === 'dev' && !state.devMode) ? 'hidden ' : '';
         btn.className = hiddenCls + (t === tab
-          ? 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm'
+          ? 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-sm'
           : 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white');
       });
+
+      if (updateHash && history.replaceState) {
+        try {
+          history.replaceState(null, '', `${location.pathname}${location.search}#${tab}`);
+        } catch (_e) {}
+      }
+
       if (tab === 'story') renderStoryCanvas();
+      if (tab === 'split') updateSplitUIAndCanvas();
       if (tab === 'referral') renderReferralTab();
       if (tab === 'dev' && state.devMode) selectDevSnippet(state.activeDevTab);
       if (window.lucide) lucide.createIcons();
@@ -1946,14 +3085,19 @@ export async function POST(req: NextRequest) {
     function escapeAttr(s) { return escapeHtml(s); }
 
     function saveState() {
+      // Keep user's PromptPay stored ONLY under SPLIT_PROMPTPAY_KEY
+      const payload = {
+        ...state,
+        split: { ...state.split, promptpay: '' },
+      };
       if (RT && typeof RT.safeSaveStorage === 'function') {
-        const res = RT.safeSaveStorage(GROWTH_STORAGE_KEY, state);
+        const res = RT.safeSaveStorage(GROWTH_STORAGE_KEY, payload);
         if (res && res.quotaExceeded) {
           showToast('พื้นที่จัดเก็บในเบราว์เซอร์เต็ม ไม่สามารถบันทึกการตั้งค่าเพิ่มเติมได้', 'error');
         }
         return;
       }
-      try { localStorage.setItem(GROWTH_STORAGE_KEY, JSON.stringify(state)); } catch (_e) {}
+      try { localStorage.setItem(GROWTH_STORAGE_KEY, JSON.stringify(payload)); } catch (_e) {}
     }
 
     function loadState() {
@@ -1966,23 +3110,56 @@ export async function POST(req: NextRequest) {
             ...parsed,
             devMode: Boolean(parsed.devMode === true),
             story: { ...state.story, ...(parsed.story || {}) },
+            split: { ...state.split, ...(parsed.split || {}), promptpay: '' },
             referral: { ...state.referral, ...(parsed.referral || {}) },
           };
           // Ensure non-negative budget & slip count on load
           state.story.weeklyBudget = Math.max(0, Number(state.story.weeklyBudget) || 0);
           state.story.slipCount = Math.max(0, Number(state.story.slipCount) || 0);
+          state.split.people = Math.min(30, Math.max(2, Math.floor(Number(state.split.people) || 4)));
+          if (!(Number(state.split.total) > 0)) state.split.total = 1200;
+          if (!state.split.date) state.split.date = formatThaiDateToday();
         }
       } catch (_e) {}
+
+      // Load user's saved PromptPay strictly from jamwaihai_split_promptpay_v1 (empty by default)
+      try {
+        const savedPp = localStorage.getItem(SPLIT_PROMPTPAY_KEY);
+        state.split.promptpay = savedPp ? String(savedPp).trim() : '';
+      } catch (_e) {
+        state.split.promptpay = '';
+      }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    async function initOptionalLiff() {
+      const liffId = (RT && typeof RT.getLiffId === 'function') ? RT.getLiffId() : '';
+      if (!liffId || !window.liff || typeof window.liff.init !== 'function') return;
+      try {
+        await window.liff.init({ liffId });
+        liffReady = true;
+      } catch (_e) {
+        liffReady = false;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
       loadState();
+      applyQueryParamsToSplit();
       applyTheme();
 
       // Render mode status banner via shared runtime
       if (RT && typeof RT.renderModeBanner === 'function') {
         RT.renderModeBanner('#growth-mode-banner', {
           onSaved: () => syncFromMainApp(true),
+        });
+      }
+
+      // Delegated listener for Quick Pick expense chips
+      const quickChips = document.getElementById('split-quick-chips');
+      if (quickChips) {
+        quickChips.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-quick-expense-id]');
+          if (btn) pickQuickExpenseById(btn.getAttribute('data-quick-expense-id'));
         });
       }
 
@@ -2003,7 +3180,15 @@ export async function POST(req: NextRequest) {
         }
       });
 
-      // Hydrate form inputs
+      // Hash navigation support (#story, #split, #referral)
+      window.addEventListener('hashchange', () => {
+        const nextTab = resolveTabFromUrl();
+        if (nextTab && nextTab !== state.activeTab) {
+          switchMainTab(nextTab, false);
+        }
+      });
+
+      // Hydrate Story form inputs
       document.getElementById('in-week-label').value = state.story.weekLabel;
       document.getElementById('in-persona').value = state.story.persona;
       document.getElementById('in-weekly-budget').value = state.story.weeklyBudget;
@@ -2013,21 +3198,45 @@ export async function POST(req: NextRequest) {
       document.getElementById('opt-show-ref').checked = state.story.showRefOnCard;
       document.getElementById('opt-budget-badge').checked = state.story.showBudgetBadge;
 
+      // Hydrate Bill Split form inputs
+      document.getElementById('split-title').value = state.split.title;
+      document.getElementById('split-date').value = state.split.date || formatThaiDateToday();
+      document.getElementById('split-total').value = state.split.total;
+      document.getElementById('split-people').value = state.split.people;
+      document.getElementById('split-custom-per-person').value = state.split.customPerPerson || '';
+      document.getElementById('split-payee-note').value = state.split.payeeNote || '';
+      document.getElementById('split-promptpay').value = state.split.promptpay || '';
+      document.getElementById('split-mask-pp').checked = Boolean(state.split.maskPromptPay);
+      document.getElementById('split-show-ref').checked = Boolean(state.split.showRefOnCard);
+
+      loadSplitQuickExpenses(null);
       renderCategoryInputs();
       selectTemplate(state.template);
       updateStoryTotalsAndPreview();
+      updateSplitUIAndCanvas();
       applyDevModeUI();
       selectDevSnippet(state.activeDevTab);
-      switchMainTab(state.activeTab || 'story');
 
-      // Auto-sync silently when Live API + token is already configured
-      if (RT && RT.isLiveApiConfigured() && RT.getAuthToken()) {
-        syncFromMainApp(true);
+      const urlTab = resolveTabFromUrl();
+      switchMainTab(urlTab || state.activeTab || 'story', Boolean(!urlTab));
+
+      // Initialize optional LIFF SDK and auto-sync when Live API + token is available
+      await initOptionalLiff();
+      if (RT && RT.isLiveApiConfigured()) {
+        const liffTok = (liffReady && window.liff && typeof window.liff.getIDToken === 'function')
+          ? window.liff.getIDToken()
+          : '';
+        if (typeof RT.getAuthToken === 'function' && RT.getAuthToken(liffTok)) {
+          syncFromMainApp(true);
+        }
       }
 
       // Ensure webfonts are ready before final crisp Canvas paint
       if (document.fonts?.ready) {
-        document.fonts.ready.then(() => renderStoryCanvas());
+        document.fonts.ready.then(() => {
+          renderStoryCanvas();
+          renderSplitCanvas();
+        });
       }
     });
   </script>
