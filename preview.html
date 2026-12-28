@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>จำไว้ให้ AI — HTML Playground</title>
+<link rel="icon" type="image/png" href="assets/brand/favicon-64.png" />
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Roboto, sans-serif;
+    background: #F6F7F5;
+    color: #16211D;
+  }
+  .topbar {
+    height: 48px;
+    background: #115B42;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 10px;
+    border-bottom: 1px solid #0B4532;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding-right: 4px;
+  }
+  .brand img {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: #FFFFFF;
+    padding: 1px;
+    object-fit: contain;
+    display: block;
+  }
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: 1;
+    min-width: 0;
+    padding: 4px 0;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.92);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    flex-shrink: 0;
+  }
+  .tab-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+  }
+  .tab-btn.active {
+    background: #FFFFFF;
+    color: #115B42;
+    border-color: #FFFFFF;
+  }
+  .open-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #E9F3EE;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(11, 69, 50, 0.65);
+    padding: 5px 9px;
+    border-radius: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+  }
+  .open-link:hover {
+    background: rgba(11, 69, 50, 0.95);
+    color: #FFFFFF;
+  }
+  iframe {
+    width: 100%;
+    height: calc(100vh - 48px);
+    border: 0;
+    display: block;
+    background: #FFFFFF;
+  }
+  @media (max-width: 640px) {
+    .brand span {
+      display: none;
+    }
+    .open-link .label-full {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/brand/favicon-64.png" alt="จำไว้ให้ AI" />
+      <span>จำไว้ให้ AI</span>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="เลือกหน้าทดลองเล่น">
+      <button type="button" class="tab-btn active" data-id="index" data-src="index.html">แอปหลัก</button>
+      <button type="button" class="tab-btn" data-id="landing" data-src="landing.html">Landing</button>
+      <button type="button" class="tab-btn" data-id="liff" data-src="Customer_LIFF_Web_App_แท้สำหรับลูกค้า___jamwaihai_.html">LIFF Web App</button>
+      <button type="button" class="tab-btn" data-id="admin" data-src="ระบบหลังบ้านผู้ดูแลแอป__jamwaihai__Owner_Command_Center_.html">หลังบ้าน Admin</button>
+      <button type="button" class="tab-btn" data-id="trust" data-src="ศูนย์ความน่าเชื่อถือ_กฎหมาย_PDPA_และคู่มือใช้งาน___jamwaihai_Trust_Center_.html">Trust &amp; PDPA</button>
+      <button type="button" class="tab-btn" data-id="growth" data-src="ศูนย์เครื่องมือ_Growth___Viral___jamwaihai_IG_Story_Studio___Referral_Hub_.html">IG Story &amp; Growth</button>
+    </nav>
+    <a class="open-link" id="openFull" href="index.html" target="_blank" rel="noopener">
+      <span class="label-full">เปิดเต็มหน้า</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </header>
+  <iframe id="viewer" src="index.html" title="จำไว้ให้ AI Preview"></iframe>
+
+  <script>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll('.tab-btn'));
+      const viewer = document.getElementById('viewer');
+      const openFull = document.getElementById('openFull');
+      const byId = new Map(buttons.map((btn) => [btn.dataset.id, btn]));
+
+      function selectPage(id, updateHash) {
+        const target = byId.get(id) || byId.get('index');
+        const src = encodeURI(target.dataset.src);
+
+        buttons.forEach((btn) => {
+          const isActive = btn === target;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+
+        if (viewer.getAttribute('src') !== src) {
+          viewer.setAttribute('src', src);
+        }
+        openFull.setAttribute('href', src);
+        document.title = target.textContent + ' — จำไว้ให้ AI Playground';
+
+        if (updateHash) {
+          const nextHash = '#' + target.dataset.id;
+          if (location.hash !== nextHash) {
+            history.replaceState(null, '', nextHash);
+          }
+        }
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => selectPage(btn.dataset.id, true));
+      });
+
+      window.addEventListener('hashchange', () => {
+        const id = location.hash.replace(/^#/, '');
+        selectPage(byId.has(id) ? id : 'index', false);
+      });
+
+      const initialId = location.hash.replace(/^#/, '');
+      selectPage(byId.has(initialId) ? initialId : 'index', false);
+    })();
+  </script>
+</body>
+</html>

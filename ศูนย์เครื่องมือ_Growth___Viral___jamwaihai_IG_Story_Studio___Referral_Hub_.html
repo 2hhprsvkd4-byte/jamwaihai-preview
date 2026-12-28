@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>จำไว้ให้ AI (@jamwaihai) — Weekly IG Story &amp; Referral Studio</title>
+
+  <!-- Fonts: Noto Sans Thai + Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons & QR Code Generator -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+
+    /* IG Story 9:16 phone frame preview */
+    .story-frame {
+      aspect-ratio: 9 / 16;
+      width: 100%;
+      max-width: 340px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-500 via-indigo-500 to-fuchsia-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              จำไว้ให้ AI <span class="text-indigo-600 dark:text-indigo-400">@jamwaihai</span>
+            </h1>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-fuchsia-50 dark:bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-200 dark:border-fuchsia-500/30">
+              GROWTH ENGINE
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">Weekly IG Story Infographic (Satori) &amp; Referral +30 วัน</p>
+        </div>
+      </div>
+
+      <!-- Primary Mode Switcher -->
+      <nav class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 overflow-x-auto max-w-full">
+        <button onclick="switchMainTab('story')" id="tab-story"
+          class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all">
+          <i data-lucide="instagram" class="w-4 h-4"></i>
+          <span>IG Story การ์ดสรุป</span>
+        </button>
+        <button onclick="switchMainTab('referral')" id="tab-referral"
+          class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
+          <i data-lucide="gift" class="w-4 h-4"></i>
+          <span>ชวนเพื่อน +30 วัน</span>
+          <span id="nav-bonus-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">+60 วัน</span>
+        </button>
+        <button onclick="switchMainTab('dev')" id="tab-dev"
+          class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
+          <i data-lucide="code-2" class="w-4 h-4"></i>
+          <span>โค้ด Satori &amp; SQL</span>
+        </button>
+      </nav>
+
+      <!-- Right Utilities -->
+      <div class="flex items-center gap-2">
+        <button onclick="syncFromMainApp()" title="ดึงยอดจริงจากตัวแอปจำลอง (index.html)"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">ดึงยอดจากแอป</span>
+        </button>
+        <button onclick="toggleTheme()" title="สลับโหมดสว่าง / โหมดมืด"
+          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+          <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: WEEKLY CASHFLOW INFOGRAPHIC STUDIO (IG STORY 9:16 SATORI)    -->
+    <!-- =================================================================== -->
+    <section id="pane-story" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Controls (7 Cols) -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- Template Picker (4 Viral IG Story Themes) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="palette" class="w-4 h-4 text-indigo-600"></i>
+                <span>เลือกเทมเพลต Satori Card (สัดส่วน IG Story 1080×1920)</span>
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">ออกแบบให้แชร์ลง Story ได้สวยทันที พร้อมลายน้ำ <code>@jamwaihai</code> มุมล่างแบบไม่รกตา</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">PNG คมชัด 1080×1920</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button onclick="selectTemplate('midnight')" id="tpl-btn-midnight"
+              class="tpl-card p-3 rounded-2xl border-2 text-left transition hover:scale-[1.01]">
+              <div class="h-12 rounded-xl bg-gradient-to-br from-slate-900 via-indigo-950 to-emerald-900 mb-2 border border-white/10 flex items-end p-1.5">
+                <span class="text-[9px] font-mono text-emerald-300">DARK PRO</span>
+              </div>
+              <div class="text-xs font-bold">Midnight Glass</div>
+              <div class="text-[10px] text-slate-400">หรูหรา สไตล์ Fintech</div>
+            </button>
+
+            <button onclick="selectTemplate('matcha')" id="tpl-btn-matcha"
+              class="tpl-card p-3 rounded-2xl border-2 text-left transition hover:scale-[1.01]">
+              <div class="h-12 rounded-xl bg-gradient-to-br from-[#F7F5EE] via-[#E8EFE6] to-[#D4E4D1] mb-2 border border-emerald-900/10 flex items-end p-1.5">
+                <span class="text-[9px] font-mono text-emerald-900">MINIMAL</span>
+              </div>
+              <div class="text-xs font-bold">Matcha Cream</div>
+              <div class="text-[10px] text-slate-400">มินิมอลคุมโทน IG</div>
+            </button>
+
+            <button onclick="selectTemplate('receipt')" id="tpl-btn-receipt"
+              class="tpl-card p-3 rounded-2xl border-2 text-left transition hover:scale-[1.01]">
+              <div class="h-12 rounded-xl bg-[#FAF8F5] mb-2 border border-dashed border-slate-400 flex items-end justify-between p-1.5">
+                <span class="text-[9px] font-mono text-slate-800">SLIP #042</span>
+                <span class="text-[9px] font-mono text-rose-600 font-bold">PAID</span>
+              </div>
+              <div class="text-xs font-bold">Chic Receipt</div>
+              <div class="text-[10px] text-slate-400">ใบเสร็จชิคๆ สายแชร์</div>
+            </button>
+
+            <button onclick="selectTemplate('wrapped')" id="tpl-btn-wrapped"
+              class="tpl-card p-3 rounded-2xl border-2 text-left transition hover:scale-[1.01]">
+              <div class="h-12 rounded-xl bg-gradient-to-br from-indigo-600 via-fuchsia-600 to-amber-500 mb-2 flex items-end p-1.5">
+                <span class="text-[9px] font-mono text-white font-bold">WRAPPED</span>
+              </div>
+              <div class="text-xs font-bold">Neon Wrapped</div>
+              <div class="text-[10px] text-slate-400">สีสด สไตล์ Spotify</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Privacy & Viral Controls (Crucial for Thai IG Story Sharing!) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600"></i>
+            <span>โหมดความเป็นส่วนตัว &amp; ปรับข้อมูลการ์ด</span>
+          </h3>
+
+          <!-- 3 Key Switches -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <label class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 flex items-start gap-2.5 cursor-pointer">
+              <input id="opt-hide-amounts" type="checkbox" onchange="updateStoryFromInputs()" class="mt-0.5 w-4 h-4 rounded text-emerald-600" />
+              <div>
+                <div class="font-bold text-emerald-900 dark:text-emerald-200">ซ่อนตัวเลขบาท</div>
+                <div class="text-[11px] text-emerald-700/80 dark:text-emerald-300/80">โชว์แค่ % และนิสัยการใช้เงิน (กล้าแชร์ Story มากขึ้น!)</div>
+              </div>
+            </label>
+
+            <label class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 flex items-start gap-2.5 cursor-pointer">
+              <input id="opt-show-ref" type="checkbox" checked onchange="updateStoryFromInputs()" class="mt-0.5 w-4 h-4 rounded text-indigo-600" />
+              <div>
+                <div class="font-bold text-indigo-900 dark:text-indigo-200">ติดโค้ดชวนเพื่อน</div>
+                <div class="text-[11px] text-indigo-700/80 dark:text-indigo-300/80">แนบโค้ดรับ Pro ฟรีมุมล่างคู่ลายน้ำ @jamwaihai</div>
+              </div>
+            </label>
+
+            <label class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-start gap-2.5 cursor-pointer">
+              <input id="opt-budget-badge" type="checkbox" checked onchange="updateStoryFromInputs()" class="mt-0.5 w-4 h-4 rounded text-amber-600" />
+              <div>
+                <div class="font-bold text-amber-900 dark:text-amber-200">ป้ายสถานะคุมงบ</div>
+                <div class="text-[11px] text-amber-700/80 dark:text-amber-300/80">คำนวณอัตโนมัติว่ารอดงบหรือเกินงบ</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Editable Weekly Figures -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+            <div>
+              <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">ช่วงสัปดาห์ (Week Label)</label>
+              <input id="in-week-label" type="text" value="8 – 14 ธ.ค. 2569" oninput="updateStoryFromInputs()"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">ฉายาการเงินสัปดาห์นี้ (AI Persona)</label>
+              <div class="flex gap-1.5">
+                <input id="in-persona" type="text" value="สายคาเฟ่แต่มีสติ 🧋✨" oninput="updateStoryFromInputs()"
+                  class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
+                <button onclick="randomizePersona()" title="สุ่มฉายาสนุกๆ" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-slate-200 dark:border-slate-700 transition">🎲</button>
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">งบรายสัปดาห์ที่ตั้งไว้ (บาท)</label>
+              <input id="in-weekly-budget" type="number" step="50" value="3500" oninput="updateStoryFromInputs()"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">จำนวนสลิปที่บันทึกสัปดาห์นี้</label>
+              <input id="in-slip-count" type="number" min="1" value="18" oninput="updateStoryFromInputs()"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <!-- Top 4 Categories Editable -->
+          <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700 dark:text-slate-200">4 หมวดรายจ่ายหลักในสัปดาห์นี้ (บาท)</span>
+              <span id="calc-total-spent-label" class="font-mono font-bold text-indigo-600 dark:text-indigo-400">รวม 0 ฿</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs" id="story-cat-inputs"></div>
+          </div>
+
+          <!-- AI Insight Line -->
+          <div class="text-xs">
+            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">ข้อความ AI Insight สั้นๆ บนการ์ด (DeepSeek-V4.1-Flash)</label>
+            <input id="in-insight" type="text" value="สัปดาห์นี้คุณคุมงบอยู่หมัด! ประหยัดกว่าสัปดาห์ก่อน 14% เก็บเพิ่มได้อีก 680 บาท" oninput="updateStoryFromInputs()"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <!-- Ready-to-Paste IG Story / Social Captions -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">แคปชันพร้อมแปะคู่ IG Story / Threads</div>
+            <p id="story-caption-preview" class="text-slate-500 dark:text-slate-400 mt-0.5"></p>
+          </div>
+          <button onclick="copyStoryCaption()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold transition shrink-0">คัดลอกแคปชัน</button>
+        </div>
+      </div>
+
+      <!-- Right Live IG Story 9:16 Canvas Preview + Download (5 Cols) -->
+      <div class="lg:col-span-5 flex flex-col items-center space-y-4 lg:sticky lg:top-24">
+        <div class="w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col items-center space-y-4">
+          <div class="w-full flex items-center justify-between">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-500"></span>
+              <span>Live IG Story Preview (9:16)</span>
+            </div>
+            <span class="font-mono text-[11px] text-slate-400">1080 × 1920 px</span>
+          </div>
+
+          <!-- High-DPI Live Canvas scaled cleanly into 9:16 Story frame -->
+          <div class="story-frame relative rounded-[28px] overflow-hidden shadow-2xl ring-4 ring-slate-900/10 dark:ring-white/10 bg-slate-900">
+            <canvas id="story-canvas" width="1080" height="1920" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Primary CTA Buttons -->
+          <div class="w-full grid grid-cols-2 gap-2.5">
+            <button onclick="downloadStoryPng()"
+              class="py-3 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:opacity-95 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-indigo-500/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>ดาวน์โหลด PNG</span>
+            </button>
+            <button onclick="shareStoryNative()"
+              class="py-3 px-4 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition active:scale-[0.98]">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span>แชร์ลง Story</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-center text-slate-400">
+            ลายน้ำ <strong class="font-mono text-slate-600 dark:text-slate-300">@jamwaihai</strong> ถูกวางไว้ที่มุมล่างอย่างกลมกลืนเพื่อสร้าง Viral Loop จากเพื่อนใน IG Story
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: REFERRAL SYSTEM (ชวนเพื่อนสมัคร Pro รับฟรี +30 วัน)          -->
+    <!-- =================================================================== -->
+    <section id="pane-referral" class="hidden space-y-6">
+
+      <!-- Hero Banner: Double-Sided Viral Incentive -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-indigo-700 text-white p-6 sm:p-8 shadow-lg">
+        <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+          <div class="lg:col-span-7 space-y-3">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-bold">
+              <i data-lucide="gift" class="w-3.5 h-3.5 text-amber-300"></i>
+              <span>โปรแกรมชวนเพื่อน — ช่วยลดค่าโฆษณา CAC เหลือ ~0 บาท!</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+              ชวนเพื่อนสมัคร Pro 590฿<br class="hidden sm:inline" /> รับวันใช้งาน Pro ฟรีเพิ่มทันที <span class="text-amber-300">+30 วัน</span> ทั้งคู่!
+            </h2>
+            <p class="text-xs sm:text-sm text-emerald-50/90 leading-relaxed max-w-xl">
+              เมื่อเพื่อนสมัครผ่านลิงก์หรือกรอกโค้ดของคุณและอัปเกรด Pro รายปี 590 บาท <strong>คุณรับวัน Pro ฟรี +30 วัน</strong> (สะสมได้สูงสุด 12 คน = ฟรี 1 ปีเต็ม!) และ<strong>เพื่อนได้รับวันใช้งานเพิ่ม +30 วันเช่นกัน</strong> (รวมเป็น 395 วัน)
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <div class="px-3.5 py-2 rounded-2xl bg-black/20 backdrop-blur">
+                <div class="text-[10px] text-emerald-200">เพื่อนอัปเกรด Pro แล้ว</div>
+                <div id="ref-kpi-converted" class="text-lg font-extrabold">2 คน</div>
+              </div>
+              <div class="px-3.5 py-2 rounded-2xl bg-black/20 backdrop-blur">
+                <div class="text-[10px] text-emerald-200">วัน Pro ฟรีที่ได้รับสะสม</div>
+                <div id="ref-kpi-days" class="text-lg font-extrabold text-amber-300">+60 วัน</div>
+              </div>
+              <div class="px-3.5 py-2 rounded-2xl bg-black/20 backdrop-blur">
+                <div class="text-[10px] text-emerald-200">มูลค่าที่ประหยัดได้</div>
+                <div id="ref-kpi-value" class="text-lg font-extrabold">97 ฿</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Referral Code + Link + QR Card -->
+          <div class="lg:col-span-5 bg-white text-slate-900 rounded-2xl p-5 shadow-xl space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">โค้ดชวนเพื่อนส่วนตัวของคุณ</span>
+              <button onclick="openEditRefCodeModal()" class="text-[11px] font-bold text-indigo-600 hover:underline">เปลี่ยนโค้ด</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <div id="ref-code-display" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-mono text-lg font-extrabold tracking-wider text-indigo-700 text-center">
+                JAM-K9P2X
+              </div>
+              <button onclick="copyRefCode()" class="px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">คัดลอกโค้ด</button>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-semibold text-slate-500 mb-1">ลิงก์ชวนเพื่อน (LIFF Deep Link)</div>
+              <div class="flex items-center gap-1.5">
+                <input id="ref-link-input" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-600" />
+                <button onclick="copyRefLink()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0">คัดลอกลิงก์</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 pt-1 border-t border-slate-100">
+              <div id="ref-qr-box" class="w-16 h-16 rounded-xl border border-slate-200 p-1 bg-white shrink-0 flex items-center justify-center"></div>
+              <div class="text-[11px] text-slate-500 space-y-1.5 flex-1">
+                <div>ให้เพื่อนสแกน QR นี้ หรือส่งข้อความชวนผ่านแชต LINE ได้ทันที</div>
+                <button onclick="copyLineInviteMessage()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#06C755] hover:bg-[#05A847] text-white font-bold text-[11px] transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>คัดลอกข้อความชวนเพื่อนลง LINE</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Milestone Reward Ladder + Interactive Flow Simulator -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left (7 Cols): Milestone Ladder & Invited Friends Ledger -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Milestone Progress -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">ขั้นบันไดรางวัลชวนเพื่อน (สูงสุด 12 คน = ฟรี 1 ปีเต็ม!)</h3>
+                <p id="milestone-next-hint" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+              </div>
+              <span id="milestone-pct-text" class="text-xs font-mono font-extrabold text-emerald-600 dark:text-emerald-400">0%</span>
+            </div>
+
+            <div class="h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div id="milestone-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 transition-all duration-500" style="width: 16%"></div>
+            </div>
+
+            <div id="milestone-tiers" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+          </div>
+
+          <!-- Invited Friends Table -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">ประวัติเพื่อนที่คุณชวน (ตาราง referrals)</h3>
+              <span id="ref-table-count" class="text-xs text-slate-400 font-mono">0 รายการ</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold">
+                    <th class="py-2.5 px-2.5">เพื่อนที่ชวน</th>
+                    <th class="py-2.5 px-2.5">สถานะ</th>
+                    <th class="py-2.5 px-2.5">รางวัลที่ได้รับ</th>
+                    <th class="py-2.5 px-2.5 text-right">ทดลองเปลี่ยนสถานะ</th>
+                  </tr>
+                </thead>
+                <tbody id="ref-friends-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right (5 Cols): Live Referral Simulator + Anti-Abuse Rules -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Interactive Referral Simulator -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="flask-conical" class="w-4 h-4 text-indigo-600"></i>
+                <span>ทดลองระบบชวนเพื่อนจริง (End-to-End Simulator)</span>
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ทดสอบตั้งแต่เพื่อนกดลิงก์ กรอกโค้ด กันโกงชวนตัวเอง ไปจนถึงโอน PromptPay 590฿ แล้วแจก +30 วันอัตโนมัติ</p>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <label class="block font-semibold mb-1">ชื่อเพื่อนจำลอง</label>
+                <input id="sim-friend-name" type="text" value="มินนี่ (เพื่อนมหาลัย)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">โค้ดที่เพื่อนกรอก</label>
+                <input id="sim-friend-code" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono uppercase" />
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="simulateFriendSignup(false)" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">1. สมัคร Free (Pending)</button>
+                <button onclick="simulateFriendSignup(true)" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">2. โอน 590฿ (+30 วันทันที)</button>
+              </div>
+              <button onclick="simulateSelfReferralAbuse()" class="w-full py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 font-semibold transition">
+                🛡️ ทดสอบเคสโกง: ใช้โค้ดของตัวเอง (Anti-Abuse Guard)
+              </button>
+            </div>
+          </div>
+
+          <!-- Anti-Abuse & Unit Economics Guardrails -->
+          <div class="bg-slate-900 text-slate-100 rounded-2xl border border-slate-800 p-5 space-y-3 text-xs">
+            <div class="font-bold text-emerald-400 flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>กติกากันโกง &amp; ความคุ้มค่าของระบบชวนเพื่อน</span>
+            </div>
+            <ul class="space-y-2 text-slate-300 leading-relaxed list-disc ml-4">
+              <li><strong>แจกรางวัลเมื่อโอน 590฿ สำเร็จเท่านั้น:</strong> สมัครฟรีจะยังไม่บวกวัน ช่วยกันปั๊มไอดีปลอมได้ 100%</li>
+              <li><strong>ห้ามชวนตัวเอง (Self-Referral Block):</strong> เช็กทั้ง <code>referrer_id != referee_id</code> และกันใช้สลิป PromptPay QR ซ้ำ</li>
+              <li><strong>เพดานรางวัลต่อปี:</strong> สะสมได้สูงสุด 12 สิทธิ์/ปี (360 วัน) ต้นทุน AI ส่วนเพิ่มของ 30 วันอยู่ที่ ~4.50 บาท แลกกับรายได้ใหม่ <strong>590 บาท</strong> (คุ้มกว่ายิงแอดมากกว่า 30 เท่า!)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: PRODUCTION CODE (SATORI JSX + SUPABASE REFERRAL SQL + API)   -->
+    <!-- =================================================================== -->
+    <section id="pane-dev" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="terminal" class="w-5 h-5 text-indigo-600"></i>
+              <span>โค้ด Production พร้อมเสียบเข้าโปรเจกต์ @jamwaihai ได้ทันที</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">ครบทั้งตาราง Supabase SQL + ฟังก์ชัน Atomic แจก +30 วัน, API สร้างภาพ Satori IG Story และ Referral Route</p>
+          </div>
+          <button onclick="copyActiveCodeSnippet()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>คัดลอกโค้ดไฟล์นี้</span>
+          </button>
+        </div>
+
+        <!-- Code File Switcher -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="selectDevSnippet('sql')" id="dev-tab-sql" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition">1. supabase/referral_migration.sql</button>
+          <button onclick="selectDevSnippet('satori')" id="dev-tab-satori" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition">2. src/app/api/og/weekly-recap/route.tsx (Satori)</button>
+          <button onclick="selectDevSnippet('api')" id="dev-tab-api" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition">3. src/app/api/liff/referral/route.ts</button>
+        </div>
+
+        <pre id="dev-code-box" class="bg-slate-950 text-emerald-300 font-mono text-xs leading-relaxed p-5 rounded-2xl overflow-x-auto max-h-[540px] border border-slate-800"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL (EDIT REF CODE) ==================== -->
+  <div id="app-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">ตั้งชื่อโค้ดชวนเพื่อนของคุณ</h3>
+        <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <p class="text-slate-500 dark:text-slate-400">ตั้งชื่อโค้ดจำง่ายๆ (ตัวอักษรภาษาอังกฤษหรือตัวเลข 4–12 ตัว) เพื่อแปะลง IG Story หรือหน้าโปรไฟล์</p>
+        <input id="modal-ref-input" type="text" maxlength="12" placeholder="เช่น JAM-MINT99"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold uppercase text-center text-base tracking-wider" />
+      </div>
+      <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-700 text-xs font-semibold">ยกเลิก</button>
+        <button onclick="saveCustomRefCode()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">บันทึกโค้ด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. STATE & PRODUCTION CODE SNIPPETS
+    // =========================================================================
+    const GROWTH_STORAGE_KEY = 'jamwaihai_growth_studio_v1';
+    const SANDBOX_STORAGE_KEY = 'jamwaihai_blueprint_v2';
+
+    const PERSONAS = [
+      'สายคาเฟ่แต่มีสติ 🧋✨',
+      'นักคุมงบมืออาชีพ 🛡️💸',
+      'เจ้าพ่อ/เจ้าแม่เดลิเวอรี 🛵🍜',
+      'สายช้อปไวแต่สลิปครบ 🛍️🧾',
+      'ยอดนักออมแห่งสัปดาห์ 🐢💎',
+      'มนุษย์ออฟฟิศรอดถึงสิ้นเดือน 💼🔥',
+    ];
+
+    const DEV_SNIPPETS = {
+      sql: `-- ============================================================================
+-- @jamwaihai Growth Migration: Referral System (+30 Free Pro Days Both Sides)
+-- วิธีใช้: รันต่อจาก schema.sql หลักใน Supabase SQL Editor
+-- ============================================================================
+
+-- 1. เพิ่มคอลัมน์โค้ดชวนเพื่อนและผู้แนะนำในตาราง users
+ALTER TABLE public.users
+  ADD COLUMN IF NOT EXISTS referral_code TEXT UNIQUE,
+  ADD COLUMN IF NOT EXISTS referred_by   UUID REFERENCES public.users(id) ON DELETE SET NULL;
+
+-- สร้างโค้ดเริ่มต้นให้อัตโนมัติ (เช่น JAM-A8F2K1)
+UPDATE public.users
+SET referral_code = 'JAM-' || UPPER(SUBSTRING(MD5(id::text) FROM 1 FOR 6))
+WHERE referral_code IS NULL;
+
+-- 2. ตารางติดตามการชวนเพื่อน (ป้องกันโกง 1 เพื่อนรับรางวัลได้ครั้งเดียว)
+CREATE TABLE IF NOT EXISTS public.referrals (
+  id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  referrer_user_id    UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  referee_user_id     UUID NOT NULL UNIQUE REFERENCES public.users(id) ON DELETE CASCADE,
+  referral_code_used  TEXT NOT NULL,
+  status              TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'rewarded', 'rejected')),
+  reward_days         INT NOT NULL DEFAULT 30,
+  qualifying_order_id UUID REFERENCES public.orders(id) ON DELETE SET NULL,
+  rewarded_at         TIMESTAMPTZ,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT chk_no_self_referral CHECK (referrer_user_id <> referee_user_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON public.referrals (referrer_user_id, status);
+
+-- 3. Atomic RPC: เรียกทันทีเมื่อออเดอร์ PromptPay 590฿ ผ่านการยืนยัน (status = 'paid')
+--    บวก +30 วันให้ผู้ชวน (สูงสุด 12 สิทธิ์/ปี) และ +30 วันให้เพื่อนใหม่
+CREATE OR REPLACE FUNCTION public.grant_referral_reward(
+  p_referee_user_id UUID,
+  p_order_id        UUID
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+  v_ref        RECORD;
+  v_yearly_cnt INT;
+BEGIN
+  -- ล็อกแถวป้องกัน Race Condition จาก Webhook ยิงซ้ำ
+  SELECT * INTO v_ref
+  FROM public.referrals
+  WHERE referee_user_id = p_referee_user_id
+    AND status = 'pending'
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('rewarded', false, 'reason', 'no_pending_referral');
+  END IF;
+
+  -- เช็กเพดาน 12 สิทธิ์ต่อปีสำหรับผู้ชวน
+  SELECT COUNT(*) INTO v_yearly_cnt
+  FROM public.referrals
+  WHERE referrer_user_id = v_ref.referrer_user_id
+    AND status = 'rewarded'
+    AND rewarded_at >= NOW() - INTERVAL '365 days';
+
+  IF v_yearly_cnt >= 12 THEN
+    RETURN jsonb_build_object('rewarded', false, 'reason', 'referrer_yearly_cap_reached');
+  END IF;
+
+  -- บวก +30 วันให้ผู้ชวน (ต่อจากวันหมดอายุเดิม หรือเริ่มจากวันนี้ถ้าเป็น Free)
+  UPDATE public.users
+  SET
+    plan = CASE WHEN plan = 'free' THEN 'pro' ELSE plan END,
+    plan_expires_at = GREATEST(COALESCE(plan_expires_at, NOW()), NOW()) + (v_ref.reward_days || ' days')::interval
+  WHERE id = v_ref.referrer_user_id;
+
+  -- บวกโบนัส +30 วันให้เพื่อนที่เพิ่งอัปเกรด (รวมเป็น 395 วัน)
+  UPDATE public.users
+  SET plan_expires_at = GREATEST(COALESCE(plan_expires_at, NOW()), NOW()) + (v_ref.reward_days || ' days')::interval
+  WHERE id = p_referee_user_id;
+
+  -- ปิดสถานะ referral เป็น rewarded
+  UPDATE public.referrals
+  SET status = 'rewarded', qualifying_order_id = p_order_id, rewarded_at = NOW()
+  WHERE id = v_ref.id;
+
+  RETURN jsonb_build_object(
+    'rewarded', true,
+    'referrer_id', v_ref.referrer_user_id,
+    'days_added', v_ref.reward_days
+  );
+END;
+$$;`,
+
+      satori: `// ============================================================================
+// src/app/api/og/weekly-recap/route.tsx (Next.js Edge/Node + Satori / next/og)
+// สร้างภาพ IG Story 1080x1920 PNG จากตัวเลข SQL + DeepSeek Off-Peak (-50%)
+// ============================================================================
+import { ImageResponse } from "next/og";
+import { NextRequest } from "next/server";
+
+export const runtime = "edge";
+
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const week = searchParams.get("week") ?? "8 – 14 ธ.ค. 2569";
+  const persona = searchParams.get("persona") ?? "สายคาเฟ่แต่มีสติ";
+  const total = Number(searchParams.get("total") ?? 2820);
+  const budget = Number(searchParams.get("budget") ?? 3500);
+  const hideAmount = searchParams.get("hide") === "1";
+  const refCode = searchParams.get("ref") ?? "JAM-K9P2X";
+
+  // โหลดฟอนต์ภาษาไทย Noto Sans Thai (แนะนำเก็บไฟล์ .ttf ใน /public/fonts เพื่อความเร็ว)
+  const fontData = await fetch(
+    new URL("../../../../public/fonts/NotoSansThai-Bold.ttf", import.meta.url)
+  ).then((r) => r.arrayBuffer());
+
+  const underBudget = total <= budget;
+  const pctUsed = Math.min(999, Math.round((total / Math.max(1, budget)) * 100));
+
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "1080px",
+          height: "1920px",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "96px 76px",
+          background: "linear-gradient(155deg, #090D1F 0%, #1E1B4B 52%, #064E3B 100%)",
+          color: "#FFFFFF",
+          fontFamily: "NotoSansThai",
+        }}
+      >
+        {/* Top Tag */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ fontSize: 30, color: "#34D399", fontWeight: 700 }}>
+            WEEKLY CASHFLOW RECAP
+          </div>
+          <div style={{ fontSize: 28, color: "#94A3B8" }}>{week}</div>
+        </div>
+
+        {/* Hero Persona & Metric */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
+          <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.2 }}>{persona}</div>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              padding: "56px",
+              borderRadius: "42px",
+              background: "rgba(255,255,255,0.08)",
+              border: "2px solid rgba(255,255,255,0.16)",
+            }}
+          >
+            <div style={{ fontSize: 30, color: "#A7F3D0" }}>
+              {hideAmount ? "สัดส่วนการใช้งบสัปดาห์นี้" : "รายจ่ายรวมประจำสัปดาห์"}
+            </div>
+            <div style={{ fontSize: 108, fontWeight: 800, marginTop: "12px" }}>
+              {hideAmount ? \`\${pctUsed}%\` : \`\${total.toLocaleString("th-TH")} ฿\`}
+            </div>
+            <div style={{ fontSize: 32, color: underBudget ? "#34D399" : "#FB7185", marginTop: "16px" }}>
+              {underBudget ? "✓ รอดตาย! อยู่ในงบที่ตั้งไว้" : "! ทะลุงบสัปดาห์นี้เล็กน้อย"}
+            </div>
+          </div>
+        </div>
+
+        {/* Subtle Viral Watermark Bottom Corner */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <span style={{ fontSize: 24, color: "#94A3B8" }}>ใช้โค้ดรับ Pro ฟรี +30 วัน</span>
+            <span style={{ fontSize: 34, color: "#FDE68A", fontWeight: 700 }}>{refCode}</span>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+            <span style={{ fontSize: 22, color: "#94A3B8" }}>สรุปอัตโนมัติโดย LINE OA</span>
+            <span style={{ fontSize: 38, color: "#FFFFFF", fontWeight: 800 }}>@jamwaihai</span>
+          </div>
+        </div>
+      </div>
+    ),
+    {
+      width: 1080,
+      height: 1920,
+      fonts: [{ name: "NotoSansThai", data: fontData, style: "normal", weight: 700 }],
+    }
+  );
+}`,
+
+      api: `// ============================================================================
+// src/app/api/liff/referral/route.ts (Next.js App Router + Supabase)
+// รองรับ: GET ดูสถานะชวนเพื่อน | POST ผูกโค้ดเพื่อนตอนสมัคร (Anti-Abuse)
+// ============================================================================
+import { NextRequest, NextResponse } from "next/server";
+import { supabase } from "@/lib/db";
+import { requireLiffUser } from "@/lib/line-auth";
+
+export async function GET(req: NextRequest) {
+  const user = await requireLiffUser(req);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { data: referrals } = await supabase
+    .from("referrals")
+    .select("id, status, reward_days, created_at, rewarded_at, referee:referee_user_id(display_name)")
+    .eq("referrer_user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  const rewardedCount = (referrals ?? []).filter((r) => r.status === "rewarded").length;
+
+  return NextResponse.json({
+    referral_code: user.referral_code,
+    share_url: \`https://liff.line.me/\${process.env.LIFF_ID}?ref=\${user.referral_code}\`,
+    rewarded_count: rewardedCount,
+    total_free_days_earned: rewardedCount * 30,
+    referrals: referrals ?? [],
+  });
+}
+
+export async function POST(req: NextRequest) {
+  const user = await requireLiffUser(req);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { code } = (await req.json()) as { code?: string };
+  const cleanCode = (code ?? "").trim().toUpperCase();
+  if (!cleanCode) return NextResponse.json({ error: "กรุณาระบุโค้ดชวนเพื่อน" }, { status: 400 });
+
+  // 1) หาเจ้าของโค้ด
+  const { data: referrer } = await supabase
+    .from("users")
+    .select("id, referral_code")
+    .eq("referral_code", cleanCode)
+    .maybeSingle();
+
+  if (!referrer) return NextResponse.json({ error: "ไม่พบโค้ดชวนเพื่อนนี้ในระบบ" }, { status: 404 });
+  if (referrer.id === user.id) {
+    return NextResponse.json({ error: "ไม่สามารถใช้โค้ดชวนเพื่อนของตัวเองได้" }, { status: 400 });
+  }
+
+  // 2) ผูกสถานะ pending (จะได้รับ +30 วันเมื่อชำระ PromptPay 590฿ ผ่าน /api/payment/verify)
+  const { error } = await supabase.from("referrals").insert({
+    referrer_user_id: referrer.id,
+    referee_user_id: user.id,
+    referral_code_used: cleanCode,
+    status: "pending",
+    reward_days: 30,
+  });
+
+  if (error?.code === "23505") {
+    return NextResponse.json({ error: "บัญชีนี้เคยผูกโค้ดชวนเพื่อนไปแล้ว" }, { status: 409 });
+  }
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  return NextResponse.json({ ok: true, message: "ผูกโค้ดสำเร็จ! รับเพิ่ม +30 วันทันทีเมื่ออัปเกรด Pro 590฿" });
+}`,
+    };
+
+    let state = {
+      activeTab: 'story',
+      activeDevTab: 'sql',
+      theme: 'light',
+      template: 'midnight',
+      story: {
+        weekLabel: '8 – 14 ธ.ค. 2569',
+        persona: 'สายคาเฟ่แต่มีสติ 🧋✨',
+        weeklyBudget: 3500,
+        slipCount: 18,
+        hideAmounts: false,
+        showRefOnCard: true,
+        showBudgetBadge: true,
+        insight: 'สัปดาห์นี้คุณคุมงบอยู่หมัด! ประหยัดกว่าสัปดาห์ก่อน 14% เก็บเพิ่มได้อีก 680 บาท',
+        categories: [
+          { name: 'อาหาร & คาเฟ่', amount: 1420, color: '#10B981' },
+          { name: 'เดินทาง / BTS', amount: 580, color: '#38BDF8' },
+          { name: 'ช้อปปิ้งออนไลน์', amount: 490, color: '#F59E0B' },
+          { name: 'บิล / สมาชิกแอป', amount: 330, color: '#A855F7' },
+        ],
+      },
+      referral: {
+        code: 'JAM-K9P2X',
+        friends: [
+          { id: 'r1', name: 'พลอย (ทีมดีไซน์)', status: 'rewarded', days: 30, date: '11 ธ.ค. 2569' },
+          { id: 'r2', name: 'บอส (เพื่อนออฟฟิศ)', status: 'rewarded', days: 30, date: '13 ธ.ค. 2569' },
+          { id: 'r3', name: 'เจมส์ (สมัคร Free แล้ว)', status: 'pending', days: 0, date: '14 ธ.ค. 2569' },
+        ],
+      },
+    };
+
+    // =========================================================================
+    // 2. CANVAS DRAWING HELPERS FOR HIGH-RES 1080x1920 IG STORY PNG
+    // =========================================================================
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapTextLines(ctx, text, maxWidth, maxLines = 3) {
+      const chars = Array.from(text || '');
+      const lines = [];
+      let cur = '';
+      for (const ch of chars) {
+        const test = cur + ch;
+        if (ctx.measureText(test).width > maxWidth && cur.length > 0) {
+          lines.push(cur);
+          cur = ch;
+          if (lines.length >= maxLines) break;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur && lines.length < maxLines) lines.push(cur);
+      return lines;
+    }
+
+    function renderStoryCanvas() {
+      const canvas = document.getElementById('story-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = 1080, H = 1920;
+      const s = state.story;
+      const totalSpent = s.categories.reduce((sum, c) => sum + Math.max(0, Number(c.amount) || 0), 0);
+      const budget = Math.max(1, Number(s.weeklyBudget) || 1);
+      const pctUsed = Math.round((totalSpent / budget) * 100);
+      const remaining = budget - totalSpent;
+      const underBudget = remaining >= 0;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.textBaseline = 'alphabetic';
+
+      // Theme tokens for 4 viral templates
+      if (state.template === 'receipt') {
+        drawReceiptTemplate(ctx, W, H, { s, totalSpent, budget, pctUsed, remaining, underBudget });
+      } else {
+        drawModernTemplate(ctx, W, H, state.template, { s, totalSpent, budget, pctUsed, remaining, underBudget });
+      }
+    }
+
+    function drawModernTemplate(ctx, W, H, tpl, metrics) {
+      const { s, totalSpent, budget, pctUsed, remaining, underBudget } = metrics;
+      const themes = {
+        midnight: {
+          bgStops: [[0, '#070B19'], [0.5, '#171543'], [1, '#053B2E']],
+          orb1: 'rgba(16, 185, 129, 0.22)',
+          orb2: 'rgba(99, 102, 241, 0.25)',
+          cardBg: 'rgba(255, 255, 255, 0.08)',
+          cardBorder: 'rgba(255, 255, 255, 0.16)',
+          title: '#FFFFFF',
+          muted: '#94A3B8',
+          accent: '#34D399',
+          pillBg: 'rgba(52, 211, 153, 0.16)',
+          barTrack: 'rgba(255, 255, 255, 0.12)',
+          insightBg: 'rgba(99, 102, 241, 0.22)',
+          watermark: 'rgba(255, 255, 255, 0.88)',
+          watermarkSub: 'rgba(148, 163, 184, 0.9)',
+        },
+        matcha: {
+          bgStops: [[0, '#FBF9F2'], [0.55, '#EFF4EB'], [1, '#DDEADB']],
+          orb1: 'rgba(16, 185, 129, 0.12)',
+          orb2: 'rgba(245, 158, 11, 0.10)',
+          cardBg: 'rgba(255, 255, 255, 0.88)',
+          cardBorder: 'rgba(15, 23, 42, 0.08)',
+          title: '#143326',
+          muted: '#5C7466',
+          accent: '#059669',
+          pillBg: 'rgba(5, 150, 105, 0.12)',
+          barTrack: 'rgba(20, 51, 38, 0.08)',
+          insightBg: 'rgba(20, 51, 38, 0.06)',
+          watermark: '#143326',
+          watermarkSub: '#5C7466',
+        },
+        wrapped: {
+          bgStops: [[0, '#312E81'], [0.48, '#A21CAF'], [1, '#EA580C']],
+          orb1: 'rgba(253, 224, 71, 0.24)',
+          orb2: 'rgba(56, 189, 248, 0.24)',
+          cardBg: 'rgba(15, 23, 42, 0.34)',
+          cardBorder: 'rgba(255, 255, 255, 0.24)',
+          title: '#FFFFFF',
+          muted: '#F5D0FE',
+          accent: '#FDE047',
+          pillBg: 'rgba(253, 224, 71, 0.18)',
+          barTrack: 'rgba(255, 255, 255, 0.2)',
+          insightBg: 'rgba(0, 0, 0, 0.28)',
+          watermark: '#FFFFFF',
+          watermarkSub: 'rgba(255, 255, 255, 0.75)',
+        },
+      };
+      const t = themes[tpl] || themes.midnight;
+
+      // Background gradient
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      t.bgStops.forEach(([stop, col]) => bg.addColorStop(stop, col));
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Ambient Glow Orbs
+      ctx.fillStyle = t.orb1;
+      ctx.beginPath(); ctx.arc(920, 260, 320, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = t.orb2;
+      ctx.beginPath(); ctx.arc(140, 1540, 360, 0, Math.PI * 2); ctx.fill();
+
+      // Top Pill + Date
+      drawRoundRect(ctx, 76, 108, 390, 58, 29);
+      ctx.fillStyle = t.pillBg;
+      ctx.fill();
+      ctx.fillStyle = t.accent;
+      ctx.font = '700 26px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText('WEEKLY CASHFLOW RECAP', 106, 146);
+
+      ctx.fillStyle = t.muted;
+      ctx.font = '600 28px "Noto Sans Thai", Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(s.weekLabel, W - 76, 146);
+      ctx.textAlign = 'left';
+
+      // Persona Headline
+      ctx.fillStyle = t.muted;
+      ctx.font = '600 30px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText('ฉายาการเงินสัปดาห์นี้', 76, 242);
+
+      ctx.fillStyle = t.title;
+      ctx.font = '800 62px "Noto Sans Thai", Inter, sans-serif';
+      const pLines = wrapTextLines(ctx, s.persona, W - 152, 2);
+      pLines.forEach((ln, idx) => ctx.fillText(ln, 76, 322 + idx * 78));
+
+      // Main KPI Glass Card
+      const cardY = pLines.length > 1 ? 445 : 385;
+      drawRoundRect(ctx, 76, cardY, W - 152, 345, 44);
+      ctx.fillStyle = t.cardBg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = t.cardBorder;
+      ctx.stroke();
+
+      ctx.fillStyle = t.muted;
+      ctx.font = '600 30px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(s.hideAmounts ? 'ใช้ไปแล้วกี่เปอร์เซ็นต์ของงบสัปดาห์' : 'รายจ่ายรวมตลอดสัปดาห์ (SQL Verified)', 124, cardY + 72);
+
+      ctx.fillStyle = t.title;
+      ctx.font = '900 108px "Noto Sans Thai", Inter, sans-serif';
+      const mainStatText = s.hideAmounts
+        ? `${pctUsed}%`
+        : `${totalSpent.toLocaleString('th-TH')} ฿`;
+      ctx.fillText(mainStatText, 124, cardY + 196);
+
+      // Budget status badge
+      if (s.showBudgetBadge) {
+        const badgeText = underBudget
+          ? (s.hideAmounts ? `✓ รอดตาย! เหลืองบอีก ${Math.max(0, 100 - pctUsed)}%` : `✓ รอดตาย! เหลืองบอีก ${remaining.toLocaleString('th-TH')} ฿`)
+          : (s.hideAmounts ? `! เกินงบมา ${pctUsed - 100}%` : `! ทะลุงบไป ${Math.abs(remaining).toLocaleString('th-TH')} ฿`);
+        drawRoundRect(ctx, 124, cardY + 236, 560, 62, 31);
+        ctx.fillStyle = underBudget ? 'rgba(16, 185, 129, 0.20)' : 'rgba(244, 63, 94, 0.22)';
+        ctx.fill();
+        ctx.fillStyle = underBudget ? (tpl === 'matcha' ? '#047857' : '#6EE7B7') : (tpl === 'matcha' ? '#BE123C' : '#FDA4AF');
+        ctx.font = '700 28px "Noto Sans Thai", Inter, sans-serif';
+        ctx.fillText(badgeText, 152, cardY + 277);
+      }
+
+      // Slip count pill (bottom right inside card)
+      ctx.textAlign = 'right';
+      ctx.fillStyle = t.muted;
+      ctx.font = '600 26px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(`🧾 ${s.slipCount} สลิป`, W - 124, cardY + 277);
+      ctx.textAlign = 'left';
+
+      // Top 4 Spending Categories Card
+      const catCardY = cardY + 382;
+      drawRoundRect(ctx, 76, catCardY, W - 152, 540, 44);
+      ctx.fillStyle = t.cardBg;
+      ctx.fill();
+      ctx.strokeStyle = t.cardBorder;
+      ctx.stroke();
+
+      ctx.fillStyle = t.title;
+      ctx.font = '800 34px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText('สัดส่วนเงินหายไปไหนบ้าง?', 124, catCardY + 76);
+
+      const sortedCats = [...s.categories].sort((a, b) => b.amount - a.amount);
+      sortedCats.forEach((cat, idx) => {
+        const y = catCardY + 150 + idx * 96;
+        const pct = totalSpent > 0 ? Math.round((cat.amount / totalSpent) * 100) : 0;
+
+        ctx.fillStyle = t.title;
+        ctx.font = '700 30px "Noto Sans Thai", Inter, sans-serif';
+        ctx.fillText(cat.name, 124, y);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = t.muted;
+        ctx.font = '700 28px "JetBrains Mono", "Noto Sans Thai", monospace';
+        const valText = s.hideAmounts ? `${pct}%` : `${Number(cat.amount).toLocaleString('th-TH')} ฿ (${pct}%)`;
+        ctx.fillText(valText, W - 124, y);
+        ctx.textAlign = 'left';
+
+        // Bar Track
+        const trackW = W - 248;
+        drawRoundRect(ctx, 124, y + 20, trackW, 24, 12);
+        ctx.fillStyle = t.barTrack;
+        ctx.fill();
+
+        // Bar Fill
+        const fillW = Math.max(24, (trackW * pct) / 100);
+        drawRoundRect(ctx, 124, y + 20, fillW, 24, 12);
+        ctx.fillStyle = cat.color;
+        ctx.fill();
+      });
+
+      // AI Insight Bubble
+      const insY = catCardY + 576;
+      drawRoundRect(ctx, 76, insY, W - 152, 198, 36);
+      ctx.fillStyle = t.insightBg;
+      ctx.fill();
+      ctx.strokeStyle = t.cardBorder;
+      ctx.stroke();
+
+      ctx.fillStyle = t.accent;
+      ctx.font = '800 26px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText('✨ AI INSIGHT', 120, insY + 56);
+
+      ctx.fillStyle = t.title;
+      ctx.font = '600 30px "Noto Sans Thai", Inter, sans-serif';
+      const insLines = wrapTextLines(ctx, s.insight, W - 240, 2);
+      insLines.forEach((ln, i) => ctx.fillText(ln, 120, insY + 108 + i * 48));
+
+      // Bottom Viral Footer & Subtle @jamwaihai Watermark
+      const footY = H - 104;
+      if (s.showRefOnCard) {
+        drawRoundRect(ctx, 76, footY - 68, 430, 88, 24);
+        ctx.fillStyle = t.cardBg;
+        ctx.fill();
+        ctx.strokeStyle = t.cardBorder;
+        ctx.stroke();
+        ctx.fillStyle = t.muted;
+        ctx.font = '600 21px "Noto Sans Thai", Inter, sans-serif';
+        ctx.fillText('ใช้โค้ดนี้รับ Pro ฟรี +30 วัน', 104, footY - 32);
+        ctx.fillStyle = t.accent;
+        ctx.font = '800 32px "JetBrains Mono", monospace';
+        ctx.fillText(state.referral.code, 104, footY + 6);
+      }
+
+      // Subtle Corner Watermark (@jamwaihai)
+      ctx.textAlign = 'right';
+      ctx.fillStyle = t.watermarkSub;
+      ctx.font = '500 22px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText('จดสลิปอัตโนมัติใน LINE OA', W - 76, footY - 26);
+      ctx.fillStyle = t.watermark;
+      ctx.font = '900 42px "JetBrains Mono", "Noto Sans Thai", sans-serif';
+      ctx.fillText('@jamwaihai', W - 76, footY + 22);
+      ctx.textAlign = 'left';
+    }
+
+    function drawReceiptTemplate(ctx, W, H, metrics) {
+      const { s, totalSpent, budget, pctUsed, remaining, underBudget } = metrics;
+
+      // Soft warm editorial background
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#18181B');
+      bg.addColorStop(1, '#27272A');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Paper Receipt Sheet with Zigzag Top & Bottom
+      const rx = 104, ry = 128, rw = W - 208, rh = H - 256;
+      ctx.fillStyle = '#FAF8F3';
+      ctx.beginPath();
+      const teeth = 24, tw = rw / teeth;
+      ctx.moveTo(rx, ry + 18);
+      for (let i = 0; i < teeth; i++) {
+        ctx.lineTo(rx + i * tw + tw / 2, ry);
+        ctx.lineTo(rx + (i + 1) * tw, ry + 18);
+      }
+      ctx.lineTo(rx + rw, ry + rh - 18);
+      for (let i = teeth; i > 0; i--) {
+        ctx.lineTo(rx + i * tw - tw / 2, ry + rh);
+        ctx.lineTo(rx + (i - 1) * tw, ry + rh - 18);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Header inside receipt
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '900 48px "JetBrains Mono", monospace';
+      ctx.fillText('JAMWAIHAI RECEIPT', W / 2, ry + 110);
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 26px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(`สรุปการเงินรายสัปดาห์ • ${s.weekLabel}`, W / 2, ry + 158);
+
+      // Dashed divider
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([12, 10]);
+      ctx.beginPath(); ctx.moveTo(rx + 56, ry + 206); ctx.lineTo(rx + rw - 56, ry + 206); ctx.stroke();
+
+      // Persona Stamp
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '800 44px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(s.persona, W / 2, ry + 290);
+
+      if (s.showBudgetBadge) {
+        ctx.save();
+        ctx.translate(W / 2, ry + 368);
+        ctx.rotate(-0.04);
+        drawRoundRect(ctx, -230, -34, 460, 68, 12);
+        ctx.setLineDash([]);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = underBudget ? '#059669' : '#E11D48';
+        ctx.stroke();
+        ctx.fillStyle = underBudget ? '#059669' : '#E11D48';
+        ctx.font = '800 30px "Noto Sans Thai", Inter, sans-serif';
+        ctx.fillText(underBudget ? 'STAMP: รอดตาย! อยู่ในงบ' : 'STAMP: เกินงบนิดหน่อย!', 0, 10);
+        ctx.restore();
+      }
+
+      // Dashed divider
+      ctx.setLineDash([12, 10]);
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.beginPath(); ctx.moveTo(rx + 56, ry + 450); ctx.lineTo(rx + rw - 56, ry + 450); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Itemized list
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#64748B';
+      ctx.font = '700 24px "JetBrains Mono", monospace';
+      ctx.fillText('QTY  CATEGORY', rx + 64, ry + 510);
+      ctx.textAlign = 'right';
+      ctx.fillText(s.hideAmounts ? 'SHARE' : 'AMOUNT (THB)', rx + rw - 64, ry + 510);
+
+      const sortedCats = [...s.categories].sort((a, b) => b.amount - a.amount);
+      sortedCats.forEach((cat, idx) => {
+        const y = ry + 594 + idx * 102;
+        const pct = totalSpent > 0 ? Math.round((cat.amount / totalSpent) * 100) : 0;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 32px "Noto Sans Thai", Inter, sans-serif';
+        ctx.fillText(`0${idx + 1}   ${cat.name}`, rx + 64, y);
+
+        ctx.textAlign = 'right';
+        ctx.font = '700 32px "JetBrains Mono", monospace';
+        ctx.fillText(s.hideAmounts ? `${pct}%` : `${Number(cat.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })}`, rx + rw - 64, y);
+
+        // Mini bar underneath
+        drawRoundRect(ctx, rx + 64, y + 18, rw - 128, 12, 6);
+        ctx.fillStyle = '#E2E8F0';
+        ctx.fill();
+        drawRoundRect(ctx, rx + 64, y + 18, Math.max(16, ((rw - 128) * pct) / 100), 12, 6);
+        ctx.fillStyle = '#0F172A';
+        ctx.fill();
+      });
+
+      // Total Section
+      const totY = ry + 1040;
+      ctx.setLineDash([12, 10]);
+      ctx.strokeStyle = '#94A3B8';
+      ctx.beginPath(); ctx.moveTo(rx + 56, totY); ctx.lineTo(rx + rw - 56, totY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '800 36px "JetBrains Mono", "Noto Sans Thai", sans-serif';
+      ctx.fillText(`TOTAL (${s.slipCount} SLIPS)`, rx + 64, totY + 84);
+      ctx.textAlign = 'right';
+      ctx.font = '900 56px "JetBrains Mono", monospace';
+      ctx.fillText(s.hideAmounts ? `${pctUsed}% BUDGET` : `${totalSpent.toLocaleString('th-TH')} ฿`, rx + rw - 64, totY + 86);
+
+      // AI Note
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 27px "Noto Sans Thai", Inter, sans-serif';
+      const insLines = wrapTextLines(ctx, `AI NOTE: ${s.insight}`, rw - 128, 3);
+      insLines.forEach((ln, i) => ctx.fillText(ln, rx + 64, totY + 166 + i * 44));
+
+      // Decorative Barcode
+      const barY = ry + rh - 245;
+      ctx.fillStyle = '#0F172A';
+      let bx = rx + 120;
+      const pattern = [4, 2, 7, 3, 2, 6, 4, 2, 3, 8, 2, 5, 3, 6, 2, 4, 7, 2, 3, 5, 4, 2, 8, 3, 4, 6, 2, 3, 5, 4];
+      for (let i = 0; i < pattern.length * 2 && bx < rx + rw - 130; i++) {
+        const w = pattern[i % pattern.length] * 2.1;
+        if (i % 2 === 0) ctx.fillRect(bx, barY, w, 72);
+        bx += w + 4;
+      }
+
+      // Watermark & Ref Code inside Receipt Bottom
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#64748B';
+      ctx.font = '700 24px "JetBrains Mono", monospace';
+      if (s.showRefOnCard) ctx.fillText(`CODE: ${state.referral.code} (+30D PRO)`, rx + 64, ry + rh - 90);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '900 34px "JetBrains Mono", monospace';
+      ctx.fillText('@jamwaihai', rx + rw - 64, ry + rh - 86);
+      ctx.textAlign = 'left';
+    }
+
+    // =========================================================================
+    // 3. STORY STUDIO CONTROLS & DOWNLOAD / SHARE
+    // =========================================================================
+    function selectTemplate(tpl) {
+      state.template = tpl;
+      ['midnight', 'matcha', 'receipt', 'wrapped'].forEach(k => {
+        const el = document.getElementById(`tpl-btn-${k}`);
+        if (!el) return;
+        el.className = k === tpl
+          ? 'tpl-card p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50/50 dark:bg-indigo-500/10 text-left transition shadow-xs'
+          : 'tpl-card p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-left transition hover:border-slate-300 dark:hover:border-slate-700';
+      });
+      renderStoryCanvas();
+      saveState();
+    }
+
+    function renderCategoryInputs() {
+      const box = document.getElementById('story-cat-inputs');
+      box.innerHTML = state.story.categories.map((cat, idx) => `
+        <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/80 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+          <span class="w-3 h-3 rounded-full shrink-0" style="background:${cat.color}"></span>
+          <input type="text" value="${escapeAttr(cat.name)}" oninput="updateCatField(${idx}, 'name', this.value)"
+            class="flex-1 min-w-0 bg-transparent text-xs font-medium focus:outline-none" />
+          <input type="number" step="10" value="${cat.amount}" oninput="updateCatField(${idx}, 'amount', this.value)"
+            class="w-20 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-right text-xs font-bold focus:outline-none focus:border-indigo-500" />
+        </div>`).join('');
+    }
+
+    function updateCatField(idx, field, value) {
+      if (field === 'amount') state.story.categories[idx].amount = Math.max(0, Number(value) || 0);
+      else state.story.categories[idx].name = value;
+      updateStoryTotalsAndPreview();
+      saveState();
+    }
+
+    function updateStoryFromInputs() {
+      state.story.weekLabel = document.getElementById('in-week-label').value;
+      state.story.persona = document.getElementById('in-persona').value;
+      state.story.weeklyBudget = Number(document.getElementById('in-weekly-budget').value) || 1;
+      state.story.slipCount = Number(document.getElementById('in-slip-count').value) || 0;
+      state.story.insight = document.getElementById('in-insight').value;
+      state.story.hideAmounts = document.getElementById('opt-hide-amounts').checked;
+      state.story.showRefOnCard = document.getElementById('opt-show-ref').checked;
+      state.story.showBudgetBadge = document.getElementById('opt-budget-badge').checked;
+      updateStoryTotalsAndPreview();
+      saveState();
+    }
+
+    function updateStoryTotalsAndPreview() {
+      const total = state.story.categories.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+      document.getElementById('calc-total-spent-label').textContent = `รวม ${total.toLocaleString('th-TH')} ฿`;
+      document.getElementById('story-caption-preview').textContent =
+        `สรุปการเงินสัปดาห์นี้ได้ฉายา "${state.story.persona}" จดสลิปอัตโนมัติใน LINE ที่ @jamwaihai ใช้โค้ด ${state.referral.code} รับ Pro ฟรีเพิ่ม +30 วัน!`;
+      renderStoryCanvas();
+    }
+
+    function randomizePersona() {
+      const next = PERSONAS[Math.floor(Math.random() * PERSONAS.length)];
+      document.getElementById('in-persona').value = next;
+      updateStoryFromInputs();
+    }
+
+    function downloadStoryPng() {
+      const canvas = document.getElementById('story-canvas');
+      const a = document.createElement('a');
+      a.download = `jamwaihai-story-${state.template}-${Date.now()}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('ดาวน์โหลดภาพ IG Story 1080×1920 PNG เรียบร้อย พร้อมแชร์!', 'success');
+    }
+
+    async function shareStoryNative() {
+      const canvas = document.getElementById('story-canvas');
+      try {
+        if (navigator.canShare && navigator.share) {
+          const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          const file = new File([blob], 'jamwaihai-weekly-story.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'Weekly Cashflow Recap — @jamwaihai',
+              text: document.getElementById('story-caption-preview').textContent,
+              files: [file],
+            });
+            return;
+          }
+        }
+      } catch (_e) {}
+      downloadStoryPng();
+    }
+
+    function copyStoryCaption() {
+      copyToClipboard(document.getElementById('story-caption-preview').textContent, 'คัดลอกแคปชันพร้อมโค้ดชวนเพื่อนแล้ว');
+    }
+
+    // =========================================================================
+    // 4. REFERRAL SYSTEM LOGIC & MILESTONE LADDER
+    // =========================================================================
+    function getReferralShareUrl() {
+      return `https://liff.line.me/jamwaihai-app?ref=${encodeURIComponent(state.referral.code)}`;
+    }
+
+    function renderReferralTab() {
+      const code = state.referral.code;
+      const url = getReferralShareUrl();
+      const friends = state.referral.friends;
+      const converted = friends.filter(f => f.status === 'rewarded').length;
+      const freeDays = Math.min(360, converted * 30);
+      const valueSaved = Math.round((freeDays / 365) * 590);
+
+      document.getElementById('ref-code-display').textContent = code;
+      document.getElementById('ref-link-input').value = url;
+      document.getElementById('sim-friend-code').value = code;
+      document.getElementById('nav-bonus-badge').textContent = `+${freeDays} วัน`;
+
+      document.getElementById('ref-kpi-converted').textContent = `${converted} คน`;
+      document.getElementById('ref-kpi-days').textContent = `+${freeDays} วัน`;
+      document.getElementById('ref-kpi-value').textContent = `${valueSaved.toLocaleString('th-TH')} ฿`;
+
+      // Render QR code for referral link
+      const qrBox = document.getElementById('ref-qr-box');
+      if (window.qrcode && qrBox) {
+        const qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        qrBox.innerHTML = qr.createSvgTag({ cellSize: 2, margin: 0 });
+        const svg = qrBox.querySelector('svg');
+        if (svg) { svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%'); }
+      }
+
+      // Milestone ladder (1, 3, 6, 12 friends)
+      const pct = Math.min(100, Math.round((converted / 12) * 100));
+      document.getElementById('milestone-bar').style.width = `${pct}%`;
+      document.getElementById('milestone-pct-text').textContent = `${converted}/12 คน (${pct}%)`;
+      const nextTarget = [1, 3, 6, 12].find(n => n > converted);
+      document.getElementById('milestone-next-hint').textContent = nextTarget
+        ? `ชวนเพื่อนอัปเกรด Pro เพิ่มอีก ${nextTarget - converted} คน เพื่อปลดล็อกรางวัลขั้นถัดไป!`
+        : '🎉 ยินดีด้วย! คุณสะสมครบ 12 คน รับ Pro ฟรีเต็ม 1 ปี (360 วัน) แล้ว!';
+
+      const tiers = [
+        { need: 1, title: '1 คน', reward: '+30 วันฟรี', icon: '🎁' },
+        { need: 3, title: '3 คน', reward: '+90 วัน (3 เดือน)', icon: '🚀' },
+        { need: 6, title: '6 คน', reward: '+180 วัน (ครึ่งปี)', icon: '🔥' },
+        { need: 12, title: '12 คน', reward: 'ฟรี 1 ปีเต็ม!', icon: '👑' },
+      ];
+      document.getElementById('milestone-tiers').innerHTML = tiers.map(t => {
+        const done = converted >= t.need;
+        return `
+          <div class="p-3 rounded-xl border ${done
+            ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/40'
+            : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700'}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-base">${t.icon}</span>
+              <span class="text-[10px] font-bold ${done ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-400'}">${done ? '✓ สำเร็จ' : `${converted}/${t.need}`}</span>
+            </div>
+            <div class="font-bold text-slate-900 dark:text-white">${t.title}</div>
+            <div class="text-[11px] ${done ? 'text-emerald-700 dark:text-emerald-300 font-semibold' : 'text-slate-500 dark:text-slate-400'}">${t.reward}</div>
+          </div>`;
+      }).join('');
+
+      // Friends Table
+      document.getElementById('ref-table-count').textContent = `${friends.length} รายการ`;
+      document.getElementById('ref-friends-tbody').innerHTML = friends.map(f => {
+        const isRewarded = f.status === 'rewarded';
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-3 px-2.5">
+              <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(f.name)}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(f.date)}</div>
+            </td>
+            <td class="py-3 px-2.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isRewarded
+                ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                : 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'}">
+                ${isRewarded ? 'อัปเกรด Pro 590฿ แล้ว' : 'สมัคร Free (รออัปเกรด)'}
+              </span>
+            </td>
+            <td class="py-3 px-2.5 font-mono font-bold ${isRewarded ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">
+              ${isRewarded ? `+${f.days} วัน` : 'รอโอน 590฿'}
+            </td>
+            <td class="py-3 px-2.5 text-right">
+              ${isRewarded
+                ? '<span class="text-[11px] text-slate-400">แจกวันแล้ว</span>'
+                : `<button onclick="convertPendingFriend('${f.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">จำลองโอน 590฿</button>`
+              }
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function simulateFriendSignup(instantPaid) {
+      const name = (document.getElementById('sim-friend-name').value || '').trim() || 'เพื่อนใหม่';
+      const enteredCode = (document.getElementById('sim-friend-code').value || '').trim().toUpperCase();
+      if (enteredCode !== state.referral.code) {
+        return showToast(`โค้ด "${enteredCode}" ไม่ตรงกับโค้ดของคุณ (${state.referral.code})`, 'error');
+      }
+      state.referral.friends.unshift({
+        id: 'r_' + Date.now(),
+        name,
+        status: instantPaid ? 'rewarded' : 'pending',
+        days: instantPaid ? 30 : 0,
+        date: 'เมื่อสักครู่',
+      });
+      saveState();
+      renderReferralTab();
+      showToast(
+        instantPaid
+          ? `🎉 ${name} โอน 590฿ สำเร็จ! ระบบบวก Pro ฟรี +30 วันให้คุณและเพื่อนแล้ว`
+          : `บันทึกการสมัครของ ${name} (Pending) แล้ว — รางวัลจะเข้าเมื่อเพื่อนอัปเกรด Pro`,
+        instantPaid ? 'success' : 'info'
+      );
+    }
+
+    function convertPendingFriend(id) {
+      const f = state.referral.friends.find(x => x.id === id);
+      if (!f) return;
+      f.status = 'rewarded';
+      f.days = 30;
+      saveState();
+      renderReferralTab();
+      showToast(`🎉 ${f.name} อัปเกรด Pro 590฿ แล้ว! คุณได้รับ +30 วันฟรีอัตโนมัติ`, 'success');
+    }
+
+    function simulateSelfReferralAbuse() {
+      showToast('🛡️ Anti-Abuse Guard บล็อกแล้ว: ตรวจพบ referrer_user_id === referee_user_id (ห้ามใช้โค้ดตัวเอง)', 'error');
+    }
+
+    function openEditRefCodeModal() {
+      document.getElementById('modal-ref-input').value = state.referral.code;
+      document.getElementById('app-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeModal() { document.getElementById('app-modal').classList.add('hidden'); }
+
+    function saveCustomRefCode() {
+      const raw = (document.getElementById('modal-ref-input').value || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (raw.length < 4) return showToast('กรุณาตั้งโค้ดอย่างน้อย 4 ตัวอักษร', 'error');
+      state.referral.code = raw;
+      saveState();
+      closeModal();
+      renderReferralTab();
+      updateStoryTotalsAndPreview();
+      showToast(`เปลี่ยนโค้ดชวนเพื่อนเป็น ${raw} เรียบร้อย`, 'success');
+    }
+
+    function copyRefCode() { copyToClipboard(state.referral.code, `คัดลอกโค้ด ${state.referral.code} แล้ว`); }
+    function copyRefLink() { copyToClipboard(getReferralShareUrl(), 'คัดลอกลิงก์ชวนเพื่อนเรียบร้อย'); }
+    function copyLineInviteMessage() {
+      const msg = `เราใช้ LINE @jamwaihai โยนสลิปให้ AI จดรายรับ-รายจ่ายอัตโนมัติ สะดวกมาก! ลองใช้ผ่านลิงก์นี้หรือกรอกโค้ด ${state.referral.code} ถ้าอัปเกรด Pro 590฿/ปี รับวันใช้งานฟรีเพิ่มคนละ +30 วันเลย 👉 ${getReferralShareUrl()}`;
+      copyToClipboard(msg, 'คัดลอกข้อความชวนเพื่อนลง LINE เรียบร้อย!');
+    }
+
+    // =========================================================================
+    // 5. DEV CODE SNIPPETS & SANDBOX SYNC
+    // =========================================================================
+    function selectDevSnippet(key) {
+      state.activeDevTab = key;
+      ['sql', 'satori', 'api'].forEach(k => {
+        const btn = document.getElementById(`dev-tab-${k}`);
+        if (!btn) return;
+        btn.className = k === key
+          ? 'px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-indigo-600 text-white shadow-xs transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      });
+      document.getElementById('dev-code-box').textContent = DEV_SNIPPETS[key];
+    }
+
+    function copyActiveCodeSnippet() {
+      copyToClipboard(DEV_SNIPPETS[state.activeDevTab], 'คัดลอกโค้ด Production เรียบร้อยแล้ว');
+    }
+
+    function syncFromMainApp() {
+      try {
+        const raw = localStorage.getItem(SANDBOX_STORAGE_KEY);
+        if (!raw) return showToast('ยังไม่พบข้อมูลรายการใน index.html (ใช้ข้อมูลตัวอย่างปัจจุบันได้เลย)', 'info');
+        const sb = JSON.parse(raw);
+        const txs = (sb?.db?.transactions || []).filter(t => t.status === 'confirmed' && t.type === 'expense');
+        if (txs.length === 0) return showToast('ยังไม่มีรายจ่ายใน index.html ให้ดึงมาคำนวณ', 'info');
+
+        const grouped = {};
+        txs.forEach(t => {
+          const cat = t.sub_category || 'อื่นๆ';
+          grouped[cat] = (grouped[cat] || 0) + Number(t.amount);
+        });
+        const palette = ['#10B981', '#38BDF8', '#F59E0B', '#A855F7'];
+        const top4 = Object.entries(grouped).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name, amount], i) => ({
+          name, amount: Math.round(amount), color: palette[i % palette.length],
+        }));
+        while (top4.length < 4) top4.push({ name: 'อื่นๆ', amount: 0, color: palette[top4.length % palette.length] });
+
+        state.story.categories = top4;
+        state.story.slipCount = txs.length;
+        document.getElementById('in-slip-count').value = txs.length;
+        renderCategoryInputs();
+        updateStoryTotalsAndPreview();
+        saveState();
+        showToast(`ซิงก์ยอดจริง ${txs.length} สลิปจาก index.html ลงการ์ด IG Story แล้ว!`, 'success');
+      } catch (_e) {
+        showToast('ไม่สามารถอ่านข้อมูลจาก Sandbox ได้', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION, THEME, STORAGE & UTILITIES
+    // =========================================================================
+    function switchMainTab(tab) {
+      state.activeTab = tab;
+      ['story', 'referral', 'dev'].forEach(t => {
+        document.getElementById(`pane-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-xs'
+          : 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      });
+      if (tab === 'story') renderStoryCanvas();
+      if (tab === 'referral') renderReferralTab();
+      if (tab === 'dev') selectDevSnippet(state.activeDevTab);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('theme-icon')?.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function copyToClipboard(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(msg, 'success'); } catch (_e) {}
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const cls = {
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+        error: 'bg-rose-900 text-rose-50 border-rose-700',
+        info: 'bg-slate-900 text-slate-50 border-slate-700',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-medium ${cls[type] || cls.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
+
+    function saveState() {
+      try { localStorage.setItem(GROWTH_STORAGE_KEY, JSON.stringify(state)); } catch (_e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(GROWTH_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            story: { ...state.story, ...(parsed.story || {}) },
+            referral: { ...state.referral, ...(parsed.referral || {}) },
+          };
+        }
+      } catch (_e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme();
+
+      // Hydrate form inputs
+      document.getElementById('in-week-label').value = state.story.weekLabel;
+      document.getElementById('in-persona').value = state.story.persona;
+      document.getElementById('in-weekly-budget').value = state.story.weeklyBudget;
+      document.getElementById('in-slip-count').value = state.story.slipCount;
+      document.getElementById('in-insight').value = state.story.insight;
+      document.getElementById('opt-hide-amounts').checked = state.story.hideAmounts;
+      document.getElementById('opt-show-ref').checked = state.story.showRefOnCard;
+      document.getElementById('opt-budget-badge').checked = state.story.showBudgetBadge;
+
+      renderCategoryInputs();
+      selectTemplate(state.template);
+      updateStoryTotalsAndPreview();
+      renderReferralTab();
+      selectDevSnippet(state.activeDevTab);
+      switchMainTab(state.activeTab || 'story');
+
+      // Ensure webfonts are ready before final crisp Canvas paint
+      if (document.fonts?.ready) {
+        document.fonts.ready.then(() => renderStoryCanvas());
+      }
+    });
+  </script>
+</body>
+</html>

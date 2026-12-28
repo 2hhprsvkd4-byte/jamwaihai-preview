@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="th" class="light scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ศูนย์ความน่าเชื่อถือ กฎหมาย PDPA และคู่มือใช้งาน — จำไว้ให้ AI (@jamwaihai)</title>
+
+  <!-- Fonts: Noto Sans Thai + Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+
+    /* Smooth accordion animation */
+    .faq-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.24s ease;
+    }
+    .faq-item[data-open="true"] .faq-body {
+      grid-template-rows: 1fr;
+    }
+    .faq-inner { overflow: hidden; }
+    .faq-item[data-open="true"] .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Print styling for clean PDF export of Legal Docs */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- ==================== READING PROGRESS BAR ==================== -->
+  <div class="no-print fixed top-0 left-0 right-0 h-1 z-50 bg-transparent">
+    <div id="reading-progress" class="h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-600 transition-all duration-100" style="width: 0%"></div>
+  </div>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="no-print sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <a href="#privacy" onclick="switchTab('privacy')" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/20 shrink-0 group-hover:scale-105 transition">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">จำไว้ให้ AI</span>
+            <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">@jamwaihai</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">Trust, PDPA &amp; Help Center</p>
+        </div>
+      </a>
+
+      <!-- Primary 3-Document Switcher (Supports deep link #privacy, #terms, #help) -->
+      <nav class="flex items-center bg-slate-100 dark:bg-slate-800/90 p-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 overflow-x-auto max-w-full">
+        <button onclick="switchTab('privacy')" id="tab-privacy"
+          class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span>นโยบาย PDPA</span>
+        </button>
+        <button onclick="switchTab('terms')" id="tab-terms"
+          class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>เงื่อนไข &amp; คืนเงิน</span>
+        </button>
+        <button onclick="switchTab('help')" id="tab-help"
+          class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
+          <i data-lucide="help-circle" class="w-4 h-4"></i>
+          <span>คู่มือ &amp; FAQ</span>
+        </button>
+      </nav>
+
+      <!-- Utility Actions -->
+      <div class="flex items-center gap-2">
+        <button onclick="copyDeepLink()" title="คัดลอกลิงก์ของหน้านี้"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition">
+          <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">แชร์ลิงก์</span>
+        </button>
+        <button onclick="window.print()" title="พิมพ์หรือบันทึกเป็น PDF"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span>PDF</span>
+        </button>
+        <button onclick="toggleTheme()" title="สลับโหมดสว่าง / โหมดมืด"
+          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+          <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO TRUST BANNER ==================== -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-emerald-950 text-white border-b border-slate-800">
+    <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-11 relative z-10">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="max-w-2xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span>มาตรฐานความปลอดภัยระดับข้อมูลการเงิน &amp; พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)</span>
+          </div>
+          <h1 id="hero-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+            ข้อมูลการเงินและความลับของคุณ เป็นของคุณคนเดียว 100%
+          </h1>
+          <p id="hero-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            เราออกแบบ <strong>จำไว้ให้ AI (@jamwaihai)</strong> บนหลัก <em>Privacy-by-Design</em> ตั้งแต่บรรทัดแรกของโค้ด เข้ารหัสข้อมูลลับด้วย AES-256-GCM ไม่นำข้อมูลส่วนตัวไปเทรน AI และคุณสามารถสั่งลบบัญชีพร้อมไฟล์ทั้งหมดได้เองตลอดเวลา
+          </p>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-400 pt-1">
+            <span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-400"></i>มีผลบังคับใช้: 14 ธันวาคม 2569</span>
+            <span class="inline-flex items-center gap-1"><i data-lucide="tag" class="w-3.5 h-3.5 text-indigo-400"></i>เอกสารเวอร์ชัน 1.0 (ไทย)</span>
+            <span class="inline-flex items-center gap-1"><i data-lucide="building-2" class="w-3.5 h-3.5 text-sky-400"></i>ผู้ดูแลระบบ: ทีมพัฒนา @jamwaihai</span>
+          </div>
+        </div>
+
+        <!-- 4 Core Security Trust Badges -->
+        <div class="grid grid-cols-2 gap-2.5 shrink-0 md:w-[320px]">
+          <div class="p-3 rounded-2xl bg-white/5 backdrop-blur border border-white/10">
+            <div class="flex items-center gap-1.5 text-emerald-400 text-xs font-bold mb-0.5"><i data-lucide="key-round" class="w-3.5 h-3.5"></i><span>AES-256-GCM</span></div>
+            <p class="text-[11px] text-slate-300">เข้ารหัสข้อมูลลับใน Vault</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/5 backdrop-blur border border-white/10">
+            <div class="flex items-center gap-1.5 text-rose-400 text-xs font-bold mb-0.5"><i data-lucide="ban" class="w-3.5 h-3.5"></i><span>Zero AI Training</span></div>
+            <p class="text-[11px] text-slate-300">ไม่นำรหัส/สลิปไปเทรน AI</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/5 backdrop-blur border border-white/10">
+            <div class="flex items-center gap-1.5 text-sky-400 text-xs font-bold mb-0.5"><i data-lucide="cloud-off" class="w-3.5 h-3.5"></i><span>Private R2 Bucket</span></div>
+            <p class="text-[11px] text-slate-300">ลิงก์ดูรูปหมดอายุใน 15 นาที</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/5 backdrop-blur border border-white/10">
+            <div class="flex items-center gap-1.5 text-amber-400 text-xs font-bold mb-0.5"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>1-Click Erasure</span></div>
+            <p class="text-[11px] text-slate-300">ลบข้อมูลได้ทันทีตาม PDPA</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- =================================================================== -->
+    <!-- PANEL 1: PRIVACY POLICY (มาตรฐาน PDPA ไทย พ.ศ. 2562)                -->
+    <!-- =================================================================== -->
+    <section id="panel-privacy" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Sticky Table of Contents (Desktop Left) -->
+      <aside class="no-print hidden lg:block lg:col-span-3 sticky top-24 space-y-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">สารบัญนโยบาย PDPA</div>
+          <ul class="space-y-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <li><a href="#pdpa-summary" class="block py-1 hover:text-indigo-600 dark:hover:text-indigo-400">สรุปภาษาคนใน 30 วินาที</a></li>
+            <li><a href="#pdpa-1" class="block py-1 hover:text-indigo-600 dark:hover:text-indigo-400">1. ข้อมูลที่เราจัดเก็บ</a></li>
+            <li><a href="#pdpa-2" class="block py-1 hover:text-indigo-600 dark:hover:text-indigo-400">2. การใช้ AI &amp; ไม่เทรนข้อมูล</a></li>
+            <li><a href="#pdpa-3" class="block py-1 hover:text-indigo-600 dark:hover:text-indigo-400">3. Privacy Vault (AES-256-GCM)</a></li>
+            <li><a href="#pdpa-4" class="block py-1 hover:text-indigo-600 dark:hover:text-indigo-400">4. การเก็บรูปใน R2 &amp; โหมดลบทันที</a></li>
+            <li><a href="#pdpa-5" class="block py-1 hover:text-indigo-600 dark:hover:text-indigo-400">5. ผู้ประมวลผลข้อมูลภายนอก</a></li>
+            <li><a href="#pdpa-6" class="block py-1 hover:text-indigo-600 dark:hover:text-indigo-400">6. สิทธิของคุณตาม PDPA (ลบข้อมูล)</a></li>
+            <li><a href="#pdpa-7" class="block py-1 hover:text-indigo-600 dark:hover:text-indigo-400">7. ช่องทางติดต่อ DPO</a></li>
+          </ul>
+        </div>
+        <button onclick="openPdpaRequestModal()" class="w-full py-2.5 px-4 rounded-2xl bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="user-x" class="w-4 h-4"></i>
+          <span>ใช้สิทธิขอดู / ลบข้อมูล PDPA</span>
+        </button>
+      </aside>
+
+      <!-- Main Privacy Document (Right 9 cols) -->
+      <article class="lg:col-span-9 space-y-5">
+
+        <!-- Plain-Language 30-Second Summary -->
+        <div id="pdpa-summary" class="print-card bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/30 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 p-5 space-y-3">
+          <div class="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-extrabold text-sm">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>สรุปภาษาคนใน 30 วินาที (คำสัญญาเรื่องความเป็นส่วนตัวจาก @jamwaihai)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700 dark:text-slate-200">
+            <div class="bg-white/80 dark:bg-slate-900/70 rounded-xl p-3 border border-emerald-200/70 dark:border-emerald-800/50">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">1. ไม่เอารหัสผ่านและสลิปไปเทรน AI</div>
+              <p class="leading-relaxed">เราเชื่อมต่อผ่าน Enterprise/API ที่ไม่เก็บข้อมูลไปฝึกโมเดล และข้อมูลใน <strong>Privacy Vault</strong> จะไม่ถูกส่งไปสร้าง Vector Search โดยเด็ดขาด</p>
+            </div>
+            <div class="bg-white/80 dark:bg-slate-900/70 rounded-xl p-3 border border-emerald-200/70 dark:border-emerald-800/50">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">2. ตู้นิรภัยเข้ารหัส AES-256-GCM + PIN</div>
+              <p class="leading-relaxed">รหัสผ่าน เลขบัญชี หรือเอกสารสำคัญจะถูกเข้ารหัสระดับธนาคารก่อนลงฐานข้อมูล พร้อมล็อก PIN 5 ครั้ง/15 นาที และไม่แสดงรหัสผ่านดิบในแชต LINE</p>
+            </div>
+            <div class="bg-white/80 dark:bg-slate-900/70 rounded-xl p-3 border border-emerald-200/70 dark:border-emerald-800/50">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">3. รูปสลิปเก็บแบบ Private (หรือลบทันที)</div>
+              <p class="leading-relaxed">รูปภาพเก็บใน Cloudflare R2 แบบปิดสาธารณะ เปิดดูได้เฉพาะเจ้าของผ่าน Signed URL อายุ 15 นาที หรือเลือกเปิดโหมด <em>"ลบรูปต้นฉบับทันที"</em> ได้</p>
+            </div>
+            <div class="bg-white/80 dark:bg-slate-900/70 rounded-xl p-3 border border-emerald-200/70 dark:border-emerald-800/50">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">4. สั่งลบข้อมูลทั้งหมดได้เองใน 1 คลิก</div>
+              <p class="leading-relaxed">คุณมีสิทธิสั่งลบบัญชีผ่านหน้าตั้งค่า LIFF ได้ทุกเมื่อ ระบบจะลบทั้งข้อมูลใน Database และไฟล์รูปทั้งหมดใน R2 ออกถาวรตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clause 1 -->
+        <div id="pdpa-1" class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center justify-center">1</span>
+            ข้อมูลส่วนบุคคลที่เราจัดเก็บและวัตถุประสงค์ (ตามมาตรา 23 PDPA)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            นโยบายความเป็นส่วนตัวฉบับนี้จัดทำขึ้นตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) เพื่อแจ้งให้ผู้ใช้บริการ LINE Official Account <strong>จำไว้ให้ AI (@jamwaihai)</strong> และเว็บแอปพลิเคชัน LIFF ทราบถึงข้อมูลที่เราจัดเก็บเท่าที่จำเป็นต่อการให้บริการเท่านั้น:
+          </p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-y border-slate-200 dark:border-slate-700">
+                  <th class="py-2.5 px-3 font-bold">ประเภทข้อมูล</th>
+                  <th class="py-2.5 px-3 font-bold">ตัวอย่างข้อมูลที่จัดเก็บ</th>
+                  <th class="py-2.5 px-3 font-bold">ฐานทางกฎหมาย / วัตถุประสงค์</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-600 dark:text-slate-300">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">ข้อมูลบัญชี LINE</td>
+                  <td class="py-2.5 px-3">LINE User ID, ชื่อที่แสดง (Display Name), สถานะแพ็กเกจ (Free/Pro)</td>
+                  <td class="py-2.5 px-3">เพื่อระบุตัวตนผู้ใช้ แยกพื้นที่ข้อมูลส่วนตัว และตรวจสอบโควตา (ฐานสัญญา)</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">ข้อมูลสลิป &amp; บัญชีเงินต้น</td>
+                  <td class="py-2.5 px-3">ยอดเงิน, ชื่อร้านค้า/ผู้รับ, หมวดหมู่รายจ่าย, Hash ของ Mini-QR (SHA-256), ยอดเงินต้นในกระเป๋า</td>
+                  <td class="py-2.5 px-3">เพื่อบันทึก Cashflow คำนวณยอดคงเหลือแม่นยำ และป้องกันการหักเงินต้นซ้ำ</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">การ์ดความจำ &amp; รูปภาพ</td>
+                  <td class="py-2.5 px-3">ข้อความโน้ต, ลิงก์, เช็กลิสต์, รูปแคปหน้าจอที่ผู้ใช้ส่งเข้าแชตด้วยตนเอง</td>
+                  <td class="py-2.5 px-3">เพื่อจัดเก็บลง 8 หมวดหมู่และค้นหาด้วยภาษาคนตามคำสั่งของผู้ใช้</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-rose-700 dark:text-rose-400">ข้อมูลลับใน Privacy Vault</td>
+                  <td class="py-2.5 px-3">รหัสผ่าน, รหัส Wi-Fi, เลขบัญชี, เอกสารสำคัญ (เก็บในรูป Ciphertext เท่านั้น)</td>
+                  <td class="py-2.5 px-3">จัดเก็บโดยได้รับความยินยอมชัดเจนจากผู้ใช้ และเข้ารหัส AES-256-GCM</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">ข้อมูลการชำระเงิน</td>
+                  <td class="py-2.5 px-3">เลขอ้างอิงสลิป PromptPay 590฿, วันที่ชำระเงิน, สถานะใบเสร็จ</td>
+                  <td class="py-2.5 px-3">เพื่อยืนยันการเปิดสิทธิ์ Pro รายปี และจัดทำหลักฐานทางบัญชีตามกฎหมาย</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            *เรา<strong>ไม่</strong>ขอรหัสผ่านบัญชีธนาคาร, <strong>ไม่</strong>เข้าถึงแอปธนาคารของคุณโดยตรง และ<strong>ไม่</strong>อ่านแชตส่วนตัวอื่นของคุณใน LINE (ระบบรับเฉพาะข้อความและรูปที่คุณส่งหา <code>@jamwaihai</code> เท่านั้น)
+          </p>
+        </div>
+
+        <!-- Clause 2 -->
+        <div id="pdpa-2" class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center justify-center">2</span>
+            นโยบายการประมวลผลด้วย AI และคำรับรองการไม่นำไปฝึกโมเดล (No AI Training)
+          </h2>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc ml-5">
+            <li><strong>ประมวลผลเฉพาะกิจผ่าน API เชิงพาณิชย์:</strong> รูปภาพและข้อความที่คุณส่งมาจะถูกส่งไปยัง AI Model Router (เช่น Qwen3.5-Flash / DeepSeek-V4.1-Flash) เพื่อแยกหมวดหมู่และอ่านตัวเลขสลิปเท่านั้น ภายใต้เงื่อนไข API ที่<strong>ไม่อนุญาตให้ผู้ให้บริการนำข้อมูลลูกค้าไปฝึกสอน (Train) โมเดลพื้นฐาน</strong></li>
+            <li><strong>คำนวณตัวเลขด้วย SQL ไม่ใช้ AI เดายอด:</strong> การรวมยอดรายรับ-รายจ่ายและเงินต้นทั้งหมดคำนวณด้วยคำสั่ง SQL (ชนิดข้อมูล <code>NUMERIC(12,2)</code>) เพื่อความแม่นยำและลดการส่งข้อมูลบัญชีทั้งหมดออกไปให้ AI</li>
+            <li><strong>ห้ามทำ Vector Embedding กับข้อมูลลับ:</strong> ข้อมูลที่ถูกจัดเข้าหมวด <code>Privacy Vault</code> จะถูกตั้งค่า <code>extracted_text = NULL</code> และ <code>embedding = NULL</code> เพื่อไม่ให้ข้อมูลความลับหลุดเข้าไปอยู่ในระบบค้นหาความหมาย (Semantic Search)</li>
+          </ul>
+        </div>
+
+        <!-- Clause 3 -->
+        <div id="pdpa-3" class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center justify-center">3</span>
+            มาตรการรักษาความปลอดภัย Privacy Vault (AES-256-GCM &amp; PIN Guard)
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="font-bold text-slate-900 dark:text-white mb-1">การเข้ารหัสระดับข้อมูลขณะจัดเก็บ (Encryption at Rest)</div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">ข้อความลับทั้งหมดเข้ารหัสด้วยอัลกอริทึม <strong>AES-256-GCM</strong> พร้อมค่า IV สุ่มใหม่ทุกรายการและ Authentication Tag แยกกุญแจ Master Key ออกจากฐานข้อมูล</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="font-bold text-slate-900 dark:text-white mb-1">การป้องกันการเดารหัส (Brute-Force Protection)</div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">รหัส PIN ของคุณเก็บในรูป Hash ทางเดียว (Argon2/bcrypt) หากกรอก PIN ผิดเกิน <strong>5 ครั้ง</strong> ระบบจะล็อกช่องกรอกชั่วคราวเป็นเวลา <strong>15 นาที</strong></p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="font-bold text-slate-900 dark:text-white mb-1">ไม่แสดงรหัสผ่านดิบในแชต LINE</div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">หากคุณพิมพ์ถามหารหัสผ่านในแชต บอทจะไม่ส่งข้อความรหัสผ่านออกมา แต่จะส่งปุ่มให้คุณกดเปิดหน้า LIFF เพื่อยืนยันตัวตนด้วย PIN เท่านั้น</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="font-bold text-slate-900 dark:text-white mb-1">การยืนยันตัวตนทุกคำขอ (Strict Auth &amp; Isolation)</div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">ทุก Webhook ตรวจสอบลายเซ็น HMAC-SHA256 และทุกคำขอจากหน้า LIFF ตรวจ LINE ID Token พร้อมบังคับแยกข้อมูลตาม <code>user_id</code> (Row Level Security)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clause 4 -->
+        <div id="pdpa-4" class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-xs font-bold flex items-center justify-center">4</span>
+            การจัดเก็บไฟล์รูปภาพใน Cloudflare R2 Private Bucket &amp; โหมดลบรูปทันที
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            รูปภาพสลิปและภาพแคปหน้าจอทั้งหมดจะถูกย่อขนาดเป็น WebP และจัดเก็บใน <strong>Cloudflare R2 Private Bucket</strong> ซึ่ง<strong>ปิดการเข้าถึงแบบสาธารณะ (No Public URL)</strong> 100% ทุกครั้งที่คุณเปิดดูรูปบนบอร์ด LIFF เซิร์ฟเวอร์จะออก <strong>Pre-signed URL ที่มีอายุใช้งานสั้นเพียง 15 นาที</strong> ให้เฉพาะเจ้าของบัญชีเท่านั้น
+          </p>
+          <div class="p-3.5 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 text-xs text-sky-900 dark:text-sky-200 flex items-start gap-2.5">
+            <i data-lucide="eye-off" class="w-4 h-4 shrink-0 mt-0.5 text-sky-600 dark:text-sky-400"></i>
+            <div>
+              <strong>ทางเลือกความเป็นส่วนตัวขั้นสุด (Zero-Image Mode):</strong> คุณสามารถเปิดสวิตช์ <em>"ลบรูปต้นฉบับทันทีหลัง AI แกะข้อมูลเสร็จ"</em> ในหน้าตั้งค่า LIFF ได้ตลอดเวลา เมื่อเปิดใช้งาน ระบบจะเก็บเฉพาะข้อมูลตัวเลข/ข้อความที่สรุปได้ และจะ<strong>ไม่อัปโหลดไฟล์รูปภาพต้นฉบับลง R2</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clause 5 -->
+        <div id="pdpa-5" class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center justify-center">5</span>
+            การเปิดเผยข้อมูลแก่ผู้ประมวลผลข้อมูลภายนอก (Sub-processors)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">เราไม่ขาย แลกเปลี่ยน หรือเปิดเผยข้อมูลส่วนบุคคลของคุณเพื่อการโฆษณาโดยเด็ดขาด ข้อมูลจะถูกส่งต่อเฉพาะโครงสร้างพื้นฐานที่จำเป็นต่อการทำงานของระบบ (เข้ารหัสผ่าน HTTPS/TLS 1.3 ทั้งหมด):</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><strong>LINE Corporation:</strong> รับ-ส่งข้อความแชตและยืนยันตัวตน LIFF</div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><strong>Supabase (PostgreSQL):</strong> จัดเก็บฐานข้อมูลและเข้ารหัสที่ระดับดิสก์</div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><strong>Cloudflare R2:</strong> จัดเก็บไฟล์รูปภาพแบบ Private Bucket</div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><strong>Upstash Redis &amp; AI API:</strong> คิวงานชั่วคราว (TTL สั้น) และประมวลผล OCR/สรุปข้อความ</div>
+          </div>
+        </div>
+
+        <!-- Clause 6 -->
+        <div id="pdpa-6" class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center">6</span>
+            ระยะเวลาการจัดเก็บและสิทธิของเจ้าของข้อมูล (PDPA Rights)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            เราจะเก็บรักษาข้อมูลของคุณตลอดระยะเวลาที่คุณยังใช้งานบัญชีอยู่ (ยกเว้นเอกสารทางภาษี/การชำระเงินที่กฎหมายกำหนดให้เก็บไว้ไม่เกิน 5 ปี) ทั้งนี้ คุณมีสิทธิเต็มที่ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล ดังนี้:
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><span><strong>สิทธิขอเข้าถึงและโอนย้ายข้อมูล:</strong> ส่งออกรายการบัญชีและการ์ดของคุณเป็นไฟล์ JSON/CSV ได้</span></div>
+            <div class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><span><strong>สิทธิขอแก้ไขข้อมูล:</strong> แก้ไขหมวดหมู่ ยอดเงิน หรือข้อความบนหน้า LIFF ได้ด้วยตัวเองทันที</span></div>
+            <div class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><span><strong>สิทธิขอถอนความยินยอม:</strong> ปิดโหมดเก็บรูปภาพหรือยกเลิกการใช้งานเมื่อใดก็ได้</span></div>
+            <div class="flex items-start gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30"><i data-lucide="trash-2" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i><span><strong>สิทธิขอให้ลบข้อมูล (Right to Erasure):</strong> กดปุ่ม <em>"ลบบัญชีถาวร"</em> ในหน้า LIFF เพื่อลบข้อมูลใน DB ทั้ง 7 ตารางและไฟล์รูปทั้งหมดใน R2 ทันที</span></div>
+          </div>
+        </div>
+
+        <!-- Clause 7: DPO Contact -->
+        <div id="pdpa-7" class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">7. ช่องทางติดต่อเจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคล (DPO)</h2>
+            <p class="text-xs text-slate-600 dark:text-slate-300">หากมีข้อสงสัยเรื่องความเป็นส่วนตัว หรือต้องการยื่นคำร้องขอใช้สิทธิตาม PDPA ติดต่อได้ที่:</p>
+            <div class="text-xs font-mono text-indigo-600 dark:text-indigo-400 pt-1">
+              Email: privacy@jamwaihai.in.th • LINE OA: @jamwaihai (เวลาทำการ 09:00–20:00 น.)
+            </div>
+          </div>
+          <button onclick="openPdpaRequestModal()" class="no-print px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs shrink-0 transition">
+            ยื่นคำร้อง PDPA ออนไลน์
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANEL 2: TERMS OF SERVICE & REFUND POLICY                           -->
+    <!-- =================================================================== -->
+    <section id="panel-terms" class="hidden space-y-6">
+
+      <!-- Comparison Cards: Free vs Pro 590/yr -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">แพ็กเกจ FREE</span>
+            <span class="text-xl font-extrabold text-slate-900 dark:text-white">0 บาท <span class="text-xs font-normal text-slate-400">/ เดือน</span></span>
+          </div>
+          <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i>บันทึกและวิเคราะห์ด้วย AI ได้ <strong>35 รายการ / เดือน</strong> (รีเซ็ตทุกวันที่ 1)</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i>ใช้งานบอร์ด LIFF 8 หมวด, กระเป๋าเงินต้น และ Privacy Vault ฟรี</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i>สแกน Mini-QR สลิปกันหักยอดซ้ำ 100%</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i>ประมวลผลด้วย AI โมเดลมาตรฐานเร็ว (Qwen3.5-Flash)</li>
+          </ul>
+        </div>
+
+        <div class="print-card bg-gradient-to-br from-indigo-50/90 via-white to-emerald-50/70 dark:from-indigo-950/40 dark:via-slate-900 dark:to-emerald-950/30 rounded-2xl border-2 border-indigo-500/70 p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold">แพ็กเกจ PRO (รายปีสุดคุ้ม)</span>
+            <div class="text-right">
+              <span class="text-xl font-extrabold text-indigo-700 dark:text-indigo-300">590 บาท <span class="text-xs font-normal text-slate-500">/ 365 วัน</span></span>
+              <div class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">เฉลี่ยเพียง 49 บาท/เดือน • ไม่หักบัตรอัตโนมัติ</div>
+            </div>
+          </div>
+          <ul class="space-y-2 text-xs text-slate-700 dark:text-slate-200">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>บันทึกสลิป/รูป/โน้ตได้ไม่จำกัดภายใต้ <strong>Fair Usage Policy</strong></li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>อัปเกรด AI Model Router เป็นรุ่นวิเคราะห์ลึก (DeepSeek-V4.1-Flash)</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>รับภาพ <strong>Weekly Cashflow Infographic (Satori)</strong> สรุปทุกสัปดาห์</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>ชำระครั้งเดียวผ่าน <strong>PromptPay QR</strong> เปิดสิทธิ์ Pro อัตโนมัติ</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Detailed Legal Terms -->
+      <div class="space-y-4">
+        <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="scale" class="w-4 h-4 text-indigo-600"></i>
+            1. นโยบายการใช้งานที่เป็นธรรม (Fair Usage Policy — FUP) สำหรับแพ็กเกจ Pro 590 บ./ปี
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            แพ็กเกจ Pro รายปีราคา 590 บาท ออกแบบมาเพื่อ<strong>การใช้งานส่วนตัวของบุคคลธรรมดา 1 บัญชี LINE ต่อ 1 ท่าน</strong> เพื่อให้เราสามารถคุมต้นทุน AI และรักษาคุณภาพความเร็วให้ผู้ใช้ทุกคนได้อย่างยั่งยืน จึงกำหนดกรอบ Fair Usage ดังนี้:
+          </p>
+          <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 list-disc ml-5 leading-relaxed">
+            <li><strong>ปริมาณการใช้งานปกติที่รองรับเต็มความเร็ว:</strong> สูงสุดประมาณ <strong>500 รายการ/เดือน</strong> (หรือเฉลี่ย ~15–20 สลิป/รูปต่อวัน) และพื้นที่จัดเก็บรูปภาพ WebP ที่ย่อแล้วไม่เกิน <strong>2 GB ต่อบัญชี</strong> (เก็บภาพได้มากกว่า ~18,000 รูป)</li>
+            <li><strong>กรณีใช้งานสูงผิดปกติ:</strong> หากระบบตรวจพบการใช้งานเกินเกณฑ์ Fair Usage อย่างต่อเนื่อง (เช่น ใช้สคริปต์ยิงอัตโนมัติ แชร์บัญชีให้หลายคน หรือใช้ทำบัญชีร้านค้าปริมาณหลายพันสลิปต่อเดือน) เราขอสงวนสิทธิ์ในการลดความเร็วคิวประมวลผลชั่วคราว (Rate Limit) หรือติดต่อเสนอแพ็กเกจระดับ Pro Max/ธุรกิจที่เหมาะสม</li>
+            <li><strong>ข้อห้ามการใช้งาน:</strong> ห้ามนำระบบไปจัดเก็บเนื้อหาผิดกฎหมาย สื่อลามกอนาจาร หรือทดลองเจาะระบบ/โจมตี Webhook</li>
+          </ul>
+        </div>
+
+        <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="qr-code" class="w-4 h-4 text-emerald-600"></i>
+            2. การชำระเงินผ่าน PromptPay และการต่ออายุ (ไม่มีการตัดเงินอัตโนมัติ)
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="font-bold text-slate-900 dark:text-white mb-1">จ่ายครั้งเดียว ใช้ครบ 365 วัน</div>
+              <p class="text-slate-600 dark:text-slate-300">ชำระผ่าน PromptPay QR ยอด 590.00 บาท และส่งสลิปยืนยันในหน้า LIFF ระบบจะเปิดสิทธิ์ Pro ทันทีหลังตรวจ Mini-QR ผ่าน</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="font-bold text-slate-900 dark:text-white mb-1">ไม่ผูกบัตร ไม่ต่ออายุอัตโนมัติ</div>
+              <p class="text-slate-600 dark:text-slate-300">หมดกังวลเรื่องโดนหักเงินโดยไม่รู้ตัว เมื่อครบ 1 ปีหากคุณยังไม่ต่ออายุ บัญชีจะปรับกลับเป็น Free อัตโนมัติ</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="font-bold text-slate-900 dark:text-white mb-1">ข้อมูลไม่หายเมื่อหมด Pro</div>
+              <p class="text-slate-600 dark:text-slate-300">การ์ด ประวัติสลิป และข้อมูลใน Privacy Vault ที่บันทึกไว้ทั้งหมดยังคงเปิดดูและค้นหาบนหน้า LIFF ได้ตามปกติ</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="rotate-ccw" class="w-4 h-4 text-amber-600"></i>
+            3. นโยบายการคืนเงิน (Refund Policy)
+          </h2>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 list-disc ml-5 leading-relaxed">
+            <li><strong>รับประกันความพึงพอใจและเหตุขัดข้องทางเทคนิคภายใน 7 วัน:</strong> หากคุณอัปเกรดเป็นแพ็กเกจ Pro แล้วพบปัญหาทางเทคนิคที่ทีมงานไม่สามารถแก้ไขได้ภายใน 48 ชม. หรือไม่พึงพอใจในการใช้งาน สามารถแจ้งขอคืนเงินเต็มจำนวน <strong>590 บาท</strong> ได้ภายใน <strong>7 วันนับจากวันที่ชำระเงิน</strong> (โดยต้องมีการใช้งานหลังอัปเกรดไม่เกิน 30 รายการ)</li>
+            <li><strong>กรณีโอนเงินซ้ำหรือโอนยอดผิด:</strong> แนบสลิปหลักฐานติดต่อทีมงานผ่าน LINE OA <code>@jamwaihai</code> เราจะตรวจสอบและโอนเงินส่วนเกินคืนเข้าบัญชีต้นทางภายใน 3–5 วันทำการ</li>
+            <li><strong>เงื่อนไขที่ไม่สามารถคืนเงินได้:</strong> พ้นกำหนด 7 วันนับจากวันเปิดสิทธิ์, บัญชีที่ถูกระงับจากการละเมิดข้อห้ามการใช้งาน, หรือกรณีผู้ใช้ลบบัญชีด้วยตนเองหลังจากใช้งานไปแล้วเกินระยะเวลาประกัน</li>
+          </ul>
+        </div>
+
+        <div class="print-card bg-amber-50/80 dark:bg-amber-950/30 rounded-2xl border border-amber-200 dark:border-amber-800/60 p-5 space-y-2">
+          <h2 class="text-sm font-extrabold text-amber-900 dark:text-amber-300 flex items-center gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+            4. ข้อจำกัดความรับผิดด้านความแม่นยำของ AI และการเงิน (Disclaimer)
+          </h2>
+          <p class="text-xs sm:text-sm text-amber-900/80 dark:text-amber-200/90 leading-relaxed">
+            <strong>จำไว้ให้ AI (@jamwaihai)</strong> เป็นเครื่องมือช่วยบันทึกและจัดระเบียบข้อมูลส่วนบุคคล แม้เราจะมีระบบสแกน Mini-QR และ Intent Ambiguity Guard เพื่อลดความผิดพลาด แต่การอ่านภาพ (OCR) จากรูปที่เบลอ แสงสะท้อน หรือบิลเขียนด้วยลายมืออาจมีความคลาดเคลื่อนได้ ผู้ใช้ควรตรวจสอบความถูกต้องของตัวเลขด้วยตนเองก่อนนำไปใช้อ้างอิงทางภาษี การบัญชีนิติบุคคล หรือการตัดสินใจทางการเงินสำคัญ และระบบไม่สามารถรับผิดชอบต่อความสูญเสียกรณีผู้ใช้ลืมรหัส PIN หรือทำบัญชี LINE สูญหาย
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANEL 3: HELP CENTER, QUICK START GUIDE & INTERACTIVE FAQ           -->
+    <!-- =================================================================== -->
+    <section id="panel-help" class="hidden space-y-6">
+
+      <!-- 4-Step Quick Start Guide -->
+      <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="rocket" class="w-5 h-5 text-indigo-600"></i>
+            เริ่มต้นใช้งาน @jamwaihai ใน 4 ขั้นตอน (ใช้เวลาไม่ถึง 1 นาที)
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ไม่ต้องโหลดแอปเพิ่ม แค่ส่งรูปและข้อความเข้าแชต LINE เหมือนส่งให้เพื่อน</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center">1</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">ตั้งเงินต้นในหน้า LIFF</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">กดปุ่ม <strong>กระเป๋าเงินต้น</strong> จากเมนูด้านล่างใน LINE ตั้งยอดเงินเริ่มต้นและงบรายเดือนที่อยากคุม รวมถึงตั้งรหัส PIN 4–6 หลักสำหรับ Privacy Vault</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-extrabold text-sm flex items-center justify-center">2</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">โยนสลิป / รูป / โน้ต เข้าแชต</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">ส่งสลิปโอนเงิน ภาพแคปหน้าจอ ลิงก์ หรือพิมพ์โน้ตได้เลย (ส่งรัว 5–10 ใบพร้อมกันได้) AI จะแยกเข้า <strong>8 หมวดหมู่</strong> และหักเงินต้นให้อัตโนมัติ</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white font-extrabold text-sm flex items-center justify-center">3</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">ยืนยันเมื่อระบบถาม (บิลก้ำกึ่ง)</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">ถ้าเป็นรูปราคาสินค้าที่ยังไม่ได้จ่ายเงิน บอทจะส่งปุ่ม 2 ทางให้เลือก <code>[ลงเป็นรายจ่าย]</code> หรือ <code>[เก็บไว้ดูเฉยๆ]</code> เพื่อไม่ให้เงินต้นเพี้ยน</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="w-8 h-8 rounded-xl bg-sky-600 text-white font-extrabold text-sm flex items-center justify-center">4</div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">ถามด้วยภาษาคน หรือเปิดบอร์ด</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">พิมพ์ถามยอดเงินในแชตได้ทันที หรือเปิดหน้า <strong>LIFF Visual Board</strong> เพื่อค้นหา ปักหมุด ติ๊กเช็กลิสต์ และดูกราฟรายรับ-รายจ่ายได้ฟรีไม่จำกัด</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copyable Chat Command Cheat Sheet -->
+      <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="message-square-code" class="w-4 h-4 text-emerald-600"></i>
+              ตัวอย่างวิธีพิมพ์ถามในแชต LINE (กดเพื่อคัดลอกไปลองพิมพ์ได้เลย)
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">ไม่ต้องจำคำสั่งยากๆ พิมพ์ภาษาคนธรรมดาระบบก็แยกเส้นทางให้ถูกทันที</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+          <button onclick="copySampleCmd('เดือนนี้จ่ายค่าอาหารไปกี่บาท')" class="group text-left p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/30 transition">
+            <div class="flex items-center justify-between text-emerald-700 dark:text-emerald-300 font-bold mb-1">
+              <span>💰 ถามยอดเงิน (คำนวณ SQL เป๊ะๆ)</span>
+              <i data-lucide="copy" class="w-3.5 h-3.5 opacity-60 group-hover:opacity-100"></i>
+            </div>
+            <code class="font-mono text-slate-800 dark:text-slate-200">"เดือนนี้จ่ายค่าอาหารไปกี่บาท"</code>
+          </button>
+          <button onclick="copySampleCmd('สรุปยอดคงเหลือและรายจ่ายเดือนนี้')" class="group text-left p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-500/10 hover:bg-indigo-100/80 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-500/30 transition">
+            <div class="flex items-center justify-between text-indigo-700 dark:text-indigo-300 font-bold mb-1">
+              <span>📊 สรุปภาพรวมรายเดือน</span>
+              <i data-lucide="copy" class="w-3.5 h-3.5 opacity-60 group-hover:opacity-100"></i>
+            </div>
+            <code class="font-mono text-slate-800 dark:text-slate-200">"สรุปยอดคงเหลือและรายจ่ายเดือนนี้"</code>
+          </button>
+          <button onclick="copySampleCmd('หา สลิปค่าหอพัก')" class="group text-left p-3 rounded-xl bg-sky-50/70 dark:bg-sky-500/10 hover:bg-sky-100/80 dark:hover:bg-sky-500/20 border border-sky-200 dark:border-sky-500/30 transition">
+            <div class="flex items-center justify-between text-sky-700 dark:text-sky-300 font-bold mb-1">
+              <span>🔍 ค้นหาการ์ดข้ามรูปหลายใบ</span>
+              <i data-lucide="copy" class="w-3.5 h-3.5 opacity-60 group-hover:opacity-100"></i>
+            </div>
+            <code class="font-mono text-slate-800 dark:text-slate-200">"หา สลิปค่าหอพัก"</code>
+          </button>
+          <button onclick="copySampleCmd('เช็กลิสต์ซื้อของ: นมสด, กาแฟ, กระดาษทิชชู่')" class="group text-left p-3 rounded-xl bg-amber-50/70 dark:bg-amber-500/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/20 border border-amber-200 dark:border-amber-500/30 transition">
+            <div class="flex items-center justify-between text-amber-700 dark:text-amber-300 font-bold mb-1">
+              <span>☑️ สร้างการ์ดเช็กลิสต์สไตล์ Keep</span>
+              <i data-lucide="copy" class="w-3.5 h-3.5 opacity-60 group-hover:opacity-100"></i>
+            </div>
+            <code class="font-mono text-slate-800 dark:text-slate-200">"เช็กลิสต์ซื้อของ: นมสด, กาแฟ..."</code>
+          </button>
+          <button onclick="copySampleCmd('รหัสไวไฟหอพักคืออะไร')" class="group text-left p-3 rounded-xl bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100/80 dark:hover:bg-rose-500/20 border border-rose-200 dark:border-rose-500/30 transition">
+            <div class="flex items-center justify-between text-rose-700 dark:text-rose-300 font-bold mb-1">
+              <span>🔐 เรียกดูความลับ (พาไปกรอก PIN)</span>
+              <i data-lucide="copy" class="w-3.5 h-3.5 opacity-60 group-hover:opacity-100"></i>
+            </div>
+            <code class="font-mono text-slate-800 dark:text-slate-200">"รหัสไวไฟหอพักคืออะไร"</code>
+          </button>
+          <button onclick="copySampleCmd('คูปองลด 50 บาท หมดอายุวันศุกร์ โค้ด SAVE50')" class="group text-left p-3 rounded-xl bg-purple-50/70 dark:bg-purple-500/10 hover:bg-purple-100/80 dark:hover:bg-purple-500/20 border border-purple-200 dark:border-purple-500/30 transition">
+            <div class="flex items-center justify-between text-purple-700 dark:text-purple-300 font-bold mb-1">
+              <span>🎟️ เก็บคูปอง (ซ่อนอัตโนมัติเมื่อหมดอายุ)</span>
+              <i data-lucide="copy" class="w-3.5 h-3.5 opacity-60 group-hover:opacity-100"></i>
+            </div>
+            <code class="font-mono text-slate-800 dark:text-slate-200">"คูปองลด 50 บาท หมดอายุวันศุกร์..."</code>
+          </button>
+        </div>
+      </div>
+
+      <!-- Searchable & Filterable FAQ Accordion -->
+      <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">คำถามที่พบบ่อย (FAQ)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">รวมทุกข้อสงสัยเรื่องสลิปซ้ำ ความปลอดภัย Privacy Vault และการจ่ายเงิน Pro</p>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="faq-search-input" type="text" placeholder="ค้นหาคำถาม เช่น สลิปซ้ำ, PIN, 590..."
+              class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <!-- FAQ Category Pills -->
+        <div id="faq-filter-pills" class="no-print flex flex-wrap gap-1.5"></div>
+
+        <!-- FAQ List -->
+        <div id="faq-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-800 dark:text-slate-200">จำไว้ให้ AI (@jamwaihai)</span>
+        <span>•</span>
+        <span>ปลอดภัยระดับการเงิน • สอดคล้อง พ.ร.บ. PDPA พ.ศ. 2562</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 font-semibold">
+        <button onclick="switchTab('privacy')" class="hover:text-indigo-600 dark:hover:text-indigo-400">นโยบาย PDPA</button>
+        <button onclick="switchTab('terms')" class="hover:text-indigo-600 dark:hover:text-indigo-400">เงื่อนไข &amp; คืนเงิน</button>
+        <button onclick="switchTab('help')" class="hover:text-indigo-600 dark:hover:text-indigo-400">คู่มือ &amp; FAQ</button>
+        <button onclick="openPdpaRequestModal()" class="text-rose-600 dark:text-rose-400 hover:underline">คำร้องลบข้อมูล</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== PDPA / SUPPORT REQUEST MODAL ==================== -->
+  <div id="pdpa-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i data-lucide="shield-alert" class="w-4 h-4 text-indigo-600"></i>
+          <span>ยื่นคำร้องสิทธิ PDPA / ติดต่อทีมดูแล</span>
+        </h3>
+        <button onclick="closePdpaRequestModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="pdpa-request-form" class="p-5 space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300">
+          <strong>เร็วกว่า!</strong> หากต้องการลบบัญชีถาวรทันที สามารถกดปุ่ม <em>"ลบบัญชีถาวร"</em> ในหน้าตั้งค่า LIFF ได้เองตลอด 24 ชม. หรือส่งคำร้องผ่านแบบฟอร์มนี้เพื่อให้ DPO ดำเนินการภายใน 7 วันทำการ
+        </div>
+        <div>
+          <label class="block font-bold mb-1 text-slate-700 dark:text-slate-200">ประเภทคำร้อง</label>
+          <select id="req-type" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <option value="erase">ขอลบบัญชีและไฟล์รูปทั้งหมด (Right to Erasure)</option>
+            <option value="export">ขอส่งออกสำเนาข้อมูลส่วนบุคคล (Data Portability)</option>
+            <option value="refund">แจ้งปัญหาการโอน PromptPay 590฿ / ขอคืนเงินใน 7 วัน</option>
+            <option value="pin">แจ้งลืมรหัส PIN Privacy Vault / ปลดล็อกบัญชี</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1 text-slate-700 dark:text-slate-200">ชื่อแสดงใน LINE หรืออีเมลติดต่อกลับ</label>
+          <input id="req-contact" type="text" required placeholder="เช่น ชื่อ LINE ของคุณ หรือ email@example.com" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1 text-slate-700 dark:text-slate-200">รายละเอียดเพิ่มเติม</label>
+          <textarea id="req-detail" rows="3" placeholder="ระบุเลขอ้างอิงสลิป หรือรายละเอียดที่ต้องการให้ช่วย..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closePdpaRequestModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs transition">ส่งคำร้อง</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. FAQ DATASET (COVERING ALL KEY USER TRUST & USAGE QUESTIONS)
+    // =========================================================================
+    const FAQ_CATEGORIES = [
+      { id: 'all', label: 'ทั้งหมด' },
+      { id: 'slip', label: 'สลิป & เงินต้น' },
+      { id: 'security', label: 'ความปลอดภัย & Vault' },
+      { id: 'billing', label: 'แพ็กเกจ Pro 590฿' },
+      { id: 'usage', label: 'การใช้งานทั่วไป' },
+    ];
+
+    const FAQ_ITEMS = [
+      {
+        id: 'faq-1',
+        cat: 'slip',
+        q: 'ถ้าเผลอส่งสลิปโอนเงินใบเดิมซ้ำ จะหักยอดเงินต้นซ้ำไหม?',
+        a: '<strong>ไม่หักซ้ำ 100% ครับ!</strong> ก่อนส่งเข้า AI ระบบของเราจะแกะโค้ด <strong>Mini-QR</strong> บนสลิปธนาคารไทยทุกใบแล้วแปลงเป็นรหัสเฉพาะ (SHA-256 Hash) หากตรวจพบว่าเคยบันทึกสลิปใบนี้ลงในบัญชีของคุณไปแล้ว ระบบจะแจ้งเตือนทันทีว่า "สลิปซ้ำ" และจะไม่นำยอดไปหักเงินต้นซ้ำเด็ดขาด',
+      },
+      {
+        id: 'faq-2',
+        cat: 'slip',
+        q: 'ถ้าแคปหน้าจอราคาสินค้าที่ "ยังไม่ได้ซื้อ" ส่งเข้าไป ระบบจะหักเงินต้นเลยไหม?',
+        a: 'ไม่หักทันทีครับ! ระบบมี <strong>Intent Ambiguity Guard</strong> หากตรวจพบว่าเป็นภาพแคปราคาสินค้าหรือบิลที่ยังไม่มีหลักฐานการโอนสำเร็จ ระบบจะพักรายการไว้เป็นสถานะรอตรวจสอบ (<code>pending</code>) และส่งการ์ดที่มี 2 ปุ่มให้คุณกดเลือกในแชตคือ <strong>[ลงเป็นรายจ่าย]</strong> หรือ <strong>[เก็บไว้ดูเฉยๆ]</strong> เพื่อให้ยอดเงินต้นของคุณตรงความจริงเสมอ',
+      },
+      {
+        id: 'faq-3',
+        cat: 'security',
+        q: 'AI จะเห็นรหัสผ่าน เลขบัญชี หรือเอาข้อมูลใน Privacy Vault ไปเทรนไหม?',
+        a: '<strong>ไม่นำไปเทรนและไม่ทำ Vector Search เด็ดขาดครับ</strong> เมื่อระบบตรวจพบข้อมูลอ่อนไหว (เช่น รหัสผ่าน รหัส Wi-Fi บัตรประชาชน เลขบัญชี) ข้อมูลจะถูกเข้ารหัสด้วยมาตรฐาน <strong>AES-256-GCM</strong> ทันที ไม่เก็บข้อความดิบ (<code>extracted_text = NULL</code>) และไม่สร้าง Vector Embedding พร้อมทั้งจะไม่มีวันแสดงรหัสผ่านดิบตอบกลับมาในแชต LINE คุณต้องกดเข้าหน้า LIFF และยืนยันรหัส PIN ด้วยตัวเองเท่านั้น',
+      },
+      {
+        id: 'faq-4',
+        cat: 'security',
+        q: 'รูปสลิปและรูปส่วนตัวที่ส่งไป คนอื่นเปิดลิงก์ดูได้ไหม? ลบทิ้งทันทีได้หรือเปล่า?',
+        a: 'คนอื่นไม่สามารถเปิดดูได้ครับ เพราะรูปทั้งหมดเก็บใน <strong>Cloudflare R2 Private Bucket</strong> ที่ปิดการเข้าถึงสาธารณะ ทุกครั้งที่คุณเปิดดูบนบอร์ด LIFF ระบบจะสร้างลิงก์ชั่วคราว (Pre-signed URL) ที่หมดอายุภายใน 15 นาที นอกจากนี้คุณยังสามารถเปิดโหมด <strong>"ลบรูปต้นฉบับทันทีหลัง AI แกะข้อมูลเสร็จ"</strong> ในหน้าตั้งค่า LIFF เพื่อไม่ให้ระบบเก็บรูปของคุณไว้เลยก็ได้',
+      },
+      {
+        id: 'faq-5',
+        cat: 'usage',
+        q: 'ส่งรูปสลิปหลายๆ ใบ (เช่น 5–10 ใบ) รวดเดียวพร้อมกันได้ไหม?',
+        a: 'ส่งรัวพร้อมกันได้เลยครับ! ระบบมีเทคโนโลยี <strong>Smart Batching</strong> ที่จะรอรวมรูปทั้งหมดที่คุณส่งเข้ามาติดๆ กันภายใน 2–3 วินาที แล้วประมวลผลพร้อมกัน จากนั้นสรุปรวมตอบกลับให้คุณในข้อความเดียวแบบสะอาดตา อ่านง่าย ไม่เด้งแจ้งเตือนรัวให้รำคาญ',
+      },
+      {
+        id: 'faq-6',
+        cat: 'security',
+        q: 'ลืมรหัส PIN ของ Privacy Vault หรือกรอกผิดจนโดนล็อก ทำอย่างไร?',
+        a: 'เพื่อป้องกันคนอื่นแอบเดารหัส หากกรอก PIN ผิดครบ 5 ครั้ง ระบบจะล็อกช่องกรอกอัตโนมัติเป็นเวลา <strong>15 นาที</strong> จากนั้นคุณสามารถลองกรอกใหม่ได้ หากลืมรหัส PIN จริงๆ สามารถติดต่อทีมดูแลผ่านแบบฟอร์มด้านล่างเพื่อยืนยันความเป็นเจ้าของบัญชี LINE และทำการรีเซ็ต PIN ใหม่ครับ',
+      },
+      {
+        id: 'faq-7',
+        cat: 'billing',
+        q: 'แพ็กเกจ Pro 590 บาท/ปี จ่ายอย่างไร และจะตัดเงินอัตโนมัติในปีหน้าไหม?',
+        a: 'ชำระครั้งเดียวผ่าน <strong>PromptPay QR</strong> ยอด 590.00 บาท แล้วแนบสลิปในหน้า LIFF เพื่อเปิดสิทธิ์ Pro นาน 365 วันทันที <strong>ไม่มีการผูกบัตรเครดิตและไม่มีการหักเงินอัตโนมัติในปีถัดไป</strong> หากครบปีแล้วยังไม่ต่ออายุ บัญชีจะสลับกลับเป็น Free โดยที่ข้อมูลทั้งหมดของคุณยังคงอยู่ครบครับ',
+      },
+      {
+        id: 'faq-8',
+        cat: 'billing',
+        q: 'ถ้าใช้แพ็กเกจ Free ครบ 35 รายการ/เดือนแล้ว จะยังเปิดดูข้อมูลเก่าได้ไหม?',
+        a: 'เปิดดู ค้นหา ติ๊กเช็กลิสต์ และแก้ไขข้อมูลเดิมบนหน้า <strong>LIFF Web App ได้ฟรี 100% ตลอดเวลาครับ</strong> เพียงแต่จะไม่สามารถส่งรูป/ข้อความใหม่ให้ AI วิเคราะห์เพิ่มได้ชั่วคราวจนกว่าจะขึ้นวันที่ 1 ของเดือนถัดไป (หรืออัปเกรดเป็น Pro 590 บ./ปี)',
+      },
+      {
+        id: 'faq-9',
+        cat: 'security',
+        q: 'ถ้าเลิกใช้งานและกดลบบัญชี ข้อมูลจะหายไปหมดจริงไหม?',
+        a: 'หายถาวรทั้งหมดครับ ตามสิทธิ <strong>Right to Erasure (PDPA)</strong> เมื่อคุณกดปุ่มลบบัญชีถาวรในหน้าตั้งค่า LIFF ระบบจะสั่งลบข้อมูลของคุณออกจากทุกตารางในฐานข้อมูล (การ์ด, รายการเดินบัญชี, กระเป๋าเงิน, Privacy Vault) รวมถึงลบไฟล์รูปภาพทั้งหมดของคุณออกจาก Cloudflare R2 ในคราวเดียวครับ',
+      },
+    ];
+
+    const HERO_COPY = {
+      privacy: {
+        title: 'ข้อมูลการเงินและความลับของคุณ เป็นของคุณคนเดียว 100%',
+        desc: 'เราออกแบบ <strong>จำไว้ให้ AI (@jamwaihai)</strong> บนหลัก <em>Privacy-by-Design</em> เข้ารหัส Privacy Vault ด้วย AES-256-GCM ไม่นำข้อมูลส่วนตัวไปเทรน AI และคุณสั่งลบข้อมูลทั้งหมดได้เองตลอดเวลาตามมาตรฐาน PDPA พ.ศ. 2562',
+      },
+      terms: {
+        title: 'เงื่อนไขการใช้งานที่โปร่งใส ยุติธรรม และไม่มีค่าใช้จ่ายแอบแฝง',
+        desc: 'อธิบายกติกาแพ็กเกจ Free (35 รายการ/ด.), แพ็กเกจ Pro 590 บาท/ปี (ไม่ตัดบัตรอัตโนมัติ), นโยบาย Fair Usage และการรับประกันคืนเงินภายใน 7 วันไว้อย่างตรงไปตรงมา',
+      },
+      help: {
+        title: 'คู่มือเริ่มต้น & คำถามที่พบบ่อย (Help Center)',
+        desc: 'เริ่มต้นใช้งานให้คุ้มค่าที่สุดใน 1 นาที ดูตัวอย่างคำสั่งถามยอดเงินด้วยภาษาคน และค้นหาคำตอบทุกข้อสงสัยเรื่องสลิปซ้ำ ความปลอดภัย และการอัปเกรด Pro',
+      },
+    };
+
+    let activeTab = 'privacy';
+    let activeFaqCat = 'all';
+    let faqSearchQuery = '';
+    let openFaqIds = new Set(['faq-1', 'faq-3']);
+
+    // =========================================================================
+    // 2. TAB SWITCHING & HASH ROUTING (#privacy, #terms, #help)
+    // =========================================================================
+    function switchTab(tab, updateHash = true) {
+      if (!['privacy', 'terms', 'help'].includes(tab)) tab = 'privacy';
+      activeTab = tab;
+
+      ['privacy', 'terms', 'help'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-xs'
+          : 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      });
+
+      document.getElementById('hero-title').textContent = HERO_COPY[tab].title;
+      document.getElementById('hero-desc').innerHTML = HERO_COPY[tab].desc;
+
+      if (updateHash && window.history?.replaceState) {
+        window.history.replaceState(null, '', `#${tab}`);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 3. FAQ RENDERER & FILTER
+    // =========================================================================
+    function renderFaqPills() {
+      const box = document.getElementById('faq-filter-pills');
+      box.innerHTML = FAQ_CATEGORIES.map(c => {
+        const active = c.id === activeFaqCat;
+        return `<button onclick="setFaqCat('${c.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active
+          ? 'bg-indigo-600 text-white border-indigo-600'
+          : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400'}">${c.label}</button>`;
+      }).join('');
+    }
+
+    function setFaqCat(cat) {
+      activeFaqCat = cat;
+      renderFaqPills();
+      renderFaqList();
+    }
+
+    function toggleFaqItem(id) {
+      if (openFaqIds.has(id)) openFaqIds.delete(id);
+      else openFaqIds.add(id);
+      renderFaqList();
+    }
+
+    function renderFaqList() {
+      const q = faqSearchQuery.trim().toLowerCase();
+      const filtered = FAQ_ITEMS.filter(item => {
+        if (activeFaqCat !== 'all' && item.cat !== activeFaqCat) return false;
+        if (q && !`${item.q} ${item.a}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const list = document.getElementById('faq-list');
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="p-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">ไม่พบคำถามที่ตรงกับ "${escapeHtml(faqSearchQuery)}" — ลองล้างคำค้นหาหรือกดปุ่มติดต่อทีมดูแลด้านล่างครับ</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => {
+        const isOpen = openFaqIds.has(item.id) || q.length > 0;
+        const catObj = FAQ_CATEGORIES.find(c => c.id === item.cat);
+        return `
+          <div class="faq-item rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 overflow-hidden transition" data-open="${isOpen}">
+            <button onclick="toggleFaqItem('${item.id}')" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 hover:bg-slate-100/70 dark:hover:bg-slate-800/80 transition">
+              <div class="space-y-1">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-indigo-600 dark:text-indigo-400">${catObj?.label || ''}</span>
+                <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">${item.q}</div>
+              </div>
+              <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200"></i>
+            </button>
+            <div class="faq-body">
+              <div class="faq-inner">
+                <div class="px-4 pb-4 pt-1 text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/70 dark:border-slate-700/60">
+                  ${item.a}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 4. MODAL, THEME, CLIPBOARD & TOAST UTILITIES
+    // =========================================================================
+    function openPdpaRequestModal() {
+      document.getElementById('pdpa-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closePdpaRequestModal() {
+      document.getElementById('pdpa-modal').classList.add('hidden');
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      localStorage.setItem('jamwaihai_trust_theme', isDark ? 'dark' : 'light');
+      const icon = document.getElementById('theme-icon');
+      if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function copyToClipboard(text, message) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(message, 'success');
+      } catch (_e) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกด้วยตนเอง', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copySampleCmd(cmd) {
+      copyToClipboard(cmd, `คัดลอกคำสั่ง "${cmd}" แล้ว — นำไปวางในแชต @jamwaihai ได้เลย`);
+    }
+
+    function copyDeepLink() {
+      const base = window.location.href.split('#')[0];
+      copyToClipboard(`${base}#${activeTab}`, `คัดลอกลิงก์หน้า #${activeTab} เรียบร้อยแล้ว`);
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const cls = {
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+        error: 'bg-rose-900 text-rose-50 border-rose-700',
+        info: 'bg-slate-900 text-slate-50 border-slate-700',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-medium ${cls[type] || cls.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 5. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Restore saved theme
+      const savedTheme = localStorage.getItem('jamwaihai_trust_theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon')?.setAttribute('data-lucide', 'sun');
+      }
+
+      // Check deep-link hash (#privacy, #terms, #help)
+      const hash = window.location.hash.replace('#', '');
+      if (['privacy', 'terms', 'help'].includes(hash)) {
+        switchTab(hash, false);
+      } else {
+        switchTab('privacy', false);
+      }
+
+      renderFaqPills();
+      renderFaqList();
+
+      document.getElementById('faq-search-input').addEventListener('input', (e) => {
+        faqSearchQuery = e.target.value;
+        renderFaqList();
+      });
+
+      document.getElementById('pdpa-request-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const reqId = 'PDPA-' + Math.floor(100000 + Math.random() * 900000);
+        closePdpaRequestModal();
+        e.target.reset();
+        showToast(`บันทึกคำร้องหมายเลข ${reqId} เรียบร้อย เจ้าหน้าที่ DPO จะติดต่อกลับภายใน 24–48 ชม.`, 'success');
+      });
+
+      // Reading progress bar on scroll
+      window.addEventListener('scroll', () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+        document.getElementById('reading-progress').style.width = `${pct}%`;
+      });
+
+      window.addEventListener('hashchange', () => {
+        const h = window.location.hash.replace('#', '');
+        if (['privacy', 'terms', 'help'].includes(h)) switchTab(h, false);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

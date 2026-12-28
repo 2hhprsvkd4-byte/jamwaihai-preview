@@ -1,0 +1,2709 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>จำไว้ให้ AI (@jamwaihai) — LIFF Web App</title>
+
+  <!-- Typography: Noto Sans Thai + Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            surface: {
+              50: '#F3F9F5',
+              100: '#E6F3EC',
+              900: '#0B1914',
+              950: '#06100C',
+            },
+            forest: {
+              50: '#F1F8F4',
+              100: '#E2F2E9',
+              200: '#C5E5D4',
+              300: '#98D1B5',
+              700: '#165640',
+              800: '#114332',
+              900: '#0C3225',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Official LINE LIFF SDK + D3.js + PromptPay QR Generator + jsQR Slip Scanner -->
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .pt-safe { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .pb-safe { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+
+    /* Adaptive Masonry Grid: 1 col (tiny) -> 2 cols (mobile) -> 3 cols (tablet) -> 4 cols (desktop) */
+    .keep-masonry {
+      column-count: 2;
+      column-gap: 0.75rem;
+    }
+    .keep-card {
+      break-inside: avoid;
+      margin-bottom: 0.75rem;
+    }
+    @media (max-width: 360px) {
+      .keep-masonry { column-count: 1; }
+    }
+    @media (min-width: 768px) {
+      .keep-masonry { column-count: 3; column-gap: 0.9rem; }
+      .keep-card { margin-bottom: 0.9rem; }
+    }
+    @media (min-width: 1280px) {
+      .keep-masonry { column-count: 4; column-gap: 1rem; }
+      .keep-card { margin-bottom: 1rem; }
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-enter { animation: sheetUp 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    .shake-pin { animation: pinShake 0.32s ease; }
+
+    /* Loading skeleton shimmer */
+    @keyframes skeletonPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+    .skel {
+      animation: skeletonPulse 1.4s ease-in-out infinite;
+    }
+
+    /* Tabular numbers for crisp financial alignment */
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* Minimalist checkbox */
+    .min-check {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      border: 1.5px solid #7FB39B;
+      background: #F6FBF8;
+      position: relative;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .min-check:checked {
+      background: #114332;
+      border-color: #114332;
+    }
+    .dark .min-check:checked {
+      background: #10B981;
+      border-color: #10B981;
+    }
+    .min-check:checked::after {
+      content: "";
+      position: absolute;
+      left: 4.5px;
+      top: 1.5px;
+      width: 4.5px;
+      height: 8.5px;
+      border: solid #FFFFFF;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-[#EEF7F2] via-[#F6FBF8] to-[#E8F4ED] dark:from-[#06100C] dark:via-[#081510] dark:to-[#0B1C16] text-[#0E2920] dark:text-emerald-50 font-sans antialiased selection:bg-emerald-500/20 min-h-screen flex flex-col">
+
+  <!-- ======================================================================= -->
+  <!-- COLLAPSIBLE SIDE BAR MENU (DRAWER ON MOBILE / TOGGLEABLE ON DESKTOP)    -->
+  <!-- ======================================================================= -->
+  <div id="drawer-backdrop" onclick="closeSideDrawer()" class="hidden fixed inset-0 z-40 bg-[#061812]/50 backdrop-blur-[2px] transition-opacity"></div>
+
+  <aside id="side-drawer" aria-label="เมนูนำทางด้านข้าง"
+    class="fixed top-0 left-0 z-50 h-screen w-[280px] max-w-[84vw] bg-[#F9FCFA] dark:bg-surface-900 border-r border-emerald-200/80 dark:border-emerald-900/60 shadow-2xl flex flex-col transform -translate-x-full transition-transform duration-200 ease-out">
+    <!-- Drawer Header -->
+    <div class="px-5 pt-safe pb-4 border-b border-emerald-100 dark:border-emerald-900/50 flex items-center justify-between gap-2 bg-white/80 dark:bg-transparent">
+      <div class="min-w-0">
+        <div class="text-base font-extrabold tracking-tight text-[#0C3225] dark:text-white">จำไว้ให้ AI</div>
+        <div class="text-[11px] font-mono text-emerald-700/70 dark:text-emerald-400/80">@jamwaihai</div>
+      </div>
+      <button type="button" onclick="closeSideDrawer()"
+        class="px-3 py-1.5 rounded-full bg-forest-100 dark:bg-emerald-950 text-xs font-bold text-forest-800 dark:text-emerald-200 hover:bg-forest-200 dark:hover:bg-emerald-900 transition">
+        ปิดเมนู
+      </button>
+    </div>
+
+    <!-- User Summary inside Drawer -->
+    <div class="px-5 py-3.5 border-b border-emerald-100 dark:border-emerald-900/50 flex items-center justify-between gap-2 bg-forest-50/70 dark:bg-emerald-950/30">
+      <div class="min-w-0">
+        <div id="drawer-user-name" class="text-xs font-bold text-[#0C3225] dark:text-emerald-50 truncate">คุณผู้ใช้ (@jamwaihai)</div>
+        <div id="drawer-liff-mode" class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 mt-0.5">Zero-Quota Local</div>
+      </div>
+      <button type="button" onclick="switchTab('settings'); closeSideDrawer();" id="top-plan-tag"
+        class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-white dark:bg-emerald-950 text-forest-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800 shrink-0">
+        FREE 0/35
+      </button>
+    </div>
+
+    <!-- Main Navigation Links -->
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
+      <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700/60 dark:text-emerald-400/60">พื้นที่ทำงาน</div>
+      <button type="button" onclick="switchTab('home'); closeSideDrawer();" id="snav-home"
+        class="w-full px-3.5 py-3 rounded-2xl text-left text-sm font-bold flex items-center justify-between transition">
+        <span>บอร์ดความจำ (8 หมวด)</span>
+        <span id="snav-home-count" class="text-[11px] font-mono opacity-75">0</span>
+      </button>
+      <button type="button" onclick="switchTab('cashflow'); closeSideDrawer();" id="snav-cashflow"
+        class="w-full px-3.5 py-3 rounded-2xl text-left text-sm font-bold flex items-center justify-between transition">
+        <span>การเงิน &amp; บัญชี</span>
+        <span id="snav-pending-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-white font-mono text-[10px] leading-none">0</span>
+      </button>
+      <button type="button" onclick="switchTab('vault'); closeSideDrawer();" id="snav-vault"
+        class="w-full px-3.5 py-3 rounded-2xl text-left text-sm font-bold flex items-center justify-between transition">
+        <span>Privacy Vault</span>
+        <span id="snav-vault-count" class="text-[11px] font-mono opacity-75">0</span>
+      </button>
+      <button type="button" onclick="switchTab('settings'); closeSideDrawer();" id="snav-settings"
+        class="w-full px-3.5 py-3 rounded-2xl text-left text-sm font-bold flex items-center justify-between transition">
+        <span>บัญชี &amp; ตั้งค่า</span>
+      </button>
+
+      <!-- UI State Simulator (For verifying Empty / Loading / Offline states live) -->
+      <div class="pt-5 mt-4 border-t border-emerald-100 dark:border-emerald-900/50 px-2 space-y-2">
+        <div class="px-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700/60 dark:text-emerald-400/60">ทดสอบสถานะหน้าจอ (UI States)</div>
+        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+          <button type="button" onclick="setUiStateMode('normal')" id="st-btn-normal"
+            class="py-2 px-2.5 rounded-xl font-bold border transition">ปกติ</button>
+          <button type="button" onclick="setUiStateMode('loading')" id="st-btn-loading"
+            class="py-2 px-2.5 rounded-xl font-bold border transition">กำลังโหลด</button>
+          <button type="button" onclick="setUiStateMode('empty')" id="st-btn-empty"
+            class="py-2 px-2.5 rounded-xl font-bold border transition">ไม่มีข้อมูล</button>
+          <button type="button" onclick="setUiStateMode('offline')" id="st-btn-offline"
+            class="py-2 px-2.5 rounded-xl font-bold border transition">ออฟไลน์/ผิดพลาด</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Drawer Footer Controls -->
+    <div class="p-4 border-t border-emerald-100 dark:border-emerald-900/50 space-y-2 bg-white/70 dark:bg-transparent">
+      <button type="button" onclick="toggleTheme()" id="top-theme-btn"
+        class="w-full py-2.5 px-4 rounded-xl bg-forest-100 dark:bg-emerald-950 text-forest-800 dark:text-emerald-200 text-xs font-bold hover:bg-forest-200 dark:hover:bg-emerald-900 transition">
+        สลับเป็นโหมดมืด
+      </button>
+    </div>
+  </aside>
+
+  <!-- ======================================================================= -->
+  <!-- CLEAN MINIMAL TOP BAR (MENU TOGGLE + BACK BUTTON + CONTEXTUAL ACTION)   -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-surface-900/90 backdrop-blur-md border-b border-emerald-200/75 dark:border-emerald-900/50">
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-safe pb-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Side Bar Toggle Button -->
+        <button type="button" onclick="openSideDrawer()" aria-label="เปิดแถบเมนูด้านข้าง"
+          class="px-3.5 py-2 rounded-xl bg-forest-100 dark:bg-emerald-950 hover:bg-forest-200 dark:hover:bg-emerald-900 text-forest-900 dark:text-emerald-100 text-xs font-extrabold transition shrink-0">
+          เมนู
+        </button>
+
+        <!-- Dynamic Back Button (Visible whenever user can step back) -->
+        <button type="button" onclick="goBack()" id="btn-nav-back"
+          class="hidden px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-surface-900 hover:bg-forest-50 dark:hover:bg-emerald-950 text-forest-800 dark:text-emerald-200 text-xs font-bold transition shrink-0">
+          ย้อนกลับ
+        </button>
+
+        <div class="min-w-0 pl-0.5">
+          <h1 id="header-page-title" class="text-sm sm:text-base font-extrabold tracking-tight text-[#0C3225] dark:text-white truncate">
+            บอร์ดความจำ (8 หมวด)
+          </h1>
+          <p id="header-page-sub" class="text-[11px] text-emerald-800/70 dark:text-emerald-300/70 truncate">
+            จัดการโน้ต เช็กลิสต์ และข้อมูลส่วนตัวของคุณ
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="handleHeaderPrimaryAction()" id="header-primary-cta"
+          class="px-4 py-2 rounded-full bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-xs font-bold hover:bg-forest-900 dark:hover:bg-emerald-400 active:scale-95 transition shadow-xs">
+          + เพิ่มการ์ด
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- OFFLINE / ERROR RECOVERY BANNER (STATE AWARENESS)                       -->
+  <!-- ======================================================================= -->
+  <div id="status-banner" class="hidden border-b border-rose-200 dark:border-rose-900/70 bg-rose-50 dark:bg-rose-950/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="space-y-0.5">
+        <div class="font-extrabold text-rose-800 dark:text-rose-200">ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ (โหมดออฟไลน์)</div>
+        <div class="text-rose-700/80 dark:text-rose-300/80">ข้อมูลที่คุณดูและแก้ไขจะถูกบันทึกไว้ในเครื่องชั่วคราว และซิงก์ให้อัตโนมัติเมื่อกลับมาออนไลน์</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="retryConnection()"
+          class="px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold transition">
+          ลองเชื่อมต่อใหม่
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN FULL-WIDTH RESPONSIVE WORKSPACE                                    -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-safe space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: HOME — VISUAL BOARD (ALL 8 CATEGORIES, DIRECT ENTRY)           -->
+    <!-- ===================================================================== -->
+    <section id="tab-home" class="space-y-5">
+      <!-- General-Purpose Quick Overview Strip (Memory-First) -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-4">
+        <button type="button" onclick="setHomeCategory('all')" class="text-left p-4 rounded-2xl bg-white/95 dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 hover:border-forest-700 dark:hover:border-emerald-500 active:scale-[0.98] transition shadow-2xs">
+          <div class="text-[11px] font-semibold text-emerald-800/65 dark:text-emerald-300/70">ความจำทั้งหมด</div>
+          <div id="home-total-cards" class="text-base sm:text-xl font-mono tnum font-extrabold text-[#0C3225] dark:text-white mt-1">0 การ์ด</div>
+        </button>
+        <button type="button" onclick="setHomeCategory('task')" class="text-left p-4 rounded-2xl bg-forest-50/90 dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 hover:border-forest-700 dark:hover:border-emerald-500 active:scale-[0.98] transition shadow-2xs">
+          <div class="text-[11px] font-semibold text-emerald-800/65 dark:text-emerald-300/70">เช็กลิสต์ที่ค้าง</div>
+          <div id="home-open-tasks" class="text-base sm:text-xl font-mono tnum font-extrabold text-forest-800 dark:text-emerald-400 mt-1">0 ข้อ</div>
+        </button>
+        <button type="button" onclick="switchTab('vault')" class="text-left p-4 rounded-2xl bg-white/95 dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 hover:border-forest-700 dark:hover:border-emerald-500 active:scale-[0.98] transition shadow-2xs">
+          <div class="text-[11px] font-semibold text-emerald-800/65 dark:text-emerald-300/70">Privacy Vault</div>
+          <div id="home-vault-count" class="text-base sm:text-xl font-mono tnum font-extrabold text-rose-600 dark:text-rose-400 mt-1">0 รายการ</div>
+        </button>
+      </div>
+
+      <!-- Search + Color Filter + Pinned Filter -->
+      <div class="space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center gap-3">
+          <div class="relative flex-1">
+            <input id="board-search-input" type="search" placeholder="ค้นหาโน้ต, เช็กลิสต์, นัดหมาย, คูปอง, พิกัด, แท็ก..."
+              class="w-full px-4 py-3 rounded-2xl bg-white/95 dark:bg-surface-900 border border-emerald-200/90 dark:border-emerald-900/60 text-xs sm:text-sm placeholder:text-emerald-800/40 dark:placeholder:text-emerald-300/40 focus:outline-none focus:border-forest-800 dark:focus:border-emerald-500 transition" />
+          </div>
+
+          <div class="flex items-center justify-between md:justify-end gap-2 shrink-0">
+            <div class="flex items-center gap-2 bg-white/95 dark:bg-surface-900 px-3.5 py-2 rounded-full border border-emerald-200/80 dark:border-emerald-900/60">
+              <span class="text-[10px] font-bold text-emerald-800/60 dark:text-emerald-300/60">สี</span>
+              <button type="button" onclick="setHomeColor('all')" id="hc-all" class="px-2 py-0.5 rounded-full text-[10px] font-bold">ทุกสี</button>
+              <button type="button" onclick="setHomeColor('emerald')" id="hc-emerald" aria-label="สีเขียว" class="w-4 h-4 rounded-full bg-emerald-500 transition"></button>
+              <button type="button" onclick="setHomeColor('blue')" id="hc-blue" aria-label="สีน้ำเงิน" class="w-4 h-4 rounded-full bg-blue-500 transition"></button>
+              <button type="button" onclick="setHomeColor('purple')" id="hc-purple" aria-label="สีม่วง" class="w-4 h-4 rounded-full bg-purple-500 transition"></button>
+              <button type="button" onclick="setHomeColor('amber')" id="hc-amber" aria-label="สีเหลือง" class="w-4 h-4 rounded-full bg-amber-500 transition"></button>
+              <button type="button" onclick="setHomeColor('rose')" id="hc-rose" aria-label="สีชมพู" class="w-4 h-4 rounded-full bg-rose-500 transition"></button>
+            </div>
+            <button type="button" onclick="togglePinnedOnly()" id="btn-pinned-only"
+              class="px-3.5 py-2 rounded-full text-[11px] font-bold border border-emerald-200/80 dark:border-emerald-900/60 bg-white/95 dark:bg-surface-900 text-forest-800 dark:text-emerald-200 transition whitespace-nowrap">
+              เฉพาะที่ปักหมุด
+            </button>
+          </div>
+        </div>
+
+        <!-- 8 Category Filter Pills -->
+        <div id="home-cat-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <!-- Loading Skeleton for Board -->
+      <div id="home-skeleton" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl bg-white dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-4 space-y-3">
+          <div class="h-3 w-16 rounded-full bg-forest-200 dark:bg-emerald-950 skel"></div>
+          <div class="h-4 w-3/4 rounded-full bg-forest-200 dark:bg-emerald-950 skel"></div>
+          <div class="h-3 w-full rounded-full bg-forest-100 dark:bg-emerald-950/60 skel"></div>
+          <div class="h-3 w-2/3 rounded-full bg-forest-100 dark:bg-emerald-950/60 skel"></div>
+        </div>
+        <div class="rounded-2xl bg-white dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-4 space-y-3">
+          <div class="h-3 w-20 rounded-full bg-forest-200 dark:bg-emerald-950 skel"></div>
+          <div class="h-4 w-2/3 rounded-full bg-forest-200 dark:bg-emerald-950 skel"></div>
+          <div class="h-16 w-full rounded-xl bg-forest-100 dark:bg-emerald-950/60 skel"></div>
+        </div>
+        <div class="rounded-2xl bg-white dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-4 space-y-3 hidden sm:block">
+          <div class="h-3 w-14 rounded-full bg-forest-200 dark:bg-emerald-950 skel"></div>
+          <div class="h-4 w-4/5 rounded-full bg-forest-200 dark:bg-emerald-950 skel"></div>
+          <div class="h-3 w-full rounded-full bg-forest-100 dark:bg-emerald-950/60 skel"></div>
+        </div>
+        <div class="rounded-2xl bg-white dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-4 space-y-3 hidden lg:block">
+          <div class="h-3 w-16 rounded-full bg-forest-200 dark:bg-emerald-950 skel"></div>
+          <div class="h-4 w-3/5 rounded-full bg-forest-200 dark:bg-emerald-950 skel"></div>
+          <div class="h-10 w-full rounded-xl bg-forest-100 dark:bg-emerald-950/60 skel"></div>
+        </div>
+      </div>
+
+      <!-- Adaptive Masonry Visual Board -->
+      <div id="home-board-grid" class="keep-masonry"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: CASHFLOW & ACCOUNTING (IMMEDIATE KEY NUMBERS + CLEAN SPACING)  -->
+    <!-- ===================================================================== -->
+    <section id="tab-cashflow" class="hidden space-y-6">
+      <!-- Loading Skeleton for Cashflow -->
+      <div id="cashflow-skeleton" class="hidden space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-3xl bg-white dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-6 space-y-3">
+            <div class="h-3 w-28 rounded-full bg-forest-200 dark:bg-emerald-950 skel"></div>
+            <div class="h-8 w-44 rounded-xl bg-forest-200 dark:bg-emerald-950 skel"></div>
+            <div class="h-3 w-36 rounded-full bg-forest-100 dark:bg-emerald-950/60 skel"></div>
+          </div>
+          <div class="rounded-3xl bg-white dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-6 space-y-3">
+            <div class="h-3 w-24 rounded-full bg-forest-200 dark:bg-emerald-950 skel"></div>
+            <div class="h-8 w-36 rounded-xl bg-forest-200 dark:bg-emerald-950 skel"></div>
+          </div>
+          <div class="rounded-3xl bg-white dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-6 space-y-3">
+            <div class="h-3 w-24 rounded-full bg-forest-200 dark:bg-emerald-950 skel"></div>
+            <div class="h-8 w-36 rounded-xl bg-forest-200 dark:bg-emerald-950 skel"></div>
+          </div>
+        </div>
+        <div class="rounded-3xl bg-white dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-6 space-y-3">
+          <div class="h-4 w-40 rounded-full bg-forest-200 dark:bg-emerald-950 skel"></div>
+          <div class="h-12 w-full rounded-xl bg-forest-100 dark:bg-emerald-950/60 skel"></div>
+          <div class="h-12 w-full rounded-xl bg-forest-100 dark:bg-emerald-950/60 skel"></div>
+        </div>
+      </div>
+
+      <!-- Live Cashflow Content -->
+      <div id="cashflow-content" class="space-y-6">
+        <!-- TOP ROW: IMMEDIATE AT-A-GLANCE KEY NUMBERS (ZERO DRILL-DOWN) -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <!-- Primary Balance Card (6 cols — Rich Deep Forest Green) -->
+          <div class="md:col-span-6 rounded-3xl bg-gradient-to-br from-[#0C3225] via-[#124534] to-[#1A5E47] text-white p-6 border border-emerald-800/50 shadow-sm flex flex-col justify-between gap-5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xs font-medium text-emerald-200/85">ยอดคงเหลือพร้อมใช้รวม</div>
+                <div id="cf-total-balance" class="text-3xl sm:text-4xl font-mono tnum font-extrabold tracking-tight mt-1.5">0.00 ฿</div>
+              </div>
+              <button type="button" onclick="toggleShowHiddenWallets()" id="cf-hidden-toggle"
+                class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-emerald-50 transition shrink-0">
+                รวมเงินเก็บ: ปิด
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-emerald-200/80">งบรายจ่ายรายเดือน</span>
+                <span id="cf-budget-text" class="font-mono tnum font-semibold text-emerald-50">ยังไม่ได้ตั้งงบ</span>
+              </div>
+              <div class="h-2 rounded-full bg-black/25 overflow-hidden">
+                <div id="cf-budget-bar" class="h-full rounded-full bg-emerald-300 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <button type="button" onclick="openAddTxSheet('expense')" class="py-3 rounded-2xl bg-white text-[#0C3225] text-xs font-extrabold hover:bg-forest-50 active:scale-95 transition">+ รายจ่าย</button>
+              <button type="button" onclick="openAddTxSheet('income')" class="py-3 rounded-2xl bg-emerald-400 text-[#052016] text-xs font-extrabold hover:bg-emerald-300 active:scale-95 transition">+ รายรับ</button>
+              <button type="button" onclick="openTransferSheet()" class="py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold active:scale-95 transition">โอนกระเป๋า</button>
+            </div>
+          </div>
+
+          <!-- Total Income Card (3 cols — Crisp White + Pastel Mint Tint) -->
+          <div class="md:col-span-3 rounded-3xl bg-white/95 dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>รายรับรวม</span>
+              </div>
+              <div id="cf-month-income" class="text-2xl sm:text-3xl font-mono tnum font-extrabold text-emerald-700 dark:text-emerald-400 pt-1">+0.00 ฿</div>
+            </div>
+            <div class="pt-3 border-t border-emerald-100 dark:border-emerald-900/50 text-[11px] text-emerald-800/70 dark:text-emerald-300/70 flex items-center justify-between">
+              <span>จำนวนรายการ</span>
+              <span id="cf-income-count" class="font-mono font-bold text-[#0C3225] dark:text-emerald-100">0 รายการ</span>
+            </div>
+          </div>
+
+          <!-- Total Expense Card (3 cols) -->
+          <div class="md:col-span-3 rounded-3xl bg-white/95 dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-2 text-xs font-bold text-rose-700 dark:text-rose-400">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                <span>รายจ่ายรวม</span>
+              </div>
+              <div id="cf-month-expense" class="text-2xl sm:text-3xl font-mono tnum font-extrabold text-rose-600 dark:text-rose-400 pt-1">-0.00 ฿</div>
+            </div>
+            <div class="pt-3 border-t border-emerald-100 dark:border-emerald-900/50 text-[11px] text-emerald-800/70 dark:text-emerald-300/70 flex items-center justify-between">
+              <span>กระแสเงินสุทธิ</span>
+              <span id="cf-net-flow" class="font-mono tnum font-bold text-[#0C3225] dark:text-emerald-100">0.00 ฿</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECOND ROW: RECENT TRANSACTIONS IMMEDIATELY VISIBLE + WALLETS & CHART -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left / Primary (7 cols): Pending Guard + Recent Transactions List -->
+          <div class="lg:col-span-7 space-y-5">
+            <div id="cf-pending-box" class="hidden rounded-3xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-extrabold text-amber-900 dark:text-amber-300">รายการก้ำกึ่งรอการยืนยัน (ยังไม่หักยอด)</span>
+                <span id="cf-pending-count" class="px-2.5 py-0.5 rounded-full bg-amber-200/80 dark:bg-amber-800 text-amber-900 dark:text-amber-200 font-mono text-[11px] font-bold">0</span>
+              </div>
+              <div id="cf-pending-list" class="space-y-2.5"></div>
+            </div>
+
+            <div class="rounded-3xl bg-white/95 dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm sm:text-base font-extrabold text-[#0C3225] dark:text-white">รายการเดินบัญชีล่าสุด</h2>
+                  <p class="text-[11px] text-emerald-800/65 dark:text-emerald-300/65 mt-0.5">แตะที่รายการใดก็ได้เพื่อแก้ไขยอด เปลี่ยนหมวด หรือสลับกระเป๋าได้อิสระ</p>
+                </div>
+                <div class="flex items-center gap-1.5 text-[11px]">
+                  <button type="button" onclick="setTxTypeFilter('all')" id="txf-all" class="px-2.5 py-1 rounded-full font-bold transition">ทั้งหมด</button>
+                  <button type="button" onclick="setTxTypeFilter('expense')" id="txf-expense" class="px-2.5 py-1 rounded-full font-bold transition">รายจ่าย</button>
+                  <button type="button" onclick="setTxTypeFilter('income')" id="txf-income" class="px-2.5 py-1 rounded-full font-bold transition">รายรับ</button>
+                </div>
+              </div>
+              <div id="cf-tx-list" class="divide-y divide-emerald-100/80 dark:divide-emerald-900/40"></div>
+            </div>
+          </div>
+
+          <!-- Right / Supporting (5 cols): Wallets + Category Breakdown Chart -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="rounded-3xl bg-white/95 dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-5 sm:p-6 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-extrabold text-[#0C3225] dark:text-white">กระเป๋าเงินของคุณ</h2>
+                <button type="button" onclick="openAddWalletSheet()" class="text-xs font-bold text-forest-700 dark:text-emerald-400 hover:underline">+ เพิ่มกระเป๋า</button>
+              </div>
+              <div id="cf-wallets-carousel" class="space-y-2.5"></div>
+            </div>
+
+            <div class="rounded-3xl bg-white/95 dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-extrabold text-[#0C3225] dark:text-white">สัดส่วนรายจ่ายแยกหมวด</h2>
+                <span class="text-[11px] font-mono text-emerald-700/60 dark:text-emerald-400/60">Confirmed</span>
+              </div>
+              <div id="cf-d3-chart" class="w-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: PRIVACY VAULT (PIN LOCK + NUMPAD + 30s AUTO-MASK)              -->
+    <!-- ===================================================================== -->
+    <section id="tab-vault" class="hidden max-w-3xl mx-auto space-y-4">
+      <div id="vault-stage"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: BILLING (PROMPTPAY 590) & PRIVACY / PDPA SETTINGS              -->
+    <!-- ===================================================================== -->
+    <section id="tab-settings" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left (5 cols): Plan & Orders -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="rounded-3xl bg-white/95 dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-700/70 dark:text-emerald-400/70">SUBSCRIPTION STATUS</div>
+                <h2 id="set-plan-name" class="text-xl font-extrabold text-[#0C3225] dark:text-white mt-0.5">แพ็กเกจ FREE</h2>
+                <p id="set-plan-expiry" class="text-xs text-emerald-800/70 dark:text-emerald-300/70 mt-0.5">โควตาฟรี 35 รายการ/เดือน (รีเซ็ตทุกวันที่ 1)</p>
+              </div>
+              <span id="set-plan-pill" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-forest-100 dark:bg-emerald-950 text-forest-800 dark:text-emerald-300">FREE</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-emerald-800/70 dark:text-emerald-300/70">การใช้งาน AI เดือนนี้</span>
+                <span id="set-quota-num" class="font-mono font-bold">0 / 35</span>
+              </div>
+              <div class="h-2 rounded-full bg-forest-100 dark:bg-emerald-950 overflow-hidden">
+                <div id="set-quota-bar" class="h-full rounded-full bg-forest-800 dark:bg-emerald-500 transition-all" style="width: 10%"></div>
+              </div>
+            </div>
+
+            <button type="button" onclick="openPromptPayUpgradeSheet()" id="set-upgrade-cta"
+              class="w-full py-3.5 rounded-2xl bg-forest-800 dark:bg-emerald-500 hover:bg-forest-900 dark:hover:bg-emerald-400 text-white dark:text-[#051811] text-xs sm:text-sm font-bold transition active:scale-[0.98]">
+              อัปเกรด Pro รายปี 590 บาท (PromptPay QR)
+            </button>
+          </div>
+
+          <div id="set-orders-card" class="hidden rounded-2xl bg-white/95 dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-4 space-y-2.5">
+            <h3 class="text-xs font-extrabold text-[#0C3225] dark:text-white">ประวัติการชำระเงิน (PromptPay)</h3>
+            <div id="set-orders-list" class="divide-y divide-emerald-100 dark:divide-emerald-900/50 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Right (7 cols): Privacy, Security & PDPA -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="rounded-2xl bg-white/95 dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 divide-y divide-emerald-100 dark:divide-emerald-900/40 overflow-hidden">
+            <div class="px-4 py-3 bg-forest-50/90 dark:bg-emerald-950/40 text-[11px] font-extrabold uppercase tracking-wider text-forest-800/75 dark:text-emerald-300/75">
+              ความเป็นส่วนตัวและความปลอดภัย
+            </div>
+
+            <div class="p-4 flex items-center justify-between gap-4">
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-[#0C3225] dark:text-white">ลบรูปต้นฉบับทันทีหลัง AI แกะข้อมูล</div>
+                <p class="text-[11px] text-emerald-800/70 dark:text-emerald-300/70 mt-0.5 leading-relaxed">
+                  เปิดใช้งาน <code>auto_delete_image</code> เพื่อไม่เก็บไฟล์ภาพลง Cloudflare R2
+                </p>
+              </div>
+              <button type="button" onclick="toggleAutoDeleteImage()" id="toggle-auto-del" role="switch" aria-checked="false"
+                class="relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors bg-forest-200 dark:bg-emerald-950">
+                <span id="toggle-auto-del-knob" class="inline-block h-5 w-5 rounded-full bg-white shadow transform transition translate-x-0"></span>
+              </button>
+            </div>
+
+            <div class="p-4 flex items-center justify-between gap-4">
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-[#0C3225] dark:text-white">โหมดมืด (Dark Appearance)</div>
+                <p class="text-[11px] text-emerald-800/70 dark:text-emerald-300/70 mt-0.5">ถนอมสายตาเมื่อใช้งานตอนกลางคืน</p>
+              </div>
+              <button type="button" onclick="toggleTheme()" id="toggle-dark-mode" role="switch" aria-checked="false"
+                class="relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors bg-forest-200 dark:bg-emerald-950">
+                <span id="toggle-dark-knob" class="inline-block h-5 w-5 rounded-full bg-white shadow transform transition translate-x-0"></span>
+              </button>
+            </div>
+
+            <button type="button" onclick="openChangePinSheet()" class="w-full p-4 flex items-center justify-between text-left hover:bg-forest-50/70 dark:hover:bg-emerald-950/30 transition">
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-[#0C3225] dark:text-white">ตั้งหรือเปลี่ยนรหัส PIN ของ Privacy Vault</div>
+                <div class="text-[11px] text-emerald-800/70 dark:text-emerald-300/70 mt-0.5">รหัสผ่าน 4–6 หลัก พร้อมระบบป้องกันเดารหัส 5 ครั้ง (ค่าเริ่มต้น: 1234)</div>
+              </div>
+              <span class="text-xs font-bold text-forest-700 dark:text-emerald-400">แก้ไข</span>
+            </button>
+
+            <button type="button" onclick="openConnectionSheet()" class="w-full p-4 flex items-center justify-between text-left hover:bg-forest-50/70 dark:hover:bg-emerald-950/30 transition">
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-[#0C3225] dark:text-white">การเชื่อมต่อ @line/liff &amp; Backend API</div>
+                <div id="set-conn-summary" class="text-[11px] font-mono text-emerald-800/70 dark:text-emerald-300/70 mt-0.5">โหมดจำลองในเครื่อง (Zero-Quota Local)</div>
+              </div>
+              <span class="text-xs font-bold text-forest-700 dark:text-emerald-400">ตั้งค่า</span>
+            </button>
+          </div>
+
+          <!-- Legal & PDPA Danger Zone -->
+          <div class="rounded-2xl bg-white/95 dark:bg-surface-900 border border-rose-200 dark:border-rose-900/60 p-4 space-y-3">
+            <div>
+              <div class="text-xs font-extrabold text-rose-700 dark:text-rose-400">สิทธิการลบข้อมูลถาวรตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)</div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                คำสั่ง <code>DELETE /api/liff/account</code> จะลบข้อมูลการ์ดทั้ง 8 หมวด, รายการเดินบัญชี, Privacy Vault และไฟล์รูปภาพทั้งหมดใน Cloudflare R2 ของคุณอย่างถาวร
+              </p>
+            </div>
+            <button type="button" onclick="openPdpaDeleteSheet()"
+              class="w-full py-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold transition">
+              ลบบัญชีและข้อมูลทั้งหมดถาวร (PDPA)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- ADAPTIVE ACTION SHEET / CENTERED MODAL                                  -->
+  <!-- ======================================================================= -->
+  <div id="sheet-backdrop" onclick="closeSheet()" class="hidden fixed inset-0 z-40 bg-[#061812]/50 backdrop-blur-[2px]"></div>
+  <div id="sheet-container" class="hidden fixed bottom-0 left-0 right-0 md:bottom-auto md:top-1/2 md:left-1/2 md:right-auto md:-translate-x-1/2 md:-translate-y-1/2 md:w-full md:max-w-lg z-50 bg-[#FAFDFB] dark:bg-surface-900 rounded-t-[28px] md:rounded-3xl border-t md:border border-emerald-200 dark:border-emerald-900/60 shadow-2xl max-h-[86vh] flex flex-col sheet-enter">
+    <div class="pt-3 pb-1 flex justify-center shrink-0 md:hidden">
+      <div class="w-10 h-1 rounded-full bg-forest-200 dark:bg-emerald-800"></div>
+    </div>
+    <div class="px-5 py-3 border-b border-emerald-100 dark:border-emerald-900/50 flex items-center justify-between shrink-0 bg-white/80 dark:bg-transparent">
+      <h3 id="sheet-title" class="text-sm font-extrabold text-[#0C3225] dark:text-white">รายการ</h3>
+      <button type="button" onclick="closeSheet()" class="px-2.5 py-1 rounded-full bg-forest-100 dark:bg-emerald-950 text-xs font-bold text-forest-800 dark:text-emerald-200 hover:bg-forest-200 transition">ปิด</button>
+    </div>
+    <div id="sheet-body" class="p-5 overflow-y-auto text-xs space-y-4"></div>
+  </div>
+
+  <!-- TOAST FEEDBACK -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md space-y-2 pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- COMPLETE SELF-CONTAINED APPLICATION LOGIC                               -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & DESIGN TOKENS
+    // =========================================================================
+    const LIFF_STORAGE_KEY = 'jamwaihai_customer_liff_v2';
+    const FREE_QUOTA_LIMIT = 35;
+    const PROMPTPAY_ID = '0812345678';
+    const PRO_PRICE_THB = 590.00;
+    const DEMO_VAULT_MASTER_HEX = '8a4f2c91e7b305d61248a9c0f3e7b1d4567890abcdef1234567890abcdef1234';
+
+    const CATEGORIES = {
+      finance:   { label: 'การเงิน',       dot: 'bg-emerald-500' },
+      task:      { label: 'เช็กลิสต์',     dot: 'bg-amber-500'   },
+      schedule:  { label: 'นัดหมาย',       dot: 'bg-blue-500'    },
+      knowledge: { label: 'ความรู้/ลิงก์', dot: 'bg-indigo-500'  },
+      ephemeral: { label: 'คูปอง',         dot: 'bg-purple-500'  },
+      contact:   { label: 'รายชื่อ/พิกัด', dot: 'bg-orange-500'  },
+      visual:    { label: 'ภาพอ้างอิง',    dot: 'bg-sky-500'     },
+      vault:     { label: 'Vault',         dot: 'bg-rose-500'    },
+    };
+
+    const EXPENSE_SUBCATS = ['อาหาร', 'เดินทาง', 'บิล/น้ำไฟ', 'ช้อปปิ้ง', 'สุขภาพ', 'บันเทิง', 'อื่นๆ'];
+    const INCOME_SUBCATS = ['เงินเดือน', 'ฟรีแลนซ์', 'โบนัส', 'เงินคืน', 'อื่นๆ'];
+
+    const COLOR_BORDER_MAP = {
+      emerald: 'border-l-[3px] border-l-emerald-500',
+      blue:    'border-l-[3px] border-l-blue-500',
+      purple:  'border-l-[3px] border-l-purple-500',
+      amber:   'border-l-[3px] border-l-amber-500',
+      rose:    'border-l-[3px] border-l-rose-500',
+    };
+
+    const COLOR_DOT_BG = {
+      emerald: 'bg-emerald-500',
+      blue:    'bg-blue-500',
+      purple:  'bg-purple-500',
+      amber:   'bg-amber-500',
+      rose:    'bg-rose-500',
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & RUNTIME VARIABLES
+    // =========================================================================
+    let state = {
+      initialized: false,
+      theme: 'light',
+      activeTab: 'home',
+      homeFilter: { category: 'all', color: 'all', pinnedOnly: false, query: '' },
+      txTypeFilter: 'all',
+      showHiddenWallets: false,
+      connection: {
+        liffId: '',
+        apiBaseUrl: '',
+        modeLabel: 'Zero-Quota Local',
+      },
+      user: {
+        id: 'u_customer_01',
+        line_user_id: 'U_LOCAL_DEMO',
+        display_name: 'คุณผู้ใช้ (@jamwaihai)',
+        plan: 'free',
+        plan_expires_at: null,
+        monthly_quota_used: 9,
+        vault_pin_hash: '',
+        auto_delete_image: false,
+      },
+      vaultSecurity: {
+        failedAttempts: 0,
+        lockedUntil: null,
+      },
+      wallets: [],
+      cards: [],
+      transactions: [],
+      checklist_items: [],
+      orders: [],
+    };
+
+    const TAB_META = {
+      home:     { title: 'บอร์ดความจำ (8 หมวด)', sub: 'จัดการโน้ต เช็กลิสต์ และข้อมูลส่วนตัวของคุณ', cta: '+ เพิ่มการ์ด' },
+      cashflow: { title: 'การเงิน & บัญชี',      sub: 'ยอดคงเหลือ รายรับ-รายจ่าย และรายการเดินบัญชีล่าสุด', cta: '+ บันทึกรายจ่าย' },
+      vault:    { title: 'Privacy Vault',        sub: 'ตู้นิรภัยเข้ารหัส AES-256-GCM และล็อกด้วย PIN', cta: '+ เพิ่มความลับ' },
+      settings: { title: 'บัญชี & ตั้งค่า',       sub: 'แพ็กเกจ Pro 590 บาท/ปี และความเป็นส่วนตัว PDPA', cta: 'อัปเกรด Pro' },
+    };
+
+    let liffIdToken = null;
+    let vaultUnlocked = false;
+    let vaultPinBuffer = '';
+    let revealedSecrets = {}; // { cardId: { plaintext, expiresAt } }
+    let revealTickerInterval = null;
+    let navHistory = [];
+    let uiStateMode = 'normal'; // 'normal' | 'loading' | 'empty' | 'offline'
+    let lastDeletedRecord = null;
+    let isNetworkOffline = !navigator.onLine;
+
+    // =========================================================================
+    // 3. @line/liff SDK INITIALIZATION & API HELPER
+    // =========================================================================
+    async function bootstrapLineLiff() {
+      const liffId = (state.connection.liffId || '').trim();
+      if (!liffId || typeof window.liff === 'undefined') {
+        state.connection.modeLabel = 'Zero-Quota Local';
+        return;
+      }
+      try {
+        await window.liff.init({ liffId });
+        if (!window.liff.isLoggedIn()) {
+          state.connection.modeLabel = 'LIFF Ready (Guest)';
+          return;
+        }
+        liffIdToken = window.liff.getIDToken();
+        const profile = await window.liff.getProfile();
+        if (profile?.displayName) state.user.display_name = profile.displayName;
+        if (profile?.userId) state.user.line_user_id = profile.userId;
+        state.connection.modeLabel = 'LINE LIFF Live';
+      } catch (_err) {
+        state.connection.modeLabel = 'Zero-Quota Local';
+      }
+    }
+
+    async function syncWithBackendApi(method, path, bodyObj) {
+      const base = (state.connection.apiBaseUrl || '').trim().replace(/\/$/, '');
+      if (!base) return null;
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (liffIdToken) headers['Authorization'] = `Bearer ${liffIdToken}`;
+        const res = await fetch(`${base}${path}`, {
+          method,
+          headers,
+          body: bodyObj ? JSON.stringify(bodyObj) : undefined,
+        });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // 4. WEB CRYPTO AES-256-GCM & SHA-256 HELPERS
+    // =========================================================================
+    function hexToBytes(hex) {
+      const arr = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < hex.length; i += 2) arr[i / 2] = parseInt(hex.slice(i, i + 2), 16);
+      return arr;
+    }
+
+    function bytesToBase64(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+
+    async function sha256Hex(str) {
+      const data = new TextEncoder().encode(str);
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h = 2166136261;
+      for (let i = 0; i < data.length; i++) {
+        h ^= data[i];
+        h = Math.imul(h, 16777619);
+      }
+      return ('00000000' + (h >>> 0).toString(16)).slice(-8).repeat(8);
+    }
+
+    async function encryptVaultAES(plaintext) {
+      const encoded = new TextEncoder().encode(plaintext);
+      if (window.crypto && window.crypto.subtle) {
+        const key = await window.crypto.subtle.importKey('raw', hexToBytes(DEMO_VAULT_MASTER_HEX), { name: 'AES-GCM' }, false, ['encrypt']);
+        const iv = window.crypto.getRandomValues(new Uint8Array(12));
+        const buf = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+        const full = new Uint8Array(buf);
+        return JSON.stringify({
+          v: 1,
+          alg: 'AES-256-GCM',
+          iv: bytesToBase64(iv),
+          tag: bytesToBase64(full.slice(full.length - 16)),
+          ct: bytesToBase64(full.slice(0, full.length - 16)),
+        });
+      }
+      return JSON.stringify({ v: 0, alg: 'B64', ct: bytesToBase64(encoded) });
+    }
+
+    async function decryptVaultAES(payloadStr) {
+      const obj = JSON.parse(payloadStr);
+      if (obj.v === 1 && window.crypto && window.crypto.subtle) {
+        const key = await window.crypto.subtle.importKey('raw', hexToBytes(DEMO_VAULT_MASTER_HEX), { name: 'AES-GCM' }, false, ['decrypt']);
+        const ct = base64ToBytes(obj.ct);
+        const tag = base64ToBytes(obj.tag);
+        const combined = new Uint8Array(ct.length + tag.length);
+        combined.set(ct, 0);
+        combined.set(tag, ct.length);
+        const plain = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: base64ToBytes(obj.iv) }, key, combined);
+        return new TextDecoder().decode(plain);
+      }
+      return new TextDecoder().decode(base64ToBytes(obj.ct));
+    }
+
+    // =========================================================================
+    // 5. PROMPTPAY EMVCO QR GENERATOR (CRC-16 CCITT) & MINI-QR SLIP SCANNER
+    // =========================================================================
+    function crc16CCITT(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          crc &= 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function tlv(tag, val) {
+      return tag + String(val.length).padStart(2, '0') + val;
+    }
+
+    function buildPromptPayPayload(target, amount) {
+      const digits = String(target).replace(/\D/g, '');
+      const formattedTarget = digits.length === 10 && digits.startsWith('0')
+        ? '0066' + digits.slice(1)
+        : digits;
+      const targetSubTag = digits.length >= 13 ? '02' : '01';
+      const merchantInfo = tlv('00', 'A000000677010111') + tlv(targetSubTag, formattedTarget);
+      let payload = tlv('00', '01')
+        + tlv('01', amount ? '12' : '11')
+        + tlv('29', merchantInfo)
+        + tlv('58', 'TH')
+        + tlv('53', '764');
+      if (amount) payload += tlv('54', Number(amount).toFixed(2));
+      payload += '6304';
+      return payload + crc16CCITT(payload);
+    }
+
+    async function scanSlipImageFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = window.jsQR ? window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'attemptBoth' }) : null;
+            resolve(code?.data || null);
+          };
+          img.onerror = () => resolve(null);
+          img.src = reader.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 6. CASHFLOW ARITHMETIC (EXACT INTEGER SATANG — NUMERIC 12,2)
+    // =========================================================================
+    function computeWalletBalance(walletId) {
+      const w = state.wallets.find(x => x.id === walletId);
+      if (!w) return 0;
+      let satang = Math.round(Number(w.initial_balance || 0) * 100);
+      for (const t of state.transactions) {
+        if (t.status !== 'confirmed') continue;
+        const amt = Math.round(Number(t.amount || 0) * 100);
+        if (t.wallet_id === walletId && t.type === 'income') satang += amt;
+        if (t.wallet_id === walletId && t.type === 'expense') satang -= amt;
+        if (t.to_wallet_id === walletId && t.type === 'transfer') satang += amt;
+        if (t.wallet_id === walletId && t.type === 'transfer') satang -= amt;
+      }
+      return satang / 100;
+    }
+
+    function computeTotalBalance(includeHidden = false) {
+      let satang = 0;
+      for (const w of state.wallets) {
+        if (!includeHidden && w.hide_from_total) continue;
+        satang += Math.round(computeWalletBalance(w.id) * 100);
+      }
+      return satang / 100;
+    }
+
+    function computeTotalsByType(type) {
+      let satang = 0;
+      for (const t of state.transactions) {
+        if (t.status === 'confirmed' && t.type === type) {
+          satang += Math.round(Number(t.amount || 0) * 100);
+        }
+      }
+      return satang / 100;
+    }
+
+    // =========================================================================
+    // 7. TAB 1: HOME — VISUAL BOARD (ALL 8 CATEGORIES)
+    // =========================================================================
+    function setHomeCategory(cat) { state.homeFilter.category = cat; renderHomeBoard(); }
+    function setHomeColor(col) { state.homeFilter.color = col; renderHomeBoard(); }
+    function togglePinnedOnly() { state.homeFilter.pinnedOnly = !state.homeFilter.pinnedOnly; renderHomeBoard(); }
+    function clearHomeFilters() {
+      state.homeFilter = { category: 'all', color: 'all', pinnedOnly: false, query: '' };
+      const inp = document.getElementById('board-search-input');
+      if (inp) inp.value = '';
+      renderHomeBoard();
+    }
+
+    function handleCardClick(cardId) {
+      const c = state.cards.find(x => x.id === cardId);
+      if (!c) return;
+      if (c.is_sensitive) {
+        switchTab('vault');
+        return;
+      }
+      openCardDetailSheet(cardId);
+    }
+
+    function renderHomeBoard() {
+      const skel = document.getElementById('home-skeleton');
+      const grid = document.getElementById('home-board-grid');
+
+      if (uiStateMode === 'loading') {
+        skel.classList.remove('hidden');
+        grid.classList.add('hidden');
+        return;
+      }
+      skel.classList.add('hidden');
+      grid.classList.remove('hidden');
+
+      const activeCards = uiStateMode === 'empty' ? [] : state.cards.filter(c => !c.is_archived);
+      const openTasks = uiStateMode === 'empty' ? 0 : state.checklist_items.filter(ch => !ch.is_done).length;
+      const vaultCount = activeCards.filter(c => c.is_sensitive).length;
+
+      document.getElementById('home-total-cards').textContent = `${activeCards.length} การ์ด`;
+      document.getElementById('home-open-tasks').textContent = `${openTasks} ข้อ`;
+      document.getElementById('home-vault-count').textContent = `${vaultCount} รายการ`;
+
+      ['all', 'emerald', 'blue', 'purple', 'amber', 'rose'].forEach(col => {
+        const el = document.getElementById(`hc-${col}`);
+        if (!el) return;
+        if (col === 'all') {
+          el.className = state.homeFilter.color === 'all'
+            ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811]'
+            : 'px-2 py-0.5 rounded-full text-[10px] font-bold text-forest-800/70 dark:text-emerald-300/70';
+        } else {
+          el.classList.toggle('ring-2', state.homeFilter.color === col);
+          el.classList.toggle('ring-offset-2', state.homeFilter.color === col);
+          el.classList.toggle('ring-forest-800', state.homeFilter.color === col);
+          el.classList.toggle('dark:ring-emerald-400', state.homeFilter.color === col);
+        }
+      });
+
+      const pinBtn = document.getElementById('btn-pinned-only');
+      pinBtn.className = state.homeFilter.pinnedOnly
+        ? 'px-3.5 py-2 rounded-full text-[11px] font-bold border border-forest-800 dark:border-emerald-500 bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] transition whitespace-nowrap'
+        : 'px-3.5 py-2 rounded-full text-[11px] font-bold border border-emerald-200/80 dark:border-emerald-900/60 bg-white/95 dark:bg-surface-900 text-forest-800 dark:text-emerald-200 transition whitespace-nowrap';
+
+      const pills = document.getElementById('home-cat-pills');
+      pills.innerHTML =
+        `<button type="button" onclick="setHomeCategory('all')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition ${state.homeFilter.category === 'all' ? 'bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] border-forest-800 dark:border-emerald-500' : 'bg-white/95 dark:bg-surface-900 text-forest-800 dark:text-emerald-200 border-emerald-200/80 dark:border-emerald-900/60 hover:bg-forest-50'}">ทั้งหมด (${activeCards.length})</button>` +
+        Object.entries(CATEGORIES).map(([k, v]) => {
+          const count = activeCards.filter(c => c.category === k).length;
+          const active = state.homeFilter.category === k;
+          return `<button type="button" onclick="setHomeCategory('${k}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition flex items-center gap-1.5 ${active ? 'bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] border-forest-800 dark:border-emerald-500' : 'bg-white/95 dark:bg-surface-900 text-forest-800 dark:text-emerald-200 border-emerald-200/80 dark:border-emerald-900/60 hover:bg-forest-50'}"><span class="w-2 h-2 rounded-full ${v.dot}"></span><span>${v.label}${count ? ` (${count})` : ''}</span></button>`;
+        }).join('');
+
+      const q = (state.homeFilter.query || '').trim().toLowerCase();
+      const filtered = activeCards
+        .filter(c => {
+          if (state.homeFilter.category !== 'all' && c.category !== state.homeFilter.category) return false;
+          if (state.homeFilter.color !== 'all' && c.dominant_color !== state.homeFilter.color) return false;
+          if (state.homeFilter.pinnedOnly && !c.is_pinned) return false;
+          if (q) {
+            if (c.is_sensitive) return false;
+            const hay = `${c.title} ${c.summary || ''} ${c.extracted_text || ''} ${(c.tags || []).join(' ')} ${JSON.stringify(c.metadata || {})}`.toLowerCase();
+            return hay.includes(q);
+          }
+          return true;
+        })
+        .sort((a, b) => Number(b.is_pinned) - Number(a.is_pinned));
+
+      if (filtered.length === 0) {
+        const hasFilter = state.homeFilter.category !== 'all' || state.homeFilter.color !== 'all' || state.homeFilter.pinnedOnly || q.length > 0;
+        grid.className = '';
+        grid.innerHTML = `
+          <div class="rounded-3xl bg-white/95 dark:bg-surface-900 border border-dashed border-emerald-300 dark:border-emerald-800 p-8 sm:p-12 text-center max-w-lg mx-auto space-y-3">
+            <div class="text-sm sm:text-base font-extrabold text-[#0C3225] dark:text-white">
+              ${hasFilter ? 'ไม่พบการ์ดที่ตรงกับตัวกรอง' : 'ยังไม่มีข้อมูลความจำในบอร์ดนี้'}
+            </div>
+            <p class="text-xs text-emerald-800/70 dark:text-emerald-300/70 leading-relaxed">
+              ${hasFilter
+                ? 'ลองล้างคำค้นหาหรือเปลี่ยนหมวดหมู่ เพื่อดูการ์ดทั้งหมดของคุณอีกครั้ง'
+                : 'เริ่มต้นเก็บโน้ต เช็กลิสต์ นัดหมาย หรือคูปองแรกของคุณได้ทันทีโดยไม่เสียโควตา LINE'}
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+              ${hasFilter
+                ? `<button type="button" onclick="clearHomeFilters()" class="px-4 py-2.5 rounded-xl bg-forest-100 dark:bg-emerald-950 text-forest-800 dark:text-emerald-200 text-xs font-bold">ล้างตัวกรองทั้งหมด</button>`
+                : ''}
+              <button type="button" onclick="if(uiStateMode==='empty') setUiStateMode('normal'); openCreateCardSheet();" class="px-5 py-2.5 rounded-xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-xs font-bold">
+                + สร้างการ์ดแรกของคุณ
+              </button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      grid.className = 'keep-masonry';
+      grid.innerHTML = filtered.map(c => {
+        const cat = CATEGORIES[c.category] || CATEGORIES.knowledge;
+        const borderCls = COLOR_BORDER_MAP[c.dominant_color] || COLOR_BORDER_MAP.blue;
+        const checks = state.checklist_items.filter(ch => ch.card_id === c.id);
+        const linkedTx = state.transactions.find(t => t.card_id === c.id);
+
+        let extraBlock = '';
+        if (c.is_sensitive) {
+          extraBlock = `<div class="mt-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900 text-[11px] font-semibold text-rose-700 dark:text-rose-300">ล็อกด้วย PIN ใน Privacy Vault (แตะเพื่อเปิด)</div>`;
+        } else if (c.category === 'task' && checks.length > 0) {
+          extraBlock = `<div class="mt-2 space-y-1.5" onclick="event.stopPropagation()">${checks.slice(0, 5).map(ch => `
+            <label class="flex items-start gap-2 text-[11px] cursor-pointer leading-snug">
+              <input type="checkbox" class="min-check mt-0.5" ${ch.is_done ? 'checked' : ''} onchange="toggleChecklistItem('${ch.id}')" />
+              <span class="${ch.is_done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(ch.label)}</span>
+            </label>`).join('')}</div>`;
+        } else if (c.category === 'finance' && linkedTx) {
+          extraBlock = `<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono tnum font-bold ${linkedTx.status === 'pending' ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300' : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'}">${linkedTx.type === 'income' ? '+' : '-'}${Number(linkedTx.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿ ${linkedTx.status === 'pending' ? '(รอตรวจ)' : ''}</div>`;
+        } else if (c.category === 'schedule' && c.metadata?.event_time) {
+          extraBlock = `<div class="mt-2 text-[11px] font-mono font-semibold text-blue-700 dark:text-blue-400">${escapeHtml(c.metadata.event_time)}</div>`;
+        } else if (c.category === 'ephemeral' && c.metadata?.coupon_code) {
+          extraBlock = `<div class="mt-2 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-purple-50 dark:bg-purple-950/40 border border-purple-200/70 dark:border-purple-900" onclick="event.stopPropagation()"><span class="font-mono text-[11px] font-extrabold text-purple-800 dark:text-purple-300">${escapeHtml(c.metadata.coupon_code)}</span><button type="button" onclick="copyText('${escapeAttr(c.metadata.coupon_code)}','คัดลอกโค้ดส่วนลดแล้ว')" class="text-[10px] font-bold text-purple-700 dark:text-purple-300 underline">คัดลอก</button></div>`;
+        } else if (c.category === 'contact' && (c.metadata?.place || c.metadata?.phone)) {
+          extraBlock = `<div class="mt-2 text-[11px] text-orange-700 dark:text-orange-300 font-medium">${escapeHtml([c.metadata.place, c.metadata.phone].filter(Boolean).join(' • '))}</div>`;
+        } else if (c.category === 'knowledge' && c.metadata?.url) {
+          extraBlock = `<div class="mt-2 text-[10px] font-mono text-indigo-600 dark:text-indigo-400 truncate">${escapeHtml(c.metadata.url)}</div>`;
+        }
+
+        return `
+          <article onclick="handleCardClick('${c.id}')" class="keep-card cursor-pointer rounded-2xl bg-white/95 dark:bg-surface-900 border border-emerald-200/75 dark:border-emerald-900/50 ${borderCls} p-4 hover:border-forest-700 dark:hover:border-emerald-500 active:scale-[0.99] transition shadow-2xs">
+            <div class="flex items-center justify-between gap-1.5 mb-2">
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-800/65 dark:text-emerald-300/65">
+                <span class="w-1.5 h-1.5 rounded-full ${cat.dot}"></span>
+                <span>${cat.label}</span>
+              </span>
+              ${c.is_pinned ? '<span class="px-2 py-0.5 rounded-full bg-forest-100 dark:bg-emerald-950 text-[9px] font-bold text-forest-800 dark:text-emerald-300">ปักหมุด</span>' : ''}
+            </div>
+            ${c.preview_image ? `<img src="${c.preview_image}" alt="${escapeAttr(c.title)}" class="w-full h-28 object-cover rounded-xl mb-2 border border-emerald-100 dark:border-emerald-900/50" />` : ''}
+            <h3 class="text-xs sm:text-[13px] font-extrabold text-[#0C3225] dark:text-white leading-snug break-words">${escapeHtml(c.title)}</h3>
+            ${(!c.is_sensitive && c.category !== 'task' && c.summary) ? `<p class="text-[11px] text-emerald-900/70 dark:text-emerald-200/70 mt-1 leading-relaxed break-words">${escapeHtml(c.summary)}</p>` : ''}
+            ${extraBlock}
+            ${(c.tags && c.tags.length > 0) ? `<div class="flex flex-wrap gap-1 mt-2.5">${c.tags.slice(0, 3).map(t => `<span class="px-2 py-0.5 rounded-md bg-forest-50 dark:bg-emerald-950/70 text-forest-800/80 dark:text-emerald-300/80 text-[9px] font-semibold">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+          </article>`;
+      }).join('');
+    }
+
+    function toggleChecklistItem(itemId) {
+      const it = state.checklist_items.find(x => x.id === itemId);
+      if (!it) return;
+      it.is_done = !it.is_done;
+      saveState();
+      syncWithBackendApi('PATCH', `/api/liff/checklists/${itemId}`, { is_done: it.is_done });
+      renderHomeBoard();
+    }
+
+    function openCardDetailSheet(cardId) {
+      const c = state.cards.find(x => x.id === cardId);
+      if (!c) return;
+      const cat = CATEGORIES[c.category] || CATEGORIES.knowledge;
+      const checks = state.checklist_items.filter(x => x.card_id === c.id);
+
+      openSheet(`${cat.label} — แก้ไขรายละเอียดการ์ด`, `
+        <div class="space-y-4">
+          ${c.preview_image ? `<img src="${c.preview_image}" class="w-full max-h-52 object-cover rounded-2xl border border-slate-200 dark:border-slate-800" />` : ''}
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">หมวดหมู่การ์ด (เปลี่ยนได้อิสระ)</label>
+            <select id="det-cat" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+              ${Object.entries(CATEGORIES).filter(([k]) => k !== 'vault').map(([k, v]) => `<option value="${k}" ${k === c.category ? 'selected' : ''}>${v.label}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">หัวข้อการ์ด</label>
+            <input id="det-title" type="text" value="${escapeAttr(c.title)}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">รายละเอียด / สรุป</label>
+            <textarea id="det-summary" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs leading-relaxed">${escapeHtml(c.summary || '')}</textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">แท็ก (คั่นด้วยจุลภาค ,)</label>
+            <input id="det-tags" type="text" value="${escapeAttr((c.tags || []).join(', '))}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+
+          ${c.metadata?.url ? `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-indigo-600 dark:text-indigo-400 truncate">${escapeHtml(c.metadata.url)}</span><button type="button" onclick="copyText('${escapeAttr(c.metadata.url)}','คัดลอกลิงก์แล้ว')" class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] font-bold shrink-0">คัดลอกลิงก์</button></div>` : ''}
+          ${c.metadata?.phone ? `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between gap-2"><span class="font-mono text-xs font-bold">${escapeHtml(c.metadata.phone)}</span><button type="button" onclick="copyText('${escapeAttr(c.metadata.phone)}','คัดลอกเบอร์โทรแล้ว')" class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] font-bold shrink-0">คัดลอกเบอร์</button></div>` : ''}
+          ${c.metadata?.coupon_code ? `<div class="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/40 flex items-center justify-between gap-2"><span class="font-mono text-xs font-extrabold text-purple-800 dark:text-purple-300">โค้ด: ${escapeHtml(c.metadata.coupon_code)}</span><button type="button" onclick="copyText('${escapeAttr(c.metadata.coupon_code)}','คัดลอกโค้ดส่วนลดแล้ว')" class="px-2.5 py-1 rounded-lg bg-purple-700 text-white text-[10px] font-bold shrink-0">คัดลอกโค้ด</button></div>` : ''}
+
+          ${c.category === 'task' ? `
+            <div class="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3">
+              <div class="text-[11px] font-bold text-slate-400">รายการเช็กลิสต์</div>
+              <div class="space-y-2">
+                ${checks.map(ch => `
+                  <label class="flex items-center gap-2.5 text-xs">
+                    <input type="checkbox" class="min-check" ${ch.is_done ? 'checked' : ''} onchange="toggleChecklistItem('${ch.id}')" />
+                    <span class="${ch.is_done ? 'line-through text-slate-400' : ''}">${escapeHtml(ch.label)}</span>
+                  </label>`).join('')}
+              </div>
+              <div class="flex gap-2 pt-1">
+                <input id="det-new-chk" type="text" placeholder="เพิ่มข้อเช็กลิสต์ใหม่..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                <button type="button" onclick="addChecklistToCard('${c.id}')" class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">เพิ่ม</button>
+              </div>
+            </div>` : ''}
+
+          <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-3">
+            <span class="text-[11px] font-bold text-slate-400">สีของการ์ด</span>
+            <div class="flex items-center gap-2">
+              ${Object.entries(COLOR_DOT_BG).map(([col, cls]) => `
+                <button type="button" onclick="changeCardColor('${c.id}','${col}')" class="w-5 h-5 rounded-full ${cls} ${c.dominant_color === col ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white' : ''}"></button>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2">
+            <button type="button" onclick="togglePinCard('${c.id}')" class="py-2.5 rounded-xl bg-forest-100 dark:bg-emerald-950 font-bold text-forest-800 dark:text-emerald-200">${c.is_pinned ? 'เลิกปักหมุด' : 'ปักหมุด'}</button>
+            <button type="button" onclick="deleteCard('${c.id}')" class="py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 font-bold">ลบการ์ด</button>
+            <button type="button" onclick="saveCardEdits('${c.id}')" class="py-2.5 rounded-xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] font-bold">บันทึก</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function addChecklistToCard(cardId) {
+      const inp = document.getElementById('det-new-chk');
+      const label = (inp?.value || '').trim();
+      if (!label) return;
+      state.checklist_items.push({ id: 'chk_' + Date.now(), card_id: cardId, label, is_done: false, sort_order: state.checklist_items.length + 1 });
+      saveState();
+      renderHomeBoard();
+      openCardDetailSheet(cardId);
+    }
+
+    function changeCardColor(cardId, col) {
+      const c = state.cards.find(x => x.id === cardId);
+      if (!c) return;
+      c.dominant_color = col;
+      saveState();
+      renderHomeBoard();
+      openCardDetailSheet(cardId);
+    }
+
+    function togglePinCard(cardId) {
+      const c = state.cards.find(x => x.id === cardId);
+      if (!c) return;
+      c.is_pinned = !c.is_pinned;
+      saveState();
+      closeSheet();
+      renderHomeBoard();
+      showToast(c.is_pinned ? 'ปักหมุดการ์ดขึ้นด้านบนแล้ว' : 'ยกเลิกการปักหมุดแล้ว', 'info');
+    }
+
+    function saveCardEdits(cardId) {
+      const c = state.cards.find(x => x.id === cardId);
+      if (!c) return;
+      const newCat = document.getElementById('det-cat')?.value;
+      if (newCat && CATEGORIES[newCat]) c.category = newCat;
+      c.title = (document.getElementById('det-title').value || c.title).trim();
+      c.summary = (document.getElementById('det-summary').value || '').trim();
+      const tagStr = document.getElementById('det-tags')?.value;
+      if (tagStr !== undefined) {
+        c.tags = tagStr.split(',').map(s => s.trim()).filter(Boolean);
+      }
+      saveState();
+      syncWithBackendApi('PATCH', `/api/liff/cards/${cardId}`, { category: c.category, title: c.title, summary: c.summary, tags: c.tags });
+      closeSheet();
+      renderHomeBoard();
+      showToast('บันทึกการแก้ไขการ์ดเรียบร้อย', 'success');
+    }
+
+    function deleteCard(cardId) {
+      const cardObj = state.cards.find(x => x.id === cardId);
+      const removedChecks = state.checklist_items.filter(x => x.card_id === cardId);
+      if (cardObj) {
+        lastDeletedRecord = { kind: 'card', card: cardObj, checks: removedChecks };
+      }
+      state.cards = state.cards.filter(x => x.id !== cardId);
+      state.checklist_items = state.checklist_items.filter(x => x.card_id !== cardId);
+      saveState();
+      syncWithBackendApi('DELETE', `/api/liff/cards/${cardId}`);
+      closeSheet();
+      renderAll();
+      showToast('ลบการ์ดออกจากบอร์ดแล้ว', 'info', { allowUndo: true });
+    }
+
+    function openCreateCardSheet(defaultCat = 'knowledge') {
+      openSheet('สร้างการ์ดใหม่ (รองรับครบ 8 หมวด)', `
+        <div class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-500 mb-1">หมวดหมู่</label>
+              <select id="cc-cat" onchange="renderCreateCardDynamicFields()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                ${Object.entries(CATEGORIES).map(([k, v]) => `<option value="${k}" ${k === defaultCat ? 'selected' : ''}>${v.label}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-500 mb-1">สีหลัก</label>
+              <select id="cc-color" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                <option value="blue">น้ำเงิน (Blue)</option>
+                <option value="emerald">เขียว (Emerald)</option>
+                <option value="amber">เหลือง (Amber)</option>
+                <option value="purple">ม่วง (Purple)</option>
+                <option value="rose">ชมพู (Rose)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-500 mb-1">หัวข้อ</label>
+            <input id="cc-title" type="text" placeholder="ระบุหัวข้อสั้นๆ ที่ค้นหาง่าย" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+          </div>
+
+          <div id="cc-dynamic-fields" class="space-y-3"></div>
+
+          <div>
+            <label class="block font-bold text-slate-500 mb-1">แท็ก (คั่นด้วยจุลภาค ,)</label>
+            <input id="cc-tags" type="text" placeholder="เช่น งาน, ส่วนตัว, อารีย์" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-900/60" />
+          </div>
+
+          <button type="button" onclick="submitNewCard()" class="w-full py-3.5 rounded-2xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-sm font-bold active:scale-[0.98] transition">
+            บันทึกการ์ดลงบอร์ด (0 โควตา LINE)
+          </button>
+        </div>
+      `);
+      renderCreateCardDynamicFields();
+    }
+
+    function renderCreateCardDynamicFields() {
+      const cat = document.getElementById('cc-cat')?.value || 'knowledge';
+      const box = document.getElementById('cc-dynamic-fields');
+      if (!box) return;
+      if (cat === 'task') {
+        box.innerHTML = `<div><label class="block font-bold text-slate-500 mb-1">รายการเช็กลิสต์ (1 ข้อ ต่อ 1 บรรทัด)</label><textarea id="cc-body" rows="4" placeholder="นมสด&#10;กาแฟคั่วกลาง&#10;ส่งรายงานก่อน 17:00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea></div>`;
+      } else if (cat === 'vault') {
+        box.innerHTML = `<div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-[11px] font-medium">ข้อมูลนี้จะถูกเข้ารหัส AES-256-GCM ทันที และเปิดดูได้เฉพาะเมื่อกรอก PIN ในหน้า Privacy Vault</div>
+        <div><label class="block font-bold text-slate-500 mb-1">รหัสผ่าน / เลขบัญชี / ข้อมูลลับ</label><textarea id="cc-body" rows="3" placeholder="กรอกข้อมูลความลับที่นี่" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono"></textarea></div>`;
+      } else if (cat === 'schedule') {
+        box.innerHTML = `<div><label class="block font-bold text-slate-500 mb-1">วันและเวลา</label><input id="cc-extra-1" type="text" placeholder="เช่น 18 ธ.ค. 2569 เวลา 14:00 น." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div>
+        <div><label class="block font-bold text-slate-500 mb-1">สถานที่ / รายละเอียด</label><textarea id="cc-body" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea></div>`;
+      } else if (cat === 'ephemeral') {
+        box.innerHTML = `<div class="grid grid-cols-2 gap-2"><div><label class="block font-bold text-slate-500 mb-1">โค้ดส่วนลด</label><input id="cc-extra-1" type="text" placeholder="SAVE50" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono uppercase" /></div><div><label class="block font-bold text-slate-500 mb-1">วันหมดอายุ</label><input id="cc-extra-2" type="date" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div></div>
+        <div><label class="block font-bold text-slate-500 mb-1">เงื่อนไขคูปอง</label><textarea id="cc-body" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea></div>`;
+      } else if (cat === 'contact') {
+        box.innerHTML = `<div class="grid grid-cols-2 gap-2"><div><label class="block font-bold text-slate-500 mb-1">เบอร์โทรศัพท์</label><input id="cc-extra-1" type="tel" placeholder="081-234-5678" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" /></div><div><label class="block font-bold text-slate-500 mb-1">พิกัด / ย่าน</label><input id="cc-extra-2" type="text" placeholder="อารีย์ ซอย 4" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div></div>
+        <div><label class="block font-bold text-slate-500 mb-1">บันทึกเพิ่มเติม</label><textarea id="cc-body" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea></div>`;
+      } else if (cat === 'finance') {
+        box.innerHTML = `<div class="grid grid-cols-2 gap-2"><div><label class="block font-bold text-slate-500 mb-1">จำนวนเงิน (บาท)</label><input id="cc-extra-1" type="number" inputmode="decimal" step="0.01" placeholder="0.00" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></div><div><label class="block font-bold text-slate-500 mb-1">หมวดรายจ่าย</label><select id="cc-extra-2" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">${EXPENSE_SUBCATS.map(s => `<option value="${s}">${s}</option>`).join('')}</select></div></div>
+        <div><label class="block font-bold text-slate-500 mb-1">หมายเหตุ</label><textarea id="cc-body" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea></div>`;
+      } else if (cat === 'visual') {
+        box.innerHTML = `<div><label class="block font-bold text-slate-500 mb-1">เลือกรูปภาพอ้างอิง (ไม่บังคับ)</label><input id="cc-file" type="file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-slate-900 file:text-white file:text-xs file:font-bold" /></div>
+        <div><label class="block font-bold text-slate-500 mb-1">คำอธิบายภาพ</label><textarea id="cc-body" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea></div>`;
+      } else {
+        box.innerHTML = `<div><label class="block font-bold text-slate-500 mb-1">ลิงก์ URL (ถ้ามี)</label><input id="cc-extra-1" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" /></div>
+        <div><label class="block font-bold text-slate-500 mb-1">เนื้อหาโน้ต / สรุปความรู้</label><textarea id="cc-body" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea></div>`;
+      }
+    }
+
+    async function submitNewCard() {
+      const cat = document.getElementById('cc-cat').value;
+      const color = document.getElementById('cc-color').value;
+      const title = (document.getElementById('cc-title').value || '').trim();
+      const body = (document.getElementById('cc-body')?.value || '').trim();
+      const ex1 = (document.getElementById('cc-extra-1')?.value || '').trim();
+      const ex2 = (document.getElementById('cc-extra-2')?.value || '').trim();
+      const tags = (document.getElementById('cc-tags').value || '').split(',').map(s => s.trim()).filter(Boolean);
+
+      if (!title) return showToast('กรุณากรอกหัวข้อการ์ด', 'error');
+
+      const cardId = 'card_' + Date.now();
+      let previewImage = null;
+      const fileInp = document.getElementById('cc-file');
+      if (fileInp?.files?.[0] && !state.user.auto_delete_image) {
+        previewImage = await new Promise(res => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(fileInp.files[0]);
+        });
+      }
+
+      const isVault = cat === 'vault';
+      const encryptedPayload = isVault ? await encryptVaultAES(body || title) : null;
+      const metadata = {};
+      if (cat === 'schedule' && ex1) metadata.event_time = ex1;
+      if (cat === 'ephemeral' && ex1) metadata.coupon_code = ex1.toUpperCase();
+      if (cat === 'contact') { if (ex1) metadata.phone = ex1; if (ex2) metadata.place = ex2; }
+      if (cat === 'knowledge' && ex1) metadata.url = ex1;
+
+      state.cards.unshift({
+        id: cardId,
+        user_id: state.user.id,
+        category: cat,
+        title,
+        summary: isVault ? 'เข้ารหัส AES-256-GCM ใน Privacy Vault' : (body || title),
+        extracted_text: isVault ? null : body,
+        encrypted_payload: encryptedPayload,
+        dominant_color: isVault ? 'rose' : color,
+        tags,
+        is_pinned: false,
+        is_sensitive: isVault,
+        expires_at: (cat === 'ephemeral' && ex2) ? new Date(ex2).toISOString() : null,
+        is_archived: false,
+        metadata,
+        preview_image: previewImage,
+        created_at: new Date().toISOString(),
+      });
+
+      if (cat === 'task' && body) {
+        body.split('\n').map(s => s.trim()).filter(Boolean).forEach((lbl, idx) => {
+          state.checklist_items.push({ id: 'chk_' + Date.now() + '_' + idx, card_id: cardId, label: lbl, is_done: false, sort_order: idx + 1 });
+        });
+      }
+
+      if (cat === 'finance' && Number(ex1) > 0 && state.wallets.length > 0) {
+        const defW = state.wallets.find(w => w.is_default) || state.wallets[0];
+        state.transactions.unshift({
+          id: 'tx_' + Date.now(),
+          card_id: cardId,
+          wallet_id: defW.id,
+          to_wallet_id: null,
+          type: 'expense',
+          amount: Number(parseFloat(ex1).toFixed(2)),
+          sub_category: ex2 || 'อื่นๆ',
+          merchant_name: title,
+          status: 'confirmed',
+          occurred_at: new Date().toISOString(),
+        });
+      }
+
+      saveState();
+      syncWithBackendApi('POST', '/api/liff/cards', { category: cat, title, summary: body, dominant_color: color, tags, metadata });
+      closeSheet();
+      renderAll();
+      showToast(isVault ? 'เข้ารหัสเก็บใน Privacy Vault เรียบร้อย' : `บันทึกการ์ดในหมวด ${CATEGORIES[cat].label} แล้ว`, 'success');
+    }
+
+    // =========================================================================
+    // 8. TAB 2: CASHFLOW & ACCOUNTING
+    // =========================================================================
+    function toggleShowHiddenWallets() {
+      state.showHiddenWallets = !state.showHiddenWallets;
+      renderCashflow();
+    }
+
+    function setTxTypeFilter(type) {
+      state.txTypeFilter = type;
+      renderCashflow();
+    }
+
+    function renderCashflow() {
+      const skel = document.getElementById('cashflow-skeleton');
+      const content = document.getElementById('cashflow-content');
+      if (uiStateMode === 'loading') {
+        skel.classList.remove('hidden');
+        content.classList.add('hidden');
+        return;
+      }
+      skel.classList.add('hidden');
+      content.classList.remove('hidden');
+
+      const isEmptyPreview = uiStateMode === 'empty';
+      const totalBal = isEmptyPreview ? 0 : computeTotalBalance(state.showHiddenWallets);
+      const inc = isEmptyPreview ? 0 : computeTotalsByType('income');
+      const exp = isEmptyPreview ? 0 : computeTotalsByType('expense');
+      const netFlow = inc - exp;
+
+      const confirmedList = isEmptyPreview ? [] : state.transactions.filter(t => t.status === 'confirmed');
+      const incomeCount = confirmedList.filter(t => t.type === 'income').length;
+
+      document.getElementById('cf-total-balance').textContent = `${totalBal.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿`;
+      document.getElementById('cf-hidden-toggle').textContent = state.showHiddenWallets ? 'รวมเงินเก็บ: เปิด' : 'รวมเงินเก็บ: ปิด';
+      document.getElementById('cf-month-income').textContent = `+${inc.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿`;
+      document.getElementById('cf-month-expense').textContent = `-${exp.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿`;
+      document.getElementById('cf-income-count').textContent = `${incomeCount} รายการ`;
+
+      const netEl = document.getElementById('cf-net-flow');
+      netEl.textContent = `${netFlow >= 0 ? '+' : ''}${netFlow.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿`;
+      netEl.className = `font-mono tnum font-bold ${netFlow >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+
+      const defWallet = state.wallets.find(w => w.is_default) || state.wallets[0];
+      const cap = isEmptyPreview ? 0 : Number(defWallet?.monthly_budget_cap || 0);
+      if (cap > 0) {
+        const pct = Math.round((exp / cap) * 100);
+        document.getElementById('cf-budget-text').textContent = `${exp.toLocaleString('th-TH')} / ${cap.toLocaleString('th-TH')} ฿ (${pct}%)`;
+        const bar = document.getElementById('cf-budget-bar');
+        bar.style.width = `${Math.min(100, pct)}%`;
+        bar.className = `h-full rounded-full transition-all duration-300 ${pct > 100 ? 'bg-rose-400' : pct > 80 ? 'bg-amber-400' : 'bg-emerald-400'}`;
+      } else {
+        document.getElementById('cf-budget-text').textContent = 'ยังไม่ได้ตั้งงบรายเดือน';
+        document.getElementById('cf-budget-bar').style.width = '0%';
+      }
+
+      const pendings = isEmptyPreview ? [] : state.transactions.filter(t => t.status === 'pending');
+      const pBox = document.getElementById('cf-pending-box');
+      if (pendings.length > 0) {
+        pBox.classList.remove('hidden');
+        document.getElementById('cf-pending-count').textContent = pendings.length;
+        document.getElementById('cf-pending-list').innerHTML = pendings.map(t => `
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-surface-900 border border-amber-200/80 dark:border-amber-800/50 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-xs text-slate-900 dark:text-white truncate">${escapeHtml(t.merchant_name)}</div>
+              <div class="font-mono tnum font-extrabold text-xs text-amber-700 dark:text-amber-300 shrink-0">${Number(t.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="resolvePendingTx('${t.id}', true)" class="py-2 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white text-[11px] font-bold active:scale-95 transition">ลงเป็นรายจ่าย</button>
+              <button type="button" onclick="resolvePendingTx('${t.id}', false)" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold active:scale-95 transition">เก็บไว้ดูเฉยๆ</button>
+            </div>
+          </div>`).join('');
+      } else {
+        pBox.classList.add('hidden');
+      }
+
+      const walletsToRender = isEmptyPreview ? [] : state.wallets;
+      document.getElementById('cf-wallets-carousel').innerHTML = walletsToRender.length === 0
+        ? `<div class="p-5 rounded-2xl border border-dashed border-emerald-200 dark:border-emerald-800 text-center space-y-2">
+            <div class="text-xs font-bold text-forest-800 dark:text-emerald-200">ยังไม่ได้ตั้งค่ากระเป๋าเงิน</div>
+            <button type="button" onclick="if(uiStateMode==='empty') setUiStateMode('normal'); openAddWalletSheet();" class="px-3.5 py-2 rounded-xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-[11px] font-bold">+ สร้างกระเป๋าแรก</button>
+          </div>`
+        : walletsToRender.map(w => {
+          const bal = computeWalletBalance(w.id);
+          return `
+            <div onclick="openEditWalletSheet('${w.id}')" class="cursor-pointer p-4 rounded-2xl bg-forest-50/90 dark:bg-emerald-950/35 border ${w.is_default ? 'border-forest-800 dark:border-emerald-500' : 'border-emerald-200/80 dark:border-emerald-900/50'} hover:border-forest-700 active:scale-[0.99] transition flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-[#0C3225] dark:text-white truncate">${escapeHtml(w.name)}</span>
+                  ${w.hide_from_total ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-forest-200/70 dark:bg-emerald-900 text-forest-800 dark:text-emerald-200">ซ่อน</span>' : ''}
+                </div>
+                <div class="text-[11px] text-emerald-800/65 dark:text-emerald-300/65 mt-0.5">เงินต้น ${Number(w.initial_balance).toLocaleString('th-TH')} ฿ • แตะเพื่อแก้ไข</div>
+              </div>
+              <div class="text-sm sm:text-base font-mono tnum font-extrabold ${bal >= 0 ? 'text-[#0C3225] dark:text-white' : 'text-rose-600'} shrink-0">${bal.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿</div>
+            </div>`;
+        }).join('');
+
+      renderCashflowD3Chart();
+
+      ['all', 'expense', 'income'].forEach(f => {
+        const b = document.getElementById(`txf-${f}`);
+        if (!b) return;
+        b.className = state.txTypeFilter === f
+          ? 'px-3 py-1 rounded-full font-bold bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] transition'
+          : 'px-3 py-1 rounded-full font-semibold bg-forest-100 dark:bg-emerald-950 text-forest-800 dark:text-emerald-200 hover:bg-forest-200 dark:hover:bg-emerald-900 transition';
+      });
+
+      const list = document.getElementById('cf-tx-list');
+      const visibleTx = confirmedList.filter(t => state.txTypeFilter === 'all' || t.type === state.txTypeFilter);
+      if (visibleTx.length === 0) {
+        list.innerHTML = `
+          <div class="py-10 text-center space-y-3">
+            <div class="text-sm font-extrabold text-slate-800 dark:text-slate-100">ยังไม่มีรายการเดินบัญชี</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+              ส่งรูปสลิปในแชต LINE @jamwaihai หรือกดบันทึกรายรับ-รายจ่ายด้านล่างเพื่อเริ่มติดตามยอดเงินของคุณ
+            </p>
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <button type="button" onclick="if(uiStateMode==='empty') setUiStateMode('normal'); openAddTxSheet('expense');" class="px-4 py-2 rounded-xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-xs font-bold">+ เพิ่มรายจ่าย</button>
+              <button type="button" onclick="if(uiStateMode==='empty') setUiStateMode('normal'); openAddTxSheet('income');" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ เพิ่มรายรับ</button>
+            </div>
+          </div>`;
+      } else {
+        list.innerHTML = visibleTx.slice(0, 20).map(t => {
+          const w = state.wallets.find(x => x.id === t.wallet_id);
+          const sign = t.type === 'income' ? '+' : t.type === 'expense' ? '-' : 'โอน ';
+          const badgeCls = t.type === 'income'
+            ? 'bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
+            : t.type === 'expense'
+              ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300'
+              : 'bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300';
+          const amtColor = t.type === 'income'
+            ? 'text-emerald-700 dark:text-emerald-400'
+            : t.type === 'expense'
+              ? 'text-rose-600 dark:text-rose-400'
+              : 'text-teal-700 dark:text-teal-400';
+          return `
+            <div onclick="openEditTxSheet('${t.id}')" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-forest-50/80 dark:hover:bg-emerald-950/30 -mx-2 px-2 rounded-2xl transition">
+              <div class="min-w-0 space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${badgeCls}">${escapeHtml(t.sub_category)}</span>
+                  <span class="text-xs sm:text-sm font-bold text-[#0C3225] dark:text-white truncate">${escapeHtml(t.merchant_name)}</span>
+                </div>
+                <div class="text-[11px] text-emerald-800/60 dark:text-emerald-300/60">${escapeHtml(w?.name || '')} / ${new Date(t.occurred_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono tnum text-sm font-extrabold ${amtColor}">${sign}${Number(t.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿</div>
+                <div class="text-[10px] text-emerald-800/55 dark:text-emerald-300/55">แก้ไข</div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function renderCashflowD3Chart() {
+      const box = document.getElementById('cf-d3-chart');
+      if (!box || !window.d3) return;
+      box.innerHTML = '';
+
+      if (uiStateMode === 'empty') {
+        box.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">เมื่อมีรายการรายจ่าย กราฟสัดส่วนจะแสดงที่นี่โดยอัตโนมัติ</div>';
+        return;
+      }
+
+      const grouped = {};
+      state.transactions
+        .filter(t => t.status === 'confirmed' && t.type === 'expense')
+        .forEach(t => { grouped[t.sub_category || 'อื่นๆ'] = (grouped[t.sub_category || 'อื่นๆ'] || 0) + Number(t.amount); });
+
+      const data = Object.entries(grouped)
+        .map(([cat, val]) => ({ cat, val }))
+        .sort((a, b) => b.val - a.val);
+
+      if (data.length === 0) {
+        box.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">ยังไม่มีรายจ่ายสำหรับสร้างกราฟ</div>';
+        return;
+      }
+
+      const total = d3.sum(data, d => d.val);
+      const colors = ['#114332', '#10B981', '#34D399', '#0D9488', '#84CC16', '#F59E0B', '#F43F5E'];
+      const isDark = state.theme === 'dark';
+
+      const w = box.clientWidth || 360;
+      const svg = d3.select(box).append('svg').attr('width', '100%').attr('height', 16).attr('viewBox', `0 0 ${w} 16`);
+      let curX = 0;
+      data.forEach((d, i) => {
+        const segW = Math.max(4, (d.val / total) * w);
+        svg.append('rect')
+          .attr('x', curX).attr('y', 0)
+          .attr('width', Math.max(2, segW - 2)).attr('height', 14).attr('rx', 4)
+          .attr('fill', isDark && i === 0 ? '#6EE7B7' : colors[i % colors.length]);
+        curX += segW;
+      });
+
+      const list = d3.select(box).append('div').attr('class', 'mt-3 space-y-2');
+      data.forEach((d, i) => {
+        const pct = Math.round((d.val / total) * 100);
+        const row = list.append('div').attr('class', 'flex items-center justify-between text-xs');
+        const left = row.append('div').attr('class', 'flex items-center gap-2');
+        left.append('span')
+          .attr('class', 'w-2.5 h-2.5 rounded-full inline-block')
+          .style('background', isDark && i === 0 ? '#6EE7B7' : colors[i % colors.length]);
+        left.append('span').attr('class', 'font-semibold text-[#0C3225] dark:text-emerald-100').text(d.cat);
+        row.append('span').attr('class', 'font-mono tnum text-emerald-900/75 dark:text-emerald-200/80')
+          .text(`${d.val.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿ (${pct}%)`);
+      });
+    }
+
+    function resolvePendingTx(txId, confirmExpense) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      if (confirmExpense) {
+        tx.status = 'confirmed';
+        showToast(`ยืนยันลงรายจ่าย ${Number(tx.amount).toLocaleString('th-TH')} บาท และหักเงินต้นแล้ว`, 'success');
+      } else {
+        state.transactions = state.transactions.filter(t => t.id !== txId);
+        const card = state.cards.find(c => c.id === tx.card_id);
+        if (card) { card.category = 'visual'; card.dominant_color = 'blue'; }
+        showToast('ย้ายการ์ดไปเก็บไว้ดูบนบอร์ดแล้ว (ไม่หักเงินต้น)', 'info');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function openAddTxSheet(type) {
+      const isInc = type === 'income';
+      const cats = isInc ? INCOME_SUBCATS : EXPENSE_SUBCATS;
+      openSheet(isInc ? 'เพิ่มรายรับด้วยมือ' : 'เพิ่มรายจ่ายด้วยมือ', `
+        <div class="space-y-3.5">
+          <div>
+            <label class="block font-bold text-slate-500 mb-1">จำนวนเงิน (บาท)</label>
+            <input id="tx-amt" type="number" inputmode="decimal" step="0.01" placeholder="0.00" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xl font-mono font-extrabold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-500 mb-1">ชื่อรายการ / ร้านค้า</label>
+            <input id="tx-merch" type="text" placeholder="${isInc ? 'เช่น เงินเดือน, งานฟรีแลนซ์' : 'เช่น กาแฟ, ค่าทางด่วน'}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-500 mb-1">กระเป๋าเงิน</label>
+              <select id="tx-wallet" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                ${state.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-500 mb-1">หมวดหมู่</label>
+              <select id="tx-sub" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                ${cats.map(c => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <button type="button" onclick="saveManualTx('${type}')" class="w-full py-3.5 rounded-2xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-sm font-bold">
+            บันทึกรายการ
+          </button>
+        </div>
+      `);
+    }
+
+    function saveManualTx(type) {
+      const amt = Number(parseFloat(document.getElementById('tx-amt').value || '0').toFixed(2));
+      const merch = (document.getElementById('tx-merch').value || '').trim();
+      const walletId = document.getElementById('tx-wallet').value;
+      const sub = document.getElementById('tx-sub').value;
+      if (amt <= 0 || !merch) return showToast('กรุณากรอกยอดเงินและชื่อรายการ', 'error');
+
+      state.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        card_id: null,
+        wallet_id: walletId,
+        to_wallet_id: null,
+        type,
+        amount: amt,
+        sub_category: sub,
+        merchant_name: merch,
+        status: 'confirmed',
+        occurred_at: new Date().toISOString(),
+      });
+      saveState();
+      syncWithBackendApi('POST', '/api/liff/transactions', { wallet_id: walletId, type, amount: amt, sub_category: sub, merchant_name: merch });
+      closeSheet();
+      renderAll();
+      showToast(`บันทึก${type === 'income' ? 'รายรับ' : 'รายจ่าย'} ${amt.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาทแล้ว`, 'success');
+    }
+
+    function openEditTxSheet(txId) {
+      const t = state.transactions.find(x => x.id === txId);
+      if (!t) return;
+      openSheet('แก้ไขรายการเดินบัญชี', `
+        <div class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-500 mb-1">ประเภท</label>
+              <select id="etx-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">
+                <option value="expense" ${t.type === 'expense' ? 'selected' : ''}>รายจ่าย</option>
+                <option value="income" ${t.type === 'income' ? 'selected' : ''}>รายรับ</option>
+                ${t.type === 'transfer' ? '<option value="transfer" selected>โอนข้ามกระเป๋า</option>' : ''}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-500 mb-1">กระเป๋าเงิน</label>
+              <select id="etx-wallet" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                ${state.wallets.map(w => `<option value="${w.id}" ${w.id === t.wallet_id ? 'selected' : ''}>${escapeHtml(w.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-500 mb-1">ชื่อรายการ</label>
+            <input id="etx-merch" type="text" value="${escapeAttr(t.merchant_name)}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-500 mb-1">จำนวนเงิน (บาท)</label>
+              <input id="etx-amt" type="number" step="0.01" value="${t.amount}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-500 mb-1">หมวดหมู่</label>
+              <select id="etx-sub" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                ${[...new Set([...EXPENSE_SUBCATS, ...INCOME_SUBCATS, t.sub_category])].map(c => `<option value="${c}" ${c === t.sub_category ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2">
+            <button type="button" onclick="deleteTx('${t.id}')" class="py-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 font-bold">ลบรายการ</button>
+            <button type="button" onclick="saveTxEdit('${t.id}')" class="py-3 rounded-xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] font-bold">บันทึกการแก้ไข</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveTxEdit(txId) {
+      const t = state.transactions.find(x => x.id === txId);
+      if (!t) return;
+      const newType = document.getElementById('etx-type')?.value;
+      const newWallet = document.getElementById('etx-wallet')?.value;
+      if (newType) t.type = newType;
+      if (newWallet) t.wallet_id = newWallet;
+      t.merchant_name = (document.getElementById('etx-merch').value || t.merchant_name).trim();
+      t.amount = Number(parseFloat(document.getElementById('etx-amt').value || t.amount).toFixed(2));
+      t.sub_category = document.getElementById('etx-sub').value;
+      saveState();
+      closeSheet();
+      renderAll();
+      showToast('อัปเดตรายการเดินบัญชีเรียบร้อย', 'success');
+    }
+
+    function deleteTx(txId) {
+      const removed = state.transactions.find(x => x.id === txId);
+      if (removed) {
+        lastDeletedRecord = { kind: 'tx', tx: removed };
+      }
+      state.transactions = state.transactions.filter(x => x.id !== txId);
+      saveState();
+      closeSheet();
+      renderAll();
+      showToast('ลบรายการเดินบัญชีแล้ว', 'info', { allowUndo: true });
+    }
+
+    function openTransferSheet() {
+      if (state.wallets.length < 2) return showToast('ต้องมีอย่างน้อย 2 กระเป๋าเพื่อโอนย้าย', 'info');
+      const opts = state.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)} (${computeWalletBalance(w.id).toLocaleString('th-TH')} ฿)</option>`).join('');
+      openSheet('โอนเงินข้ามกระเป๋า', `
+        <div class="space-y-3.5">
+          <div><label class="block font-bold text-slate-500 mb-1">จากกระเป๋า</label><select id="tr-from" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">${opts}</select></div>
+          <div><label class="block font-bold text-slate-500 mb-1">ไปยังกระเป๋า</label><select id="tr-to" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-900/60 font-semibold">${opts}</select></div>
+          <div><label class="block font-bold text-slate-500 mb-1">จำนวนเงิน (บาท)</label><input id="tr-amt" type="number" inputmode="decimal" step="0.01" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-900/60 text-lg font-mono font-bold" /></div>
+          <button type="button" onclick="executeTransfer()" class="w-full py-3.5 rounded-2xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-sm font-bold">ยืนยันการโอนข้ามกระเป๋า</button>
+        </div>
+      `);
+    }
+
+    function executeTransfer() {
+      const fromId = document.getElementById('tr-from').value;
+      const toId = document.getElementById('tr-to').value;
+      const amt = Number(parseFloat(document.getElementById('tr-amt').value || '0').toFixed(2));
+      if (fromId === toId || amt <= 0) return showToast('เลือกกระเป๋าให้ต่างกันและใส่ยอดมากกว่า 0', 'error');
+      const toW = state.wallets.find(w => w.id === toId);
+      state.transactions.unshift({
+        id: 'tx_tr_' + Date.now(), card_id: null, wallet_id: fromId, to_wallet_id: toId,
+        type: 'transfer', amount: amt, sub_category: 'โอนย้าย', merchant_name: `โอนไป ${toW?.name || ''}`,
+        status: 'confirmed', occurred_at: new Date().toISOString(),
+      });
+      saveState();
+      closeSheet();
+      renderAll();
+      showToast(`โอนเงิน ${amt.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาทเรียบร้อย`, 'success');
+    }
+
+    function openAddWalletSheet() {
+      openSheet('เพิ่มกระเป๋าเงินใหม่', `
+        <div class="space-y-3.5">
+          <div><label class="block font-bold text-slate-500 mb-1">ชื่อกระเป๋า</label><input id="nw-name" type="text" placeholder="เช่น บัญชีเงินเก็บ, กระเป๋าเดินทาง" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" /></div>
+          <div><label class="block font-bold text-slate-500 mb-1">เงินต้นเริ่มต้น (บาท)</label><input id="nw-init" type="number" inputmode="decimal" step="0.01" value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></div>
+          <label class="flex items-center gap-2.5 text-xs"><input id="nw-hide" type="checkbox" class="min-check" /><span>ซ่อนจากยอดเงินพร้อมใช้รวม (เหมาะสำหรับบัญชีเงินเก็บ)</span></label>
+          <button type="button" onclick="saveNewWallet()" class="w-full py-3.5 rounded-2xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-sm font-bold">สร้างกระเป๋าเงิน</button>
+        </div>
+      `);
+    }
+
+    function saveNewWallet() {
+      const name = (document.getElementById('nw-name').value || '').trim();
+      const init = Number(parseFloat(document.getElementById('nw-init').value || '0').toFixed(2));
+      if (!name) return showToast('กรุณากรอกชื่อกระเป๋า', 'error');
+      state.wallets.push({
+        id: 'wal_' + Date.now(), name, initial_balance: init, monthly_budget_cap: null,
+        is_default: false, hide_from_total: document.getElementById('nw-hide').checked,
+      });
+      saveState();
+      closeSheet();
+      renderAll();
+      showToast(`สร้างกระเป๋า "${name}" แล้ว`, 'success');
+    }
+
+    function openEditWalletSheet(walletId) {
+      const w = state.wallets.find(x => x.id === walletId);
+      if (!w) return;
+      openSheet(`ตั้งค่ากระเป๋า: ${w.name}`, `
+        <div class="space-y-3.5">
+          <div><label class="block font-bold text-slate-500 mb-1">ชื่อกระเป๋า</label><input id="ew-name" type="text" value="${escapeAttr(w.name)}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" /></div>
+          <div><label class="block font-bold text-slate-500 mb-1">เงินต้นเริ่มต้น (initial_balance)</label><input id="ew-init" type="number" step="0.01" value="${w.initial_balance}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></div>
+          <div><label class="block font-bold text-slate-500 mb-1">งบคุมรายจ่ายต่อเดือน (บาท)</label><input id="ew-cap" type="number" step="100" value="${w.monthly_budget_cap || ''}" placeholder="ไม่ระบุ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></div>
+          <label class="flex items-center gap-2.5 text-xs"><input id="ew-hide" type="checkbox" class="min-check" ${w.hide_from_total ? 'checked' : ''} /><span>ซ่อนออกจากยอดพร้อมใช้รวม</span></label>
+          <button type="button" onclick="saveWalletEdit('${w.id}')" class="w-full py-3.5 rounded-2xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-sm font-bold">บันทึกการตั้งค่ากระเป๋า</button>
+        </div>
+      `);
+    }
+
+    function saveWalletEdit(walletId) {
+      const w = state.wallets.find(x => x.id === walletId);
+      if (!w) return;
+      w.name = (document.getElementById('ew-name').value || w.name).trim();
+      w.initial_balance = Number(parseFloat(document.getElementById('ew-init').value || '0').toFixed(2));
+      const capVal = document.getElementById('ew-cap').value;
+      w.monthly_budget_cap = capVal ? Number(parseFloat(capVal).toFixed(2)) : null;
+      w.hide_from_total = document.getElementById('ew-hide').checked;
+      saveState();
+      closeSheet();
+      renderAll();
+      showToast('อัปเดตกระเป๋าเงินเรียบร้อย', 'success');
+    }
+
+    // =========================================================================
+    // 9. TAB 3: PRIVACY VAULT (PIN LOCK + NUMPAD + 30s AUTO-MASK)
+    // =========================================================================
+    function renderVaultView() {
+      const stage = document.getElementById('vault-stage');
+      if (!stage) return;
+
+      const vaultCards = uiStateMode === 'empty' ? [] : state.cards.filter(c => c.is_sensitive && !c.is_archived);
+      const now = Date.now();
+      const isLockedOut = state.vaultSecurity.lockedUntil && now < state.vaultSecurity.lockedUntil;
+
+      if (!vaultUnlocked) {
+        const remainMin = isLockedOut ? Math.max(1, Math.ceil((state.vaultSecurity.lockedUntil - now) / 60000)) : 0;
+        const dots = [0, 1, 2, 3, 4, 5].map(i => {
+          const filled = i < vaultPinBuffer.length;
+          return `<span class="w-3.5 h-3.5 rounded-full transition-all ${filled ? 'bg-forest-800 dark:bg-emerald-400 scale-110' : 'bg-forest-200 dark:bg-emerald-950'}"></span>`;
+        }).join('');
+
+        stage.innerHTML = `
+          <div class="rounded-3xl bg-white/95 dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 p-6 sm:p-8 max-w-md mx-auto text-center space-y-5">
+            <div class="space-y-1">
+              <div class="text-[10px] font-mono font-bold uppercase tracking-widest text-forest-700 dark:text-emerald-400">AES-256-GCM ENCRYPTED VAULT</div>
+              <h2 class="text-lg font-extrabold text-[#0C3225] dark:text-white">กรอกรหัส PIN เพื่อปลดล็อก</h2>
+              <p class="text-xs text-emerald-800/70 dark:text-emerald-300/70">
+                มีข้อมูลความลับเข้ารหัสไว้ ${vaultCards.length} รายการ (รหัสทดสอบ: <span class="font-mono font-bold text-[#0C3225] dark:text-emerald-200">1234</span>)
+              </p>
+            </div>
+
+            ${isLockedOut
+              ? `<div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 space-y-2">
+                  <div class="font-extrabold">ระงับการกรอกชั่วคราว ${remainMin} นาที</div>
+                  <p>กรอกรหัส PIN ผิดครบ 5 ครั้งตามมาตรการป้องกัน Brute-Force</p>
+                  <button type="button" onclick="resetDemoVaultLock()" class="px-3 py-1.5 rounded-xl bg-rose-700 text-white font-bold text-[11px]">รีเซ็ตตัวล็อก (สำหรับทดสอบ)</button>
+                </div>`
+              : `<div id="vault-pin-dots" class="flex items-center justify-center gap-3 py-2">${dots}</div>
+                 <div class="grid grid-cols-3 gap-2.5 max-w-[270px] mx-auto">
+                   ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `
+                     <button type="button" onclick="pressVaultDigit('${n}')"
+                       class="h-14 rounded-2xl bg-forest-50 dark:bg-emerald-950/60 hover:bg-forest-100 dark:hover:bg-emerald-900 border border-emerald-200/70 dark:border-emerald-800/50 text-lg font-mono font-extrabold text-[#0C3225] dark:text-emerald-50 active:scale-95 transition">
+                       ${n}
+                     </button>`).join('')}
+                   <button type="button" onclick="clearVaultPin()"
+                     class="h-14 rounded-2xl bg-forest-100/70 dark:bg-emerald-950/30 text-xs font-bold text-forest-700 dark:text-emerald-300 hover:bg-forest-200/70 active:scale-95 transition">
+                     ล้าง
+                   </button>
+                   <button type="button" onclick="pressVaultDigit('0')"
+                     class="h-14 rounded-2xl bg-forest-50 dark:bg-emerald-950/60 hover:bg-forest-100 dark:hover:bg-emerald-900 border border-emerald-200/70 dark:border-emerald-800/50 text-lg font-mono font-extrabold text-[#0C3225] dark:text-emerald-50 active:scale-95 transition">
+                     0
+                   </button>
+                   <button type="button" onclick="backspaceVaultPin()"
+                     class="h-14 rounded-2xl bg-forest-100/70 dark:bg-emerald-950/30 text-xs font-bold text-forest-700 dark:text-emerald-300 hover:bg-forest-200/70 active:scale-95 transition">
+                     ลบ
+                   </button>
+                 </div>
+                 <div class="pt-1 max-w-[270px] mx-auto">
+                   <button type="button" onclick="verifyVaultPin()"
+                     class="w-full py-3.5 rounded-2xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-xs sm:text-sm font-extrabold active:scale-95 transition">
+                     ปลดล็อกตู้นิรภัย
+                   </button>
+                 </div>`
+            }
+          </div>`;
+        return;
+      }
+
+      // Unlocked Vault Stage
+      stage.innerHTML = `
+        <div class="space-y-4">
+          <div class="rounded-3xl bg-gradient-to-r from-[#0C3225] to-[#165640] text-white p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-300">VAULT UNLOCKED • AES-256-GCM</div>
+              <div class="text-sm sm:text-base font-extrabold mt-0.5">ตู้นิรภัยข้อมูลส่วนตัว (${vaultCards.length} รายการ)</div>
+              <div class="text-[11px] text-emerald-100/80 mt-0.5">ข้อความที่เปิดดูจะถูกซ่อนอัตโนมัติเมื่อครบ 30 วินาที</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openCreateCardSheet('vault')" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-[#052016] text-xs font-extrabold transition">+ เพิ่มความลับ</button>
+              <button type="button" onclick="lockVaultNow()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">ล็อกทันที</button>
+            </div>
+          </div>
+
+          ${vaultCards.length === 0
+            ? `<div class="rounded-3xl bg-white/95 dark:bg-surface-900 border border-dashed border-emerald-300 dark:border-emerald-800 p-10 text-center space-y-3">
+                <div class="text-sm font-extrabold text-[#0C3225] dark:text-white">ยังไม่มีข้อมูลลับใน Privacy Vault</div>
+                <p class="text-xs text-emerald-800/70 dark:text-emerald-300/70">เก็บรหัสผ่าน เลขบัญชี หรือเลขบัตรสำคัญแบบเข้ารหัส AES-256-GCM ได้ที่นี่</p>
+                <button type="button" onclick="if(uiStateMode==='empty') setUiStateMode('normal'); openCreateCardSheet('vault');" class="px-4 py-2.5 rounded-xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-xs font-bold">+ เพิ่มความลับรายการแรก</button>
+              </div>`
+            : `<div class="space-y-3">${vaultCards.map(c => {
+                const rev = revealedSecrets[c.id];
+                const isRevealed = rev && rev.expiresAt > Date.now();
+                const secsLeft = isRevealed ? Math.max(1, Math.ceil((rev.expiresAt - Date.now()) / 1000)) : 0;
+                return `
+                  <div class="rounded-2xl bg-white/95 dark:bg-surface-900 border border-emerald-200/80 dark:border-emerald-900/50 border-l-[3px] border-l-rose-500 p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="text-[10px] font-mono font-bold text-rose-600 dark:text-rose-400">ENCRYPTED SECRET</div>
+                        <h3 class="text-sm font-extrabold text-[#0C3225] dark:text-white mt-0.5">${escapeHtml(c.title)}</h3>
+                      </div>
+                      <button type="button" onclick="deleteCard('${c.id}')" class="text-[11px] font-bold text-emerald-800/60 hover:text-rose-600">ลบ</button>
+                    </div>
+
+                    ${isRevealed
+                      ? `<div class="p-3.5 rounded-xl bg-forest-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 space-y-2.5">
+                          <div class="font-mono text-xs sm:text-sm font-bold text-[#0C3225] dark:text-white break-all select-all">${escapeHtml(rev.plaintext)}</div>
+                          <div class="flex items-center justify-between gap-2 pt-1 border-t border-emerald-200/70 dark:border-emerald-800/60">
+                            <span class="text-[11px] font-mono text-forest-800 dark:text-emerald-300">ซ่อนอัตโนมัติใน ${secsLeft} วินาที</span>
+                            <div class="flex items-center gap-2">
+                              <button type="button" onclick="hideVaultSecret('${c.id}')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-emerald-900 text-[11px] font-bold text-forest-800 dark:text-emerald-100">ซ่อนทันที</button>
+                              <button type="button" onclick="copyText('${escapeAttr(rev.plaintext)}','คัดลอกข้อมูลลับแล้ว')" class="px-3 py-1 rounded-lg bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-[11px] font-bold">คัดลอก</button>
+                            </div>
+                          </div>
+                        </div>`
+                      : `<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-forest-50/90 dark:bg-emerald-950/40">
+                          <span class="font-mono text-xs tracking-widest text-emerald-800/45 dark:text-emerald-300/45">••••••••••••••••</span>
+                          <button type="button" onclick="revealVaultSecret('${c.id}')" class="px-3.5 py-1.5 rounded-xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-xs font-bold shrink-0">
+                            เปิดดู (30 วินาที)
+                          </button>
+                        </div>`
+                    }
+                  </div>`;
+              }).join('')}</div>`
+          }
+        </div>`;
+    }
+
+    function pressVaultDigit(d) {
+      if (vaultPinBuffer.length >= 6) return;
+      vaultPinBuffer += String(d);
+      renderVaultView();
+      if (vaultPinBuffer.length === 4 && state.user.vault_pin_hash) {
+        // Check automatically if 4-digit PIN matches for effortless mobile UX
+        sha256Hex('jamwaihai_liff_pin:' + vaultPinBuffer).then(h => {
+          if (h === state.user.vault_pin_hash) verifyVaultPin();
+        });
+      }
+    }
+
+    function backspaceVaultPin() {
+      vaultPinBuffer = vaultPinBuffer.slice(0, -1);
+      renderVaultView();
+    }
+
+    function clearVaultPin() {
+      vaultPinBuffer = '';
+      renderVaultView();
+    }
+
+    async function verifyVaultPin() {
+      if (vaultPinBuffer.length < 4) {
+        showToast('กรุณากรอกรหัส PIN 4–6 หลัก', 'error');
+        return;
+      }
+      const hashed = await sha256Hex('jamwaihai_liff_pin:' + vaultPinBuffer);
+      if (hashed === state.user.vault_pin_hash) {
+        vaultUnlocked = true;
+        vaultPinBuffer = '';
+        state.vaultSecurity.failedAttempts = 0;
+        state.vaultSecurity.lockedUntil = null;
+        saveState();
+        renderVaultView();
+        showToast('ปลดล็อก Privacy Vault สำเร็จ', 'success');
+      } else {
+        state.vaultSecurity.failedAttempts += 1;
+        vaultPinBuffer = '';
+        if (state.vaultSecurity.failedAttempts >= 5) {
+          state.vaultSecurity.lockedUntil = Date.now() + 15 * 60 * 1000;
+          showToast('กรอก PIN ผิดครบ 5 ครั้ง ระบบล็อกชั่วคราว 15 นาที', 'error');
+        } else {
+          const left = 5 - state.vaultSecurity.failedAttempts;
+          showToast(`รหัส PIN ไม่ถูกต้อง (เหลือโอกาสอีก ${left} ครั้ง)`, 'error');
+        }
+        saveState();
+        renderVaultView();
+        const dotsEl = document.getElementById('vault-pin-dots');
+        if (dotsEl) dotsEl.classList.add('shake-pin');
+      }
+    }
+
+    function resetDemoVaultLock() {
+      state.vaultSecurity = { failedAttempts: 0, lockedUntil: null };
+      vaultPinBuffer = '';
+      saveState();
+      renderVaultView();
+      showToast('รีเซ็ตตัวล็อกทดสอบเรียบร้อย (รหัส PIN: 1234)', 'info');
+    }
+
+    function lockVaultNow() {
+      vaultUnlocked = false;
+      vaultPinBuffer = '';
+      revealedSecrets = {};
+      if (revealTickerInterval) {
+        clearInterval(revealTickerInterval);
+        revealTickerInterval = null;
+      }
+      renderVaultView();
+      showToast('ล็อก Privacy Vault เรียบร้อยแล้ว', 'info');
+    }
+
+    async function revealVaultSecret(cardId) {
+      const c = state.cards.find(x => x.id === cardId);
+      if (!c || !c.encrypted_payload) return;
+      try {
+        const plaintext = await decryptVaultAES(c.encrypted_payload);
+        revealedSecrets[cardId] = { plaintext, expiresAt: Date.now() + 30000 };
+        renderVaultView();
+        if (!revealTickerInterval) {
+          revealTickerInterval = setInterval(() => {
+            const now = Date.now();
+            let anyActive = false;
+            for (const k of Object.keys(revealedSecrets)) {
+              if (revealedSecrets[k].expiresAt <= now) {
+                delete revealedSecrets[k];
+              } else {
+                anyActive = true;
+              }
+            }
+            if (!anyActive) {
+              clearInterval(revealTickerInterval);
+              revealTickerInterval = null;
+            }
+            if (state.activeTab === 'vault' && vaultUnlocked) renderVaultView();
+          }, 1000);
+        }
+      } catch (_e) {
+        showToast('ไม่สามารถถอดรหัสข้อมูลได้', 'error');
+      }
+    }
+
+    function hideVaultSecret(cardId) {
+      delete revealedSecrets[cardId];
+      renderVaultView();
+    }
+
+    // =========================================================================
+    // 10. TAB 4: BILLING (PROMPTPAY 590) & PRIVACY / PDPA SETTINGS
+    // =========================================================================
+    function renderSettingsView() {
+      const u = state.user;
+      const isPro = u.plan !== 'free';
+
+      document.getElementById('set-plan-name').textContent = isPro ? 'แพ็กเกจ PRO (รายปี)' : 'แพ็กเกจ FREE';
+      document.getElementById('set-plan-expiry').textContent = isPro && u.plan_expires_at
+        ? `ใช้งานได้ถึงวันที่ ${new Date(u.plan_expires_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })}`
+        : 'โควตาฟรี 35 รายการ/เดือน (รีเซ็ตทุกวันที่ 1)';
+
+      const pill = document.getElementById('set-plan-pill');
+      pill.textContent = isPro ? 'PRO ACTIVE' : 'FREE';
+      pill.className = isPro
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+
+      document.getElementById('set-quota-num').textContent = isPro
+        ? `${u.monthly_quota_used} / Fair Usage`
+        : `${u.monthly_quota_used} / ${FREE_QUOTA_LIMIT}`;
+      const qPct = isPro ? 22 : Math.min(100, Math.round((u.monthly_quota_used / FREE_QUOTA_LIMIT) * 100));
+      document.getElementById('set-quota-bar').style.width = `${qPct}%`;
+
+      document.getElementById('set-upgrade-cta').textContent = isPro
+        ? 'ต่ออายุ Pro ล่วงหน้า +365 วัน (590 บาท)'
+        : 'อัปเกรด Pro รายปี 590 บาท (PromptPay QR)';
+
+      // Orders History
+      const ordCard = document.getElementById('set-orders-card');
+      const ordList = document.getElementById('set-orders-list');
+      if (state.orders.length > 0) {
+        ordCard.classList.remove('hidden');
+        ordList.innerHTML = state.orders.map(o => `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(o.plan_label || 'PRO รายปี 365 วัน')}</div>
+              <div class="text-[11px] font-mono text-slate-400">${escapeHtml(o.ref)} • ${new Date(o.paid_at).toLocaleDateString('th-TH')}</div>
+            </div>
+            <div class="font-mono font-bold text-emerald-600 dark:text-emerald-400">${Number(o.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿</div>
+          </div>`).join('');
+      } else {
+        ordCard.classList.add('hidden');
+      }
+
+      // Switches visual sync
+      const autoBtn = document.getElementById('toggle-auto-del');
+      const autoKnob = document.getElementById('toggle-auto-del-knob');
+      autoBtn.setAttribute('aria-checked', String(u.auto_delete_image));
+      autoBtn.className = `relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors ${u.auto_delete_image ? 'bg-forest-800 dark:bg-emerald-500' : 'bg-forest-200 dark:bg-emerald-950'}`;
+      autoKnob.className = `inline-block h-5 w-5 rounded-full bg-white shadow transform transition ${u.auto_delete_image ? 'translate-x-5' : 'translate-x-0'}`;
+
+      const isDark = state.theme === 'dark';
+      const darkBtn = document.getElementById('toggle-dark-mode');
+      const darkKnob = document.getElementById('toggle-dark-knob');
+      darkBtn.setAttribute('aria-checked', String(isDark));
+      darkBtn.className = `relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors ${isDark ? 'bg-emerald-500' : 'bg-forest-200 dark:bg-emerald-950'}`;
+      darkKnob.className = `inline-block h-5 w-5 rounded-full bg-white shadow transform transition ${isDark ? 'translate-x-5' : 'translate-x-0'}`;
+
+      document.getElementById('set-conn-summary').textContent = state.connection.apiBaseUrl
+        ? `${state.connection.modeLabel} • ${state.connection.apiBaseUrl}`
+        : `โหมดจำลองในเครื่อง (${state.connection.modeLabel})`;
+    }
+
+    function toggleAutoDeleteImage() {
+      state.user.auto_delete_image = !state.user.auto_delete_image;
+      saveState();
+      renderSettingsView();
+      showToast(
+        state.user.auto_delete_image
+          ? 'เปิดโหมดลบรูปต้นฉบับทันทีหลัง AI แกะข้อมูลแล้ว'
+          : 'ปิดโหมดลบรูปทันที (เก็บรูปใน R2 Private Bucket)',
+        'info'
+      );
+    }
+
+    function openPromptPayUpgradeSheet() {
+      const payload = buildPromptPayPayload(PROMPTPAY_ID, PRO_PRICE_THB);
+      let qrHtml = '<div class="w-44 h-44 bg-slate-100 rounded-2xl mx-auto flex items-center justify-center font-mono text-xs">QR 590.00 THB</div>';
+      if (window.qrcode) {
+        const qr = qrcode(0, 'M');
+        qr.addData(payload);
+        qr.make();
+        qrHtml = `<div class="w-44 h-44 mx-auto p-2.5 bg-white rounded-2xl border border-slate-200 flex items-center justify-center">${qr.createSvgTag({ cellSize: 3, margin: 0 })}</div>`;
+      }
+
+      openSheet('อัปเกรดเป็น Pro รายปี (590.00 บาท)', `
+        <div class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-1.5">
+            <div class="font-extrabold text-slate-900 dark:text-white">สิทธิพิเศษแพ็กเกจ Pro 365 วัน</div>
+            <ul class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1 list-disc ml-4">
+              <li>บันทึกสลิปและรูปภาพไม่จำกัดภายใต้ Fair Usage (เฉลี่ย 49 บ./ด.)</li>
+              <li>อัปเกรด AI Model เป็นรุ่นวิเคราะห์เชิงลึก (DeepSeek-V4.1-Flash)</li>
+              <li>จ่ายครั้งเดียว ไม่ผูกบัตร ไม่ตัดเงินอัตโนมัติในปีถัดไป</li>
+            </ul>
+          </div>
+
+          <div class="text-center space-y-2">
+            <div class="text-[11px] font-bold text-slate-500">สแกน PromptPay QR (ระบุยอด 590.00 บาทอัตโนมัติ)</div>
+            ${qrHtml}
+            <div class="font-mono text-xs font-extrabold text-slate-900 dark:text-white">ยอดชำระ: 590.00 บาท</div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-emerald-100 dark:border-emerald-900/50">
+            <label class="block font-bold text-forest-800 dark:text-emerald-200">แนบสลิปโอนเงินเพื่อตรวจ QR เปิดสิทธิ์ทันที</label>
+            <input id="pp-slip-file" type="file" accept="image/*" onchange="handleUpgradeSlipUpload(event)"
+              class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-forest-800 file:text-white file:text-xs file:font-bold" />
+            <button type="button" onclick="completeProUpgrade('SIMULATED_QR_' + Date.now())"
+              class="w-full py-3.5 rounded-2xl bg-forest-800 hover:bg-forest-900 dark:bg-emerald-500 dark:text-[#051811] text-white text-xs sm:text-sm font-extrabold transition">
+              จำลองโอนสำเร็จ 590.00 ฿ (เปิดสิทธิ์ Pro ทันที)
+            </button>
+          </div>
+        </div>
+      `);
+      const svg = document.querySelector('#sheet-body svg');
+      if (svg) { svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%'); }
+    }
+
+    async function handleUpgradeSlipUpload(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      showToast('กำลังสแกน Mini-QR บนสลิป...', 'info');
+      const qrData = await scanSlipImageFile(file);
+      const ref = qrData ? qrData.slice(0, 24) : 'SLIP_' + Date.now();
+      completeProUpgrade(ref);
+    }
+
+    function completeProUpgrade(refCode) {
+      const baseTime = (state.user.plan !== 'free' && state.user.plan_expires_at && new Date(state.user.plan_expires_at).getTime() > Date.now())
+        ? new Date(state.user.plan_expires_at).getTime()
+        : Date.now();
+      state.user.plan = 'pro';
+      state.user.plan_expires_at = new Date(baseTime + 365 * 24 * 60 * 60 * 1000).toISOString();
+
+      state.orders.unshift({
+        id: 'ord_' + Date.now(),
+        plan_label: 'PRO รายปี (365 วัน)',
+        amount: PRO_PRICE_THB,
+        ref: refCode,
+        paid_at: new Date().toISOString(),
+      });
+
+      saveState();
+      syncWithBackendApi('POST', '/api/payment/verify', { ref: refCode, amount: PRO_PRICE_THB });
+      closeSheet();
+      renderAll();
+      showToast('อัปเกรดเป็น PRO รายปี (365 วัน) เรียบร้อยแล้ว!', 'success');
+    }
+
+    function openChangePinSheet() {
+      openSheet('ตั้งหรือเปลี่ยนรหัส PIN ของ Privacy Vault', `
+        <div class="space-y-3.5">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            กำหนดตัวเลข 4–6 หลักสำหรับปลดล็อกดูข้อมูลลับใน Privacy Vault (เก็บในรูป SHA-256 Hash เท่านั้น)
+          </p>
+          <div>
+            <label class="block font-bold text-slate-500 mb-1">รหัส PIN ใหม่ (4–6 หลัก)</label>
+            <input id="new-pin-1" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+              class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-center text-lg tracking-widest" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-500 mb-1">ยืนยันรหัส PIN อีกครั้ง</label>
+            <input id="new-pin-2" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+              class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-900/60 font-mono text-center text-lg tracking-widest" />
+          </div>
+          <button type="button" onclick="saveNewVaultPin()" class="w-full py-3.5 rounded-2xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] text-sm font-bold">
+            บันทึกรหัส PIN ใหม่
+          </button>
+        </div>
+      `);
+    }
+
+    async function saveNewVaultPin() {
+      const p1 = (document.getElementById('new-pin-1')?.value || '').trim();
+      const p2 = (document.getElementById('new-pin-2')?.value || '').trim();
+      if (!/^\d{4,6}$/.test(p1)) return showToast('กรุณากรอกตัวเลข 4–6 หลักเท่านั้น', 'error');
+      if (p1 !== p2) return showToast('รหัส PIN ทั้งสองช่องไม่ตรงกัน', 'error');
+
+      state.user.vault_pin_hash = await sha256Hex('jamwaihai_liff_pin:' + p1);
+      state.vaultSecurity = { failedAttempts: 0, lockedUntil: null };
+      vaultUnlocked = false;
+      vaultPinBuffer = '';
+      saveState();
+      closeSheet();
+      renderAll();
+      showToast('เปลี่ยนรหัส PIN เรียบร้อยแล้ว', 'success');
+    }
+
+    function openConnectionSheet() {
+      openSheet('ตั้งค่า @line/liff & Backend API', `
+        <div class="space-y-3.5">
+          <div>
+            <label class="block font-bold text-slate-500 mb-1">LINE LIFF ID (จาก LINE Developers)</label>
+            <input id="conn-liff-id" type="text" value="${escapeAttr(state.connection.liffId)}" placeholder="เช่น 2006123456-AbCdEfGh"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-500 mb-1">Backend API URL (Render / Railway / Local)</label>
+            <input id="conn-api-url" type="url" value="${escapeAttr(state.connection.apiBaseUrl)}" placeholder="https://jamwaihai-api.onrender.com"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="testConnectionPing()" class="py-3 rounded-xl bg-forest-100 dark:bg-emerald-950 font-bold text-forest-800 dark:text-emerald-200">ทดสอบ Ping</button>
+            <button type="button" onclick="saveConnectionSettings()" class="py-3 rounded-xl bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] font-bold">บันทึกการเชื่อมต่อ</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function testConnectionPing() {
+      const url = (document.getElementById('conn-api-url')?.value || '').trim().replace(/\/$/, '');
+      if (!url) return showToast('กรุณากรอก Backend API URL ก่อนทดสอบ', 'info');
+      try {
+        const res = await fetch(`${url}/health`);
+        if (res.ok) showToast('เชื่อมต่อเซิร์ฟเวอร์สำเร็จ (200 OK)', 'success');
+        else showToast(`เซิร์ฟเวอร์ตอบกลับสถานะ ${res.status}`, 'error');
+      } catch (_e) {
+        showToast('ไม่สามารถเชื่อมต่อ URL นี้ได้', 'error');
+      }
+    }
+
+    async function saveConnectionSettings() {
+      state.connection.liffId = (document.getElementById('conn-liff-id')?.value || '').trim();
+      state.connection.apiBaseUrl = (document.getElementById('conn-api-url')?.value || '').trim();
+      saveState();
+      await bootstrapLineLiff();
+      closeSheet();
+      renderAll();
+      showToast('บันทึกการตั้งค่าการเชื่อมต่อเรียบร้อย', 'success');
+    }
+
+    function openPdpaDeleteSheet() {
+      openSheet('ยืนยันการลบบัญชีและข้อมูลถาวร (PDPA)', `
+        <div class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-200 space-y-1.5">
+            <div class="font-extrabold">คำเตือน: การดำเนินการนี้ไม่สามารถย้อนกลับได้</div>
+            <p class="text-[11px] leading-relaxed">
+              ระบบจะลบการ์ดความจำทั้งหมด รายการเดินบัญชี กระเป๋าเงิน ข้อมูลใน Privacy Vault และไฟล์รูปภาพใน R2 ออกจากเครื่องและเซิร์ฟเวอร์ทันที
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="closeSheet()" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-slate-700 dark:text-slate-200">ยกเลิก</button>
+            <button type="button" onclick="executePdpaWipe()" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">ยืนยันลบข้อมูลทั้งหมด</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function executePdpaWipe() {
+      await syncWithBackendApi('DELETE', '/api/liff/account');
+      localStorage.removeItem(LIFF_STORAGE_KEY);
+      state.cards = [];
+      state.transactions = [];
+      state.checklist_items = [];
+      state.wallets = [];
+      state.orders = [];
+      state.user.plan = 'free';
+      state.user.plan_expires_at = null;
+      state.user.monthly_quota_used = 0;
+      vaultUnlocked = false;
+      revealedSecrets = {};
+      saveState();
+      closeSheet();
+      renderAll();
+      showToast('ลบข้อมูลทั้งหมดตามสิทธิ์ PDPA เรียบร้อยแล้ว', 'info');
+    }
+
+    // =========================================================================
+    // 11. SIDE DRAWER, BACK NAVIGATION, UI STATES, UNDO & UTILITIES
+    // =========================================================================
+    function openSheet(title, bodyHtml) {
+      document.getElementById('sheet-title').textContent = title;
+      document.getElementById('sheet-body').innerHTML = bodyHtml;
+      document.getElementById('sheet-backdrop').classList.remove('hidden');
+      document.getElementById('sheet-container').classList.remove('hidden');
+    }
+
+    function closeSheet() {
+      document.getElementById('sheet-backdrop').classList.add('hidden');
+      document.getElementById('sheet-container').classList.add('hidden');
+    }
+
+    function openSideDrawer() {
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.getElementById('side-drawer').classList.remove('-translate-x-full');
+    }
+
+    function closeSideDrawer() {
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+      document.getElementById('side-drawer').classList.add('-translate-x-full');
+    }
+
+    function handleHeaderPrimaryAction() {
+      if (state.activeTab === 'cashflow') return openAddTxSheet('expense');
+      if (state.activeTab === 'vault') return openCreateCardSheet('vault');
+      if (state.activeTab === 'settings') return openPromptPayUpgradeSheet();
+      return openCreateCardSheet('knowledge');
+    }
+
+    function switchTab(tab, pushHistory = true) {
+      if (pushHistory && state.activeTab && state.activeTab !== tab) {
+        navHistory.push(state.activeTab);
+        if (navHistory.length > 20) navHistory.shift();
+      }
+      state.activeTab = tab;
+
+      ['home', 'cashflow', 'vault', 'settings'].forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+
+        const sBtn = document.getElementById(`snav-${t}`);
+        if (sBtn) {
+          sBtn.className = t === tab
+            ? 'w-full px-3.5 py-3 rounded-2xl text-left text-sm font-extrabold flex items-center justify-between transition bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811]'
+            : 'w-full px-3.5 py-3 rounded-2xl text-left text-sm font-semibold flex items-center justify-between transition text-forest-900/80 dark:text-emerald-200 hover:bg-forest-100 dark:hover:bg-emerald-950/60';
+        }
+      });
+
+      const meta = TAB_META[tab] || TAB_META.home;
+      document.getElementById('header-page-title').textContent = meta.title;
+      document.getElementById('header-page-sub').textContent = meta.sub;
+      document.getElementById('header-primary-cta').textContent = meta.cta;
+
+      const backBtn = document.getElementById('btn-nav-back');
+      if (backBtn) {
+        const showBack = navHistory.length > 0 || tab !== 'home';
+        backBtn.classList.toggle('hidden', !showBack);
+      }
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goBack() {
+      if (navHistory.length > 0) {
+        const prev = navHistory.pop();
+        switchTab(prev, false);
+      } else if (state.activeTab !== 'home') {
+        switchTab('home', false);
+      }
+    }
+
+    function setUiStateMode(mode) {
+      uiStateMode = mode;
+      renderStatusControls();
+      renderAll();
+      if (mode === 'loading') {
+        showToast('กำลังแสดงสถานะโหลดข้อมูล (Skeleton)', 'info');
+      } else if (mode === 'offline') {
+        showToast('จำลองสถานะออฟไลน์ — แสดงแถบแจ้งเตือนพร้อมปุ่มลองใหม่', 'error');
+      } else if (mode === 'empty') {
+        showToast('กำลังแสดงหน้าจอตอนยังไม่มีข้อมูล (Empty State)', 'info');
+      }
+    }
+
+    function retryConnection() {
+      setUiStateMode('loading');
+      setTimeout(() => {
+        isNetworkOffline = !navigator.onLine;
+        uiStateMode = isNetworkOffline ? 'offline' : 'normal';
+        renderStatusControls();
+        renderAll();
+        showToast(isNetworkOffline ? 'อุปกรณ์ยังออฟไลน์อยู่ กรุณาตรวจสอบอินเทอร์เน็ต' : 'เชื่อมต่อและซิงก์ข้อมูลล่าสุดสำเร็จแล้ว', isNetworkOffline ? 'error' : 'success');
+      }, 650);
+    }
+
+    function renderStatusControls() {
+      const showOffline = uiStateMode === 'offline' || isNetworkOffline;
+      document.getElementById('status-banner')?.classList.toggle('hidden', !showOffline);
+
+      ['normal', 'loading', 'empty', 'offline'].forEach(m => {
+        const btn = document.getElementById(`st-btn-${m}`);
+        if (!btn) return;
+        btn.className = uiStateMode === m
+          ? 'py-2 px-2.5 rounded-xl font-bold border border-forest-800 dark:border-emerald-500 bg-forest-800 dark:bg-emerald-500 text-white dark:text-[#051811] transition'
+          : 'py-2 px-2.5 rounded-xl font-semibold border border-emerald-200/80 dark:border-emerald-900/60 bg-white dark:bg-emerald-950/40 text-forest-800 dark:text-emerald-200 transition';
+      });
+    }
+
+    function undoLastDelete() {
+      if (!lastDeletedRecord) return;
+      if (lastDeletedRecord.kind === 'card') {
+        state.cards.unshift(lastDeletedRecord.card);
+        if (lastDeletedRecord.checks?.length) {
+          state.checklist_items.push(...lastDeletedRecord.checks);
+        }
+      } else if (lastDeletedRecord.kind === 'tx') {
+        state.transactions.unshift(lastDeletedRecord.tx);
+      }
+      lastDeletedRecord = null;
+      saveState();
+      renderAll();
+      showToast('กู้คืนรายการที่ลบกลับมาเรียบร้อยแล้ว', 'success');
+    }
+
+    function renderTopBar() {
+      const u = state.user;
+      const isPro = u.plan !== 'free';
+      const planBtn = document.getElementById('top-plan-tag');
+      if (planBtn) {
+        planBtn.textContent = isPro ? 'PRO' : `FREE ${u.monthly_quota_used}/${FREE_QUOTA_LIMIT}`;
+        planBtn.className = isPro
+          ? 'px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 shrink-0'
+          : 'px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-white dark:bg-emerald-950 text-forest-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800 shrink-0';
+      }
+      const dn = document.getElementById('drawer-user-name');
+      const dm = document.getElementById('drawer-liff-mode');
+      if (dn) dn.textContent = u.display_name;
+      if (dm) dm.textContent = state.connection.modeLabel;
+
+      const themeBtn = document.getElementById('top-theme-btn');
+      if (themeBtn) themeBtn.textContent = state.theme === 'dark' ? 'สลับเป็นโหมดสว่าง' : 'สลับเป็นโหมดมืด';
+    }
+
+    function renderAll() {
+      renderTopBar();
+      renderStatusControls();
+
+      const activeCards = state.cards.filter(c => !c.is_archived);
+      const pendings = state.transactions.filter(t => t.status === 'pending').length;
+      const vaultCnt = activeCards.filter(c => c.is_sensitive).length;
+
+      const hCnt = document.getElementById('snav-home-count');
+      const vCnt = document.getElementById('snav-vault-count');
+      const badge = document.getElementById('snav-pending-badge');
+      if (hCnt) hCnt.textContent = activeCards.length;
+      if (vCnt) vCnt.textContent = vaultCnt;
+      if (badge) {
+        badge.textContent = pendings;
+        badge.classList.toggle('hidden', pendings === 0);
+      }
+
+      if (state.activeTab === 'home') renderHomeBoard();
+      if (state.activeTab === 'cashflow') renderCashflow();
+      if (state.activeTab === 'vault') renderVaultView();
+      if (state.activeTab === 'settings') renderSettingsView();
+    }
+
+    function showToast(msg, type = 'info', opts = {}) {
+      const box = document.getElementById('toast-box');
+      const cls = {
+        success: 'bg-forest-800 text-emerald-50 border-emerald-700',
+        error: 'bg-rose-900 text-rose-50 border-rose-700',
+        info: 'bg-forest-900 text-emerald-50 border-emerald-800',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs font-semibold flex items-center justify-between gap-3 ${cls[type] || cls.info}`;
+      el.innerHTML = `<span class="flex-1 text-left">${escapeHtml(msg)}</span>${opts.allowUndo ? `<button type="button" onclick="undoLastDelete(); this.parentElement.remove();" class="px-2.5 py-1 rounded-lg bg-white text-forest-900 font-extrabold text-[11px] shrink-0">เลิกทำ</button>` : ''}`;
+      box.appendChild(el);
+      const duration = opts.allowUndo ? 5000 : 2800;
+      setTimeout(() => {
+        if (!el.isConnected) return;
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 250);
+      }, duration);
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+      renderAll();
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg, 'success');
+      } catch (_e) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/'/g, '&#39;');
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(LIFF_STORAGE_KEY, JSON.stringify(state));
+      } catch (_e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(LIFF_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = {
+          ...state,
+          ...parsed,
+          homeFilter: { ...state.homeFilter, ...(parsed.homeFilter || {}) },
+          connection: { ...state.connection, ...(parsed.connection || {}) },
+          user: { ...state.user, ...(parsed.user || {}) },
+          vaultSecurity: { ...state.vaultSecurity, ...(parsed.vaultSecurity || {}) },
+        };
+      } catch (_e) {}
+    }
+
+    async function seedRichDemoData() {
+      state.user.vault_pin_hash = await sha256Hex('jamwaihai_liff_pin:1234');
+
+      const wMain = 'wal_main_01';
+      const wCash = 'wal_cash_02';
+      const wSave = 'wal_save_03';
+      state.wallets = [
+        { id: wMain, name: 'บัญชีหลัก (KBANK)', initial_balance: 15000.00, monthly_budget_cap: 10000.00, is_default: true, hide_from_total: false },
+        { id: wCash, name: 'เงินสดติดตัว', initial_balance: 2500.00, monthly_budget_cap: null, is_default: false, hide_from_total: false },
+        { id: wSave, name: 'เงินเก็บสำรอง', initial_balance: 30000.00, monthly_budget_cap: null, is_default: false, hide_from_total: true },
+      ];
+
+      const secret1 = await encryptVaultAES('WiFi: Dorm4_5G / Pass: JamWai@2026#');
+      const secret2 = await encryptVaultAES('กสิกรไทย (KBANK) 123-4-56789-0 สาขาสยามสแควร์');
+
+      state.cards = [
+        {
+          id: 'c_task_1', category: 'task', title: 'เช็กลิสต์เตรียมตัวสัปดาห์นี้',
+          summary: 'รายการที่ต้องทำให้เสร็จก่อนวันศุกร์', dominant_color: 'amber',
+          tags: ['งาน', 'เช็กลิสต์'], is_pinned: true, is_sensitive: false, is_archived: false,
+          metadata: {}, created_at: new Date(Date.now() - 1800000).toISOString(),
+        },
+        {
+          id: 'c_fin_1', category: 'finance', title: 'กาแฟและขนม Cafe Amazon',
+          summary: 'สลิปโอนเงินยืนยันผ่าน Mini-QR เรียบร้อย', dominant_color: 'emerald',
+          tags: ['อาหาร', 'สลิป'], is_pinned: false, is_sensitive: false, is_archived: false,
+          metadata: {}, created_at: new Date(Date.now() - 3600000).toISOString(),
+        },
+        {
+          id: 'c_sched_1', category: 'schedule', title: 'นัดตรวจสุขภาพประจำปี',
+          summary: 'งดน้ำและอาหารหลังเที่ยงคืน อาคาร B ชั้น 4', dominant_color: 'blue',
+          tags: ['สุขภาพ', 'นัดหมาย'], is_pinned: true, is_sensitive: false, is_archived: false,
+          metadata: { event_time: '19 ธ.ค. 2569 • 08:30 น.' }, created_at: new Date(Date.now() - 7200000).toISOString(),
+        },
+        {
+          id: 'c_know_1', category: 'knowledge', title: 'สรุปลดหย่อนภาษีปลายปี 2569',
+          summary: 'รวมสิทธิ์ Easy E-Receipt, ประกันชีวิต และกองทุน ThaiESG สูงสุดตามเกณฑ์ใหม่', dominant_color: 'blue',
+          tags: ['ภาษี', 'ความรู้'], is_pinned: false, is_sensitive: false, is_archived: false,
+          metadata: { url: 'https://rd.go.th/tax-deduction-guide' }, created_at: new Date(Date.now() - 10800000).toISOString(),
+        },
+        {
+          id: 'c_eph_1', category: 'ephemeral', title: 'คูปองลดค่าอาหาร 50 บาท',
+          summary: 'ใช้สั่งขั้นต่ำ 200 บาท หมดเขตสิ้นสัปดาห์นี้', dominant_color: 'purple',
+          tags: ['คูปอง', 'ส่วนลด'], is_pinned: false, is_sensitive: false, is_archived: false,
+          metadata: { coupon_code: 'JAM50DEC' }, created_at: new Date(Date.now() - 14400000).toISOString(),
+        },
+        {
+          id: 'c_con_1', category: 'contact', title: 'ร้านกาแฟลับซอยอารีย์ 4',
+          summary: 'เมล็ดคั่วกลางดีมาก มีปลั๊กและ Wi-Fi ทำงานได้เงียบๆ', dominant_color: 'amber',
+          tags: ['คาเฟ่', 'พิกัด'], is_pinned: false, is_sensitive: false, is_archived: false,
+          metadata: { place: 'อารีย์ ซอย 4 ฝั่งเหนือ', phone: '081-234-5678' }, created_at: new Date(Date.now() - 18000000).toISOString(),
+        },
+        {
+          id: 'c_vis_1', category: 'visual', title: 'ไอเดียจัดโต๊ะทำงานมินิมอล',
+          summary: 'โทนไม้โอ๊ค + ไฟ Warm White 3000K + ขาจับจอสีดำด้าน', dominant_color: 'blue',
+          tags: ['ไอเดีย', 'แต่งห้อง'], is_pinned: false, is_sensitive: false, is_archived: false,
+          metadata: {}, created_at: new Date(Date.now() - 21600000).toISOString(),
+        },
+        {
+          id: 'c_fin_pending', category: 'finance', title: 'แคปราคาหูฟังไร้สาย (รอตรวจ)',
+          summary: 'ระบบตรวจพบราคาสินค้า ยังไม่ได้หักเงินต้น', dominant_color: 'amber',
+          tags: ['ช้อปปิ้ง', 'รอตรวจ'], is_pinned: false, is_sensitive: false, is_archived: false,
+          metadata: {}, created_at: new Date(Date.now() - 900000).toISOString(),
+        },
+        {
+          id: 'c_vault_1', category: 'vault', title: 'รหัสไวไฟหอพักชั้น 4',
+          summary: 'เข้ารหัส AES-256-GCM ใน Privacy Vault', dominant_color: 'rose',
+          tags: ['Vault'], is_pinned: false, is_sensitive: true, is_archived: false,
+          encrypted_payload: secret1, metadata: {}, created_at: new Date(Date.now() - 25200000).toISOString(),
+        },
+        {
+          id: 'c_vault_2', category: 'vault', title: 'เลขบัญชีรับเงินหลัก (KBANK)',
+          summary: 'เข้ารหัส AES-256-GCM ใน Privacy Vault', dominant_color: 'rose',
+          tags: ['Vault'], is_pinned: false, is_sensitive: true, is_archived: false,
+          encrypted_payload: secret2, metadata: {}, created_at: new Date(Date.now() - 28800000).toISOString(),
+        },
+      ];
+
+      state.checklist_items = [
+        { id: 'chk_1', card_id: 'c_task_1', label: 'ส่งใบเสร็จเบิกค่าเดินทางฝ่ายบัญชี', is_done: true, sort_order: 1 },
+        { id: 'chk_2', card_id: 'c_task_1', label: 'ซื้อเมล็ดกาแฟคั่วกลางและนมโอ๊ต', is_done: false, sort_order: 2 },
+        { id: 'chk_3', card_id: 'c_task_1', label: 'จองตั๋วรถไฟกลับบ้านช่วงปีใหม่', is_done: false, sort_order: 3 },
+      ];
+
+      state.transactions = [
+        { id: 'tx_1', card_id: 'c_fin_1', wallet_id: wMain, to_wallet_id: null, type: 'expense', amount: 135.00, sub_category: 'อาหาร', merchant_name: 'Cafe Amazon', status: 'confirmed', occurred_at: new Date(Date.now() - 3600000).toISOString() },
+        { id: 'tx_2', card_id: null, wallet_id: wMain, to_wallet_id: null, type: 'expense', amount: 420.00, sub_category: 'เดินทาง', merchant_name: 'เติมบัตร BTS Rabbit', status: 'confirmed', occurred_at: new Date(Date.now() - 86400000).toISOString() },
+        { id: 'tx_3', card_id: null, wallet_id: wMain, to_wallet_id: null, type: 'expense', amount: 1180.00, sub_category: 'บิล/น้ำไฟ', merchant_name: 'การไฟฟ้านครหลวง (MEA)', status: 'confirmed', occurred_at: new Date(Date.now() - 172800000).toISOString() },
+        { id: 'tx_4', card_id: null, wallet_id: wMain, to_wallet_id: null, type: 'income', amount: 3500.00, sub_category: 'ฟรีแลนซ์', merchant_name: 'ค่าออกแบบงานเสริม', status: 'confirmed', occurred_at: new Date(Date.now() - 259200000).toISOString() },
+        { id: 'tx_pending_1', card_id: 'c_fin_pending', wallet_id: wMain, to_wallet_id: null, type: 'expense', amount: 1290.00, sub_category: 'ช้อปปิ้ง', merchant_name: 'หูฟังไร้สาย (แคปหน้าจอ)', status: 'pending', occurred_at: new Date(Date.now() - 900000).toISOString() },
+      ];
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION (DIRECT ENTRY)
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadState();
+      applyTheme();
+      await bootstrapLineLiff();
+
+      if (!state.initialized || state.cards.length === 0) {
+        await seedRichDemoData();
+        state.initialized = true;
+        saveState();
+      }
+
+      document.getElementById('board-search-input').addEventListener('input', (e) => {
+        state.homeFilter.query = e.target.value;
+        renderHomeBoard();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeSheet();
+          closeSideDrawer();
+        }
+      });
+
+      window.addEventListener('online', () => {
+        isNetworkOffline = false;
+        if (uiStateMode === 'offline') uiStateMode = 'normal';
+        renderStatusControls();
+        showToast('กลับมาออนไลน์แล้ว', 'success');
+      });
+      window.addEventListener('offline', () => {
+        isNetworkOffline = true;
+        renderStatusControls();
+      });
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.activeTab === 'cashflow') renderCashflowD3Chart();
+        }, 160);
+      });
+
+      switchTab(state.activeTab || 'home', false);
+    });
+  </script>
+</body>
+</html>
