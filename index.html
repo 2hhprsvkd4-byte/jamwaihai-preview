@@ -3,1759 +3,397 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>จำไว้ให้ AI — แค่ส่งเข้าแชต LINE ที่เหลือให้เราช่วยจำ (สลิป · โน้ต · ตู้นิรภัย · หารบิล)</title>
-<meta name="description" content="ผู้ช่วยจดจำและจัดการการเงินใน LINE และเว็บ เก็บสลิปโอนเงิน อ่านยอดอัตโนมัติ กันสลิปซ้ำ ตู้นิรภัยล็อก PIN เข้ารหัส AES-256-GCM และสร้างการ์ดหารบิลพร้อม QR พร้อมเพย์" />
-<meta name="keywords" content="จำไว้ให้ AI, บอท LINE เก็บสลิป, บันทึกรายรับรายจ่าย LINE, ตู้นิรภัย PIN, การ์ดหารบิล พร้อมเพย์, PDPA, jamwaihai" />
-<meta property="og:title" content="จำไว้ให้ AI — แค่ส่งเข้าแชต LINE ที่เหลือให้เราช่วยจำ" />
-<meta property="og:description" content="เก็บสลิป คูปอง รูปภาพ โน้ต ตู้นิรภัยล็อก PIN และสร้างการ์ดหารบิลพร้อม QR พร้อมเพย์ ใช้ได้ทั้งใน LINE และบนเว็บด้วยรหัสผ่านถาวร" />
-<meta property="og:image" content="assets/brand/hero-welcome.png" />
-<meta property="og:type" content="website" />
-<meta property="og:locale" content="th_TH" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="จำไว้ให้ AI — ผู้ช่วยจดจำและจัดการสลิปใน LINE" />
-<meta name="twitter:description" content="ส่งสลิป รูปถ่าย โน้ต และรหัสสำคัญครบในแชตเดียว พร้อมเข้าดูบนเว็บได้ด้วยรหัสจาก LINE" />
-<meta name="twitter:image" content="assets/brand/hero-welcome.png" />
+<title>จำไว้ให้ AI — แค่ส่งเข้าแชต LINE ที่เหลือให้เราช่วยจำ</title>
+<meta name="description" content="ผู้ช่วยจดจำใน LINE เก็บสลิป คูปอง รูปภาพ เช็กลิสต์ และสรุปรายจ่ายให้อัตโนมัติ" />
 <link rel="icon" type="image/png" href="assets/brand/favicon-64.png" />
-<link rel="stylesheet" href="assets/styles.css" />
+<script src="config.js"></script>
+<script>
+(function(){
+  var rt=window.JamwaihaiRuntime;
+  var params=new URLSearchParams(window.location.search);
+  if(rt&&typeof rt.isLineClient==='function'&&rt.isLineClient()&&params.get('stay')!=='1'){
+    window.location.replace('user/line-app/index.html'+window.location.search+window.location.hash);
+  }
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-<script src="config.js"></script>
-<script>
-  (function () {
-    try {
-      var rt = window.JamwaihaiRuntime;
-      var params = new URLSearchParams(window.location.search);
-      if (rt && typeof rt.isLineClient === 'function' && rt.isLineClient() && params.get('stay') !== '1') {
-        window.location.replace('user/line-app/index.html' + window.location.search + window.location.hash);
-      }
-    } catch (_e) {}
-  })();
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "จำไว้ให้ AI (@jamwaihai)",
-  "applicationCategory": "FinanceApplication",
-  "operatingSystem": "LINE, Web, iOS, Android",
-  "inLanguage": "th",
-  "description": "ผู้ช่วยจดจำใน LINE และเว็บ เก็บสลิปโอนเงิน อ่านยอดอัตโนมัติ กันสลิปซ้ำ ตู้นิรภัยล็อก PIN และสร้างการ์ดหารบิลพร้อม QR พร้อมเพย์",
-  "offers": [
-    {
-      "@type": "Offer",
-      "name": "Free",
-      "price": "0",
-      "priceCurrency": "THB"
-    },
-    {
-      "@type": "Offer",
-      "name": "Pro (รายปี)",
-      "price": "590",
-      "priceCurrency": "THB"
-    }
-  ]
-}
-</script>
 <style>
-  :root {
-    --bg: #F6F7F5;
-    --card: #FFFFFF;
-    --line: #E2E6DF;
-    --ink: #16211D;
-    --sub: #52635C;
-    --brand: #115B42;
-    --brand-h: #0B4532;
-    --soft: #E9F3EE;
-    --on: #FFFFFF;
-    --gold: #C68C3A;
-    --gold-soft: #FDF6E9;
-    --line-green: #06C755;
-    --line-green-h: #05B04B;
-    --shadow: 0 4px 20px rgba(17, 91, 66, 0.06);
-    --shadow-lg: 0 18px 44px rgba(17, 36, 28, 0.14);
-  }
-  .dark {
-    --bg: #0F1513;
-    --card: #18211E;
-    --line: #283530;
-    --ink: #F4F6F4;
-    --sub: #A9B8B1;
-    --brand: #34D399;
-    --brand-h: #6EE7B7;
-    --soft: #1D2E27;
-    --on: #0D1412;
-    --gold: #F4B858;
-    --gold-soft: #2B2418;
-    --shadow: none;
-    --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.45);
-  }
-  * { box-sizing: border-box; }
-  html { font-size: 16px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  html.large { font-size: 18.5px; }
-  body {
-    margin: 0;
-    font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    line-height: 1.7;
-    overflow-x: hidden;
-  }
-  a { color: inherit; text-decoration: none; }
-  .num { font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif; font-variant-numeric: tabular-nums; }
-  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.1rem; }
-
-  /* Header */
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    background: color-mix(in srgb, var(--card) 92%, transparent);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line);
-  }
-  .hd {
-    min-height: 66px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-    padding: 0.45rem 0;
-  }
-  .logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 800;
-    font-size: 1.08rem;
-    color: var(--brand);
-    white-space: nowrap;
-  }
-  .logo img {
-    width: 38px;
-    height: 38px;
-    object-fit: contain;
-    display: block;
-    border-radius: 10px;
-    flex: none;
-  }
-  .nav {
-    display: none;
-    align-items: center;
-    gap: 0.2rem;
-  }
-  .nav a {
-    padding: 0.45rem 0.8rem;
-    border-radius: 0.75rem;
-    font-weight: 600;
-    font-size: 0.92rem;
-    color: var(--sub);
-    transition: background 0.15s, color 0.15s;
-  }
-  .nav a:hover { background: var(--soft); color: var(--brand); }
-  @media (min-width: 920px) { .nav { display: flex; } }
-
-  .tools {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    flex-wrap: nowrap;
-  }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    min-height: 44px;
-    padding: 0.5rem 1.05rem;
-    border-radius: 0.85rem;
-    font: inherit;
-    font-size: 0.92rem;
-    font-weight: 700;
-    border: 1px solid var(--line);
-    background: var(--card);
-    color: var(--ink);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: transform 0.12s, background 0.15s, border-color 0.15s;
-  }
-  .btn:hover { background: var(--soft); border-color: var(--brand); }
-  .btn:active { transform: scale(0.98); }
-  .btn.icon-btn { min-width: 44px; padding: 0.4rem 0.65rem; }
-  .btn.lg { min-height: 52px; padding: 0.65rem 1.4rem; font-size: 1rem; }
-  .btn.p { background: var(--brand); color: var(--on); border-color: var(--brand); }
-  .btn.p:hover { background: var(--brand-h); border-color: var(--brand-h); color: var(--on); }
-  .btn.line { background: var(--line-green); border-color: var(--line-green); color: #FFFFFF; }
-  .btn.line:hover { background: var(--line-green-h); border-color: var(--line-green-h); color: #FFFFFF; }
-  .btn.gold { background: var(--gold-soft); border-color: var(--gold); color: var(--ink); }
-  .btn.gold:hover { background: var(--gold); color: #FFFFFF; }
-  .btn:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-  @media (max-width: 639px) {
-    .hide-xs { display: none !important; }
-  }
-
-  /* Hero */
-  .hero-section {
-    position: relative;
-    padding: 2rem 0 2.75rem;
-    background: radial-gradient(circle at 85% 12%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 44%),
-                radial-gradient(circle at 8% 85%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 40%);
-  }
-  .hero-grid {
-    display: grid;
-    gap: 2rem;
-    align-items: start;
-  }
-  @media (min-width: 960px) {
-    .hero-section { padding: 3.2rem 0 3.6rem; }
-    .hero-grid { grid-template-columns: 1.12fr 0.88fr; gap: 2.5rem; align-items: center; }
-  }
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    background: var(--soft);
-    color: var(--brand);
-    border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
-    font-weight: 700;
-    font-size: 0.86rem;
-    padding: 0.35rem 0.9rem;
-    border-radius: 999px;
-  }
-  .pill-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: var(--line-green);
-    display: inline-block;
-  }
-  h1 {
-    font-size: clamp(1.85rem, 5.2vw, 3.05rem);
-    line-height: 1.24;
-    margin: 0.95rem 0 0.85rem;
-    font-weight: 800;
-    letter-spacing: -0.015em;
-  }
-  h1 em {
-    font-style: normal;
-    color: var(--brand);
-    box-shadow: inset 0 -0.34em 0 color-mix(in srgb, var(--gold) 36%, transparent);
-  }
-  .lead {
-    font-size: 1.05rem;
-    color: var(--sub);
-    max-width: 36rem;
-    margin: 0 0 1.35rem;
-  }
-  .cta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    margin-bottom: 1.45rem;
-  }
-  .cta-row .btn { white-space: normal; text-align: center; }
-  @media (max-width: 519px) { .cta-row .btn { width: 100%; } }
-
-  /* Hero Web Login Card */
-  .login-card {
-    background: var(--card);
-    border: 1.5px solid color-mix(in srgb, var(--brand) 28%, var(--line));
-    border-radius: 1.25rem;
-    padding: 1.2rem 1.25rem;
-    box-shadow: var(--shadow);
-  }
-  .login-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    margin-bottom: 0.75rem;
-  }
-  .login-card-title {
-    font-size: 1rem;
-    font-weight: 800;
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-  .mode-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--soft);
-    color: var(--brand);
-  }
-  .mode-chip.demo {
-    background: var(--gold-soft);
-    color: #92400E;
-  }
-  .dark .mode-chip.demo { color: #FCD34D; }
-  .field-grid {
-    display: grid;
-    gap: 0.65rem;
-  }
-  @media (min-width: 600px) {
-    .field-grid.two-col { grid-template-columns: 1fr 1fr; }
-  }
-  .field label {
-    display: block;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--sub);
-    margin-bottom: 0.25rem;
-  }
-  .input-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-  .field input {
-    width: 100%;
-    min-height: 44px;
-    padding: 0.55rem 0.8rem;
-    border-radius: 0.75rem;
-    border: 1px solid var(--line);
-    background: var(--bg);
-    color: var(--ink);
-    font: inherit;
-    font-size: 0.92rem;
-  }
-  .field input.has-eye { padding-right: 2.8rem; }
-  .eye-btn {
-    position: absolute;
-    right: 6px;
-    background: transparent;
-    border: 0;
-    color: var(--sub);
-    cursor: pointer;
-    padding: 6px 8px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    border-radius: 6px;
-  }
-  .eye-btn:hover { background: var(--soft); color: var(--brand); }
-  .line-hint {
-    margin: 0.7rem 0 0;
-    font-size: 0.8rem;
-    color: var(--sub);
-    background: var(--bg);
-    border: 1px dashed var(--line);
-    border-radius: 0.75rem;
-    padding: 0.5rem 0.75rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.4rem;
-  }
-  .line-hint code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.78rem;
-    background: var(--soft);
-    color: var(--brand);
-    padding: 2px 6px;
-    border-radius: 6px;
-    font-weight: 700;
-  }
-  .copy-mini {
-    border: 1px solid var(--line);
-    background: var(--card);
-    color: var(--brand);
-    font: inherit;
-    font-size: 0.74rem;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-  .copy-mini:hover { background: var(--soft); }
-  .login-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-    align-items: center;
-    margin-top: 0.8rem;
-  }
-  .login-actions .btn.p { flex: 1; min-width: 190px; }
-  .login-footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-top: 0.65rem;
-    padding-top: 0.6rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.8rem;
-  }
-  .text-link-btn {
-    background: none;
-    border: 0;
-    padding: 4px 2px;
-    color: var(--brand);
-    font: inherit;
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .text-link-btn.subtle { color: var(--sub); font-weight: 600; }
-  .text-link-btn:hover { color: var(--brand-h); }
-  .msg-box {
-    display: none;
-    margin-top: 0.65rem;
-    padding: 0.6rem 0.8rem;
-    border-radius: 0.75rem;
-    font-size: 0.84rem;
-    font-weight: 600;
-    line-height: 1.45;
-  }
-  .msg-box.show { display: block; }
-  .msg-box.err { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
-  .msg-box.ok { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
-  .dark .msg-box.err { background: #3B181B; border-color: #7F1D1D; color: #FCA5A5; }
-  .dark .msg-box.ok { background: #103226; border-color: #065F46; color: #6EE7B7; }
-
-  /* Interactive LINE Phone Mockup */
-  .phone {
-    width: min(390px, 100%);
-    margin: 0 auto;
-    background: #16211D;
-    border-radius: 2.1rem;
-    padding: 0.65rem;
-    box-shadow: var(--shadow-lg);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .screen {
-    background: #DCE7DF;
-    border-radius: 1.55rem;
-    overflow: hidden;
-    color: #16211D;
-    display: flex;
-    flex-direction: column;
-  }
-  .ph-head {
-    background: #115B42;
-    color: #FFFFFF;
-    padding: 0.7rem 0.9rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-  .ph-brand {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-  }
-  .ph-brand img {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    background: #FFFFFF;
-    padding: 2px;
-    object-fit: contain;
-  }
-  .ph-brand strong { display: block; font-size: 0.9rem; line-height: 1.2; }
-  .ph-brand span { font-size: 0.72rem; opacity: 0.85; }
-  .ph-reset {
-    background: rgba(255, 255, 255, 0.16);
-    color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 8px;
-    padding: 4px 9px;
-    font: inherit;
-    font-size: 0.72rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .ph-reset:hover { background: rgba(255, 255, 255, 0.26); }
-  .chat-feed {
-    padding: 0.85rem 0.75rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-    height: 300px;
-    overflow-y: auto;
-    scroll-behavior: smooth;
-  }
-  .bubble {
-    max-width: 88%;
-    padding: 0.55rem 0.78rem;
-    border-radius: 1rem;
-    font-size: 0.84rem;
-    line-height: 1.5;
-    word-break: break-word;
-  }
-  .bubble.me {
-    align-self: flex-end;
-    background: #06C755;
-    color: #FFFFFF;
-    border-bottom-right-radius: 0.25rem;
-    font-weight: 600;
-  }
-  .bubble.ai {
-    align-self: flex-start;
-    background: #FFFFFF;
-    color: #16211D;
-    border-bottom-left-radius: 0.25rem;
-    box-shadow: 0 2px 6px rgba(17, 36, 28, 0.08);
-  }
-  .ai-tag {
-    display: inline-block;
-    font-size: 0.7rem;
-    font-weight: 800;
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: #E9F3EE;
-    color: #115B42;
-    margin-bottom: 4px;
-  }
-  .ai-tag.vault { background: #FEE2E2; color: #991B1B; }
-  .ai-tag.gold { background: #FEF3C7; color: #92400E; }
-  .ai-tag.blue { background: #DBEAFE; color: #1E40AF; }
-  .ai-meta {
-    display: block;
-    margin-top: 4px;
-    font-size: 0.74rem;
-    color: #52635C;
-  }
-  .ai-cta {
-    display: inline-block;
-    margin-top: 6px;
-    padding: 3px 9px;
-    border-radius: 7px;
-    background: #115B42;
-    color: #FFFFFF;
-    font-size: 0.74rem;
-    font-weight: 700;
-  }
-  .chip-bar {
-    background: #F4F7F5;
-    border-top: 1px solid #D4DFD7;
-    padding: 0.5rem 0.65rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-  .chat-chip {
-    background: #FFFFFF;
-    color: #115B42;
-    border: 1px solid #BFE0CE;
-    border-radius: 999px;
-    padding: 4px 10px;
-    font: inherit;
-    font-size: 0.74rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-  }
-  .chat-chip:hover { background: #115B42; color: #FFFFFF; border-color: #115B42; }
-  .chat-form {
-    background: #FFFFFF;
-    border-top: 1px solid #DCE4DE;
-    padding: 0.5rem 0.6rem;
-    display: flex;
-    gap: 0.45rem;
-    align-items: center;
-  }
-  .chat-form input {
-    flex: 1;
-    min-width: 0;
-    min-height: 40px;
-    border: 1px solid #D4DFD7;
-    border-radius: 999px;
-    padding: 0.4rem 0.85rem;
-    font: inherit;
-    font-size: 0.84rem;
-    background: #F6F8F7;
-    color: #16211D;
-  }
-  .chat-form button {
-    min-height: 40px;
-    padding: 0.4rem 0.9rem;
-    border-radius: 999px;
-    border: 0;
-    background: #115B42;
-    color: #FFFFFF;
-    font: inherit;
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-    flex: none;
-  }
-  .chat-form button:hover { background: #0B4532; }
-
-  /* Sections */
-  section.band { padding: 3rem 0; }
-  section.band.tight { padding: 1.5rem 0 2.5rem; }
-  h2 {
-    font-size: clamp(1.45rem, 4vw, 2.1rem);
-    line-height: 1.3;
-    margin: 0 0 0.45rem;
-    font-weight: 800;
-  }
-  .sec-sub { color: var(--sub); margin: 0 0 1.6rem; font-size: 1rem; }
-
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.75rem;
-    text-align: center;
-  }
-  @media (max-width: 639px) { .steps { grid-template-columns: 1fr; text-align: left; } }
-  .step-card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 1.1rem;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
-    box-shadow: var(--shadow);
-  }
-  @media (max-width: 639px) {
-    .step-card { flex-direction: row; align-items: center; gap: 0.85rem; }
-  }
-  .step-num {
-    width: 36px;
-    height: 36px;
-    border-radius: 999px;
-    background: var(--brand);
-    color: var(--on);
-    font-weight: 800;
-    display: grid;
-    place-items: center;
-    flex: none;
-  }
-  .step-card strong { font-size: 0.98rem; }
-  .step-card span { font-size: 0.85rem; color: var(--sub); }
-
-  /* Grid Cards */
-  .grid { display: grid; gap: 1rem; }
-  @media (min-width: 720px) { .g2 { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 900px) { .g3 { grid-template-columns: repeat(3, 1fr); } }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 1.2rem;
-    box-shadow: var(--shadow);
-    padding: 1.3rem;
-  }
-  .feat-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 0.9rem;
-    background: var(--soft);
-    color: var(--brand);
-    display: grid;
-    place-items: center;
-    font-size: 1.3rem;
-    margin-bottom: 0.8rem;
-  }
-  .feat-icon.gold { background: var(--gold-soft); color: var(--gold); }
-  .card h3 { margin: 0 0 0.35rem; font-size: 1.1rem; font-weight: 800; }
-  .card p { margin: 0; color: var(--sub); font-size: 0.92rem; }
-  .card-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-top: 0.8rem;
-    font-size: 0.86rem;
-    font-weight: 700;
-    color: var(--brand);
-  }
-  .card-link:hover { text-decoration: underline; }
-
-  /* Rich Menu Preview */
-  .rm-wrap { max-width: 48rem; margin: 0 auto; }
-  .rm {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 2500 / 1686;
-    background: url('assets/brand/rich-menu-bg-2500x1686.jpg') center / cover no-repeat;
-    border-radius: 1.2rem;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow);
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-  }
-  .rm a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    font-weight: 800;
-    font-size: clamp(0.8rem, 2.3vw, 1.08rem);
-    line-height: 1.3;
-    padding: 0.5rem;
-    transition: background 0.15s;
-  }
-  .rm a:hover { background: rgba(17, 91, 66, 0.12); }
-  .rm a.rm-light { color: #FFFFFF; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
-  .rm a.rm-dark { color: #115B42; }
-  .rm a.rm-avoid-bird { padding: 0 22% 20% 4%; }
-
-  /* Trust Banner */
-  .trust-box {
-    background: linear-gradient(135deg, #115B42 0%, #0B4532 100%);
-    color: #FFFFFF;
-    border-radius: 1.45rem;
-    padding: 2rem 1.5rem;
-    box-shadow: var(--shadow-lg);
-  }
-  .trust-box h2 { color: #FFFFFF; }
-  .trust-list {
-    list-style: none;
-    padding: 0;
-    margin: 1.15rem 0 1.35rem;
-    display: grid;
-    gap: 0.7rem;
-  }
-  @media (min-width: 720px) { .trust-list { grid-template-columns: 1fr 1fr; } }
-  .trust-list li {
-    display: flex;
-    gap: 0.65rem;
-    align-items: flex-start;
-    font-weight: 600;
-    font-size: 0.96rem;
-  }
-  .trust-list li::before {
-    content: '✓';
-    flex: none;
-    width: 24px;
-    height: 24px;
-    border-radius: 999px;
-    background: #FFFFFF;
-    color: #115B42;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 0.85rem;
-    margin-top: 2px;
-  }
-  .trust-box .btn-white {
-    background: #FFFFFF;
-    color: #115B42;
-    border-color: #FFFFFF;
-  }
-  .trust-box .btn-white:hover { background: #E9F3EE; }
-
-  /* Pricing */
-  .price-card { display: flex; flex-direction: column; position: relative; }
-  .price-card.pro {
-    border: 2px solid var(--brand);
-    box-shadow: 0 14px 36px rgba(17, 91, 66, 0.12);
-  }
-  .pro-ribbon {
-    position: absolute;
-    top: -0.9rem;
-    left: 1.25rem;
-    background: var(--gold);
-    color: #FFFFFF;
-    font-size: 0.78rem;
-    font-weight: 800;
-    padding: 0.25rem 0.8rem;
-    border-radius: 999px;
-  }
-  .price-amount { font-size: 2.35rem; font-weight: 800; line-height: 1.15; margin: 0.35rem 0; }
-  .price-amount small { font-size: 0.95rem; font-weight: 600; color: var(--sub); }
-  .price-list {
-    list-style: none;
-    padding: 0;
-    margin: 0.9rem 0 1.2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    flex: 1;
-    font-size: 0.92rem;
-    color: var(--sub);
-  }
-  .price-list li::before { content: '• '; color: var(--brand); font-weight: 800; }
-
-  /* FAQ */
-  details.faq {
-    border: 1px solid var(--line);
-    border-radius: 1rem;
-    background: var(--card);
-    margin-bottom: 0.7rem;
-  }
-  details.faq summary {
-    list-style: none;
-    cursor: pointer;
-    min-height: 54px;
-    padding: 0.85rem 1.1rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  details.faq summary::-webkit-details-marker { display: none; }
-  details.faq summary::after { content: '+'; font-size: 1.5rem; line-height: 1; color: var(--brand); }
-  details.faq[open] summary::after { content: '−'; }
-  details.faq p { margin: 0; padding: 0 1.1rem 1.05rem; color: var(--sub); font-size: 0.93rem; }
-
-  /* Footer */
-  .site-footer {
-    border-top: 1px solid var(--line);
-    background: var(--card);
-    padding: 2rem 0 2.75rem;
-    color: var(--sub);
-  }
-  .ft {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 2rem;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .ft nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.3rem; }
-  .ft nav a {
-    font-weight: 600;
-    font-size: 0.92rem;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-  }
-  .ft nav a:hover { color: var(--brand); }
-
-  /* Login Modal */
-  .modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    background: rgba(15, 23, 20, 0.62);
-    backdrop-filter: blur(4px);
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-dialog {
-    background: var(--card);
-    color: var(--ink);
-    width: 100%;
-    max-width: 450px;
-    max-height: 92vh;
-    overflow-y: auto;
-    border-radius: 1.25rem;
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-lg);
-    padding: 1.25rem 1.35rem;
-  }
-  .modal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding-bottom: 0.8rem;
-    margin-bottom: 0.9rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .modal-close {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--bg);
-    color: var(--ink);
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .modal-close:hover { background: var(--soft); }
+:root{--bg:#F6F7F5;--card:#fff;--line:#E8E5DC;--ink:#16211D;--sub:#52635C;--brand:#115B42;--brand-h:#0B4532;--soft:#E9F3EE;--on:#fff;--gold:#C68C3A;--shadow:0 2px 10px rgba(18,30,24,.05)}
+.dark{--bg:#101513;--card:#1A221F;--line:#2A3530;--ink:#F4F6F4;--sub:#A9B8B1;--brand:#34D399;--brand-h:#6EE7B7;--soft:#1F2E28;--on:#0E1412;--gold:#F4B858;--shadow:none}
+*{box-sizing:border-box}
+html{font-size:16px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html.large{font-size:18.5px}
+body{margin:0;font-family:'Noto Sans Thai',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:68rem;margin:0 auto;padding:0 1.1rem}
+.num{font-family:'Plus Jakarta Sans','Noto Sans Thai',sans-serif}
+header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd{height:64px;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.1rem;color:var(--brand);white-space:nowrap}
+.logo img{width:36px;height:36px;object-fit:contain;display:block;flex:none;border:0;box-shadow:none}
+@media(min-width:768px){.logo img{width:40px;height:40px}}
+.rm-wrap{max-width:46rem;margin:0 auto}
+.rm{position:relative;width:100%;aspect-ratio:2500/1686;background:url('assets/brand/rich-menu-bg-2500x1686.jpg') center/cover no-repeat;border-radius:1rem;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
+.rm a{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:clamp(.82rem,2.6vw,1.1rem);line-height:1.35;padding:.5rem;transition:background .15s}
+.rm a:hover{background:rgba(17,91,66,.08)}
+.rm a.rm-light{color:#FFFFFF}
+.rm a.rm-dark{color:#115B42}
+.rm a.rm-avoid-bird{padding:0 22% 20% 4%}
+.nav{display:none;gap:.25rem}
+.nav a{padding:.5rem .9rem;border-radius:.8rem;font-weight:600;color:var(--sub)}
+.nav a:hover{background:var(--soft);color:var(--brand)}
+@media(min-width:800px){.nav{display:flex}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.5rem 1.2rem;border-radius:.9rem;font:inherit;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.lg{min-height:56px;padding:.6rem 1.5rem;font-size:1.05rem}
+.cta .btn,.trust .btn,.price-card .btn{white-space:normal;text-align:center;max-width:100%}
+h1 em{white-space:normal}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;text-align:center;font-weight:600}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.7rem .3rem;font-size:.95rem}
+.steps b{display:block;width:34px;height:34px;margin:0 auto .2rem;border-radius:50%;background:var(--brand);color:var(--on);line-height:34px}
+@media(max-width:519px){.cta .btn{width:100%}.wrap{padding:0 .7rem}.logo{gap:6px;font-size:.92rem}.logo img{width:28px;height:28px}.tools{gap:.25rem}.tools .btn{min-width:32px;min-height:38px;padding:.25rem .45rem;font-size:.78rem;border-radius:.7rem}}
+.btn.p{background:var(--brand);color:var(--on);border-color:var(--brand)}.btn.p:hover{background:var(--brand-h)}
+.btn.line{background:#06C755;border-color:#06C755;color:#fff}.btn.line:hover{background:#05b04b}
+.btn:focus-visible,summary:focus-visible,.modal-input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.tools{display:flex;gap:.4rem;align-items:center}
+.tools .btn{min-width:48px;padding:.3rem .65rem}
+.hero{display:grid;gap:2rem;padding:2.5rem 0 3rem;align-items:center}
+@media(min-width:860px){.hero{grid-template-columns:1.1fr .9fr;padding:4rem 0}}
+.tag{display:inline-block;background:var(--soft);color:var(--brand);font-weight:700;padding:.35rem .9rem;border-radius:999px;font-size:.95rem}
+h1{font-size:clamp(1.75rem,6.2vw,3rem);line-height:1.3;margin:.9rem 0;font-weight:800;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--brand);box-shadow:inset 0 -.38em 0 color-mix(in srgb,var(--gold) 35%,transparent)}
+.lead{font-size:1.15rem;color:var(--sub);max-width:34rem;margin:0 0 1.5rem}
+.cta{display:flex;flex-wrap:wrap;gap:.75rem}
+.note{color:var(--sub);font-size:.95rem;margin-top:.9rem}
+/* phone */
+.phone{width:min(300px,100%);margin:0 auto;background:#16211D;border-radius:2.2rem;padding:.7rem;box-shadow:0 20px 40px rgba(18,30,24,.18)}
+.screen{background:#EEF1EC;border-radius:1.6rem;overflow:hidden;color:#16211D}
+.ph-h{background:#fff;padding:.7rem 1rem;font-weight:700;border-bottom:1px solid #E4E8E5;display:flex;gap:.5rem;align-items:center;font-size:.95rem}
+.ph-h i{width:26px;height:26px;border-radius:8px;background:#0E5A42;display:inline-block}
+.chat{padding:1rem .8rem;display:flex;flex-direction:column;gap:.6rem;font-size:.95rem}
+.b{max-width:85%;padding:.55rem .8rem;border-radius:1rem;line-height:1.5}
+.me{align-self:flex-end;background:#06C755;color:#fff;border-bottom-right-radius:.25rem;padding:.3rem}
+.me img{display:block;width:100%;border-radius:.8rem}
+.ai{align-self:flex-start;background:#fff;border-bottom-left-radius:.25rem}
+.ai b{color:#0E5A42}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.2rem}
+.mini div{border-radius:.9rem;overflow:hidden;background:#fff;font-size:.85rem;font-weight:600}
+.mini img{width:100%;height:64px;object-fit:cover;display:block}
+.mini span{display:block;padding:.3rem .5rem}
+section{padding:3rem 0}
+h2{font-size:clamp(1.6rem,4.6vw,2.2rem);line-height:1.35;margin:0 0 .5rem;font-weight:800}
+.sec-sub{color:var(--sub);margin:0 0 1.8rem;font-size:1.05rem}
+.grid{display:grid;gap:1rem}
+@media(min-width:760px){.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1.1rem;box-shadow:var(--shadow);padding:1.3rem}
+.card h3{margin:.2rem 0 .3rem;font-size:1.2rem}
+.card p{margin:0;color:var(--sub)}
+.step{width:44px;height:44px;border-radius:50%;background:var(--brand);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+.feat{padding:0;overflow:hidden}
+.feat img{width:100%;height:150px;object-fit:cover;display:block}
+.feat div{padding:1.2rem 1.3rem 1.4rem}
+.trust{background:var(--brand);color:var(--on);border-radius:1.4rem;padding:2rem 1.4rem}
+.trust h2{color:var(--on)}
+.trust ul{list-style:none;padding:0;margin:1.2rem 0 1.5rem;display:grid;gap:.7rem}
+@media(min-width:760px){.trust ul{grid-template-columns:1fr 1fr}}
+.trust li{display:flex;gap:.7rem;align-items:flex-start;font-weight:600;font-size:1.05rem}
+.trust li::before{content:'✓';flex:none;width:28px;height:28px;border-radius:50%;background:var(--on);color:var(--brand);display:grid;place-items:center;font-weight:800}
+.trust .btn{background:var(--on);color:var(--brand);border-color:var(--on)}
+.price{font-size:2.4rem;font-weight:800}
+.price small{font-size:1rem;font-weight:600;color:var(--sub)}
+.price-card ul{padding-left:1.2rem;margin:1rem 0;color:var(--sub)}
+.price-card li{margin:.3rem 0}
+.pro{border:2px solid var(--brand);position:relative}
+.pro .tag{position:absolute;top:-1rem;left:1.2rem;background:var(--gold);color:#fff}
+details{border:1px solid var(--line);border-radius:1rem;background:var(--card);margin-bottom:.75rem}
+summary{list-style:none;cursor:pointer;min-height:56px;padding:.9rem 1.1rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:1.7rem;line-height:1;color:var(--brand)}
+details[open] summary::after{content:'−'}
+details p{margin:0;padding:0 1.1rem 1.1rem;color:var(--sub)}
+.final{text-align:center;padding:3.5rem 1rem}
+.final .cta{justify-content:center}
+footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--sub)}
+.ft{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-between;align-items:center}
+.ft nav{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem}
+.ft nav a{font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.ft nav a:hover{color:var(--brand)}
+/* minimal native login modal */
+.modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(16,21,19,.55);display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal-backdrop[hidden]{display:none}
+.modal-card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:1.2rem;box-shadow:0 20px 50px rgba(0,0,0,.22);padding:1.4rem;position:relative}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.35rem}
+.modal-head h3{margin:0;font-size:1.2rem}
+.modal-close{min-width:38px;min-height:38px;padding:0;border-radius:.7rem;border:1px solid var(--line);background:transparent;color:var(--sub);font:inherit;font-size:1.1rem;cursor:pointer;display:grid;place-items:center}
+.modal-close:hover{background:var(--soft);color:var(--ink)}
+.modal-sub{margin:0 0 1rem;font-size:.9rem;color:var(--sub);line-height:1.55}
+.modal-label{display:block;font-size:.88rem;font-weight:600;margin-bottom:.3rem}
+.modal-input{width:100%;min-height:46px;padding:.55rem .85rem;border:1px solid var(--line);border-radius:.8rem;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:.85rem}
+.modal-err{color:#c0392b;font-size:.86rem;font-weight:600;margin:-.3rem 0 .8rem;line-height:1.45}
+.dark .modal-err{color:#f87171}
+.modal-demo{margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.82rem;color:var(--sub);flex-wrap:wrap}
+.link-btn{background:none;border:0;padding:0;color:var(--brand);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+.modal-user{padding:.8rem 1rem;border-radius:.9rem;background:var(--soft);border:1px solid var(--line);margin-bottom:1rem;font-weight:600;word-break:break-word}
 </style>
 </head>
 <body>
-<header class="site-header">
-  <div class="wrap hd">
-    <a href="#top" class="logo">
-      <img src="assets/brand/logo-primary.png" alt="จำไว้ให้ AI" />
-      <span>จำไว้ให้ AI</span>
-    </a>
-    <nav class="nav" aria-label="เมนูหลัก">
-      <a href="#features">ฟีเจอร์</a>
-      <a href="#demo-chat">ลองแชต</a>
-      <a href="#richmenu">เมนูลัด LINE</a>
-      <a href="#pricing">ราคา</a>
-      <a href="#trust">PDPA</a>
-      <a href="#faq">คำถาม</a>
-    </nav>
-    <div class="tools">
-      <button type="button" class="btn icon-btn" id="fs" aria-label="ขยายตัวอักษร">ก+</button>
-      <button type="button" class="btn icon-btn" id="dk" aria-label="สลับโหมดสี">◐</button>
-      <button type="button" class="btn hide-xs" id="openLoginModalBtn">เข้าสู่ระบบเว็บ</button>
-      <a class="btn p" id="headerAppBtn" href="user/line-app/index.html">เปิดแอป</a>
-    </div>
+<header><div class="wrap hd">
+  <a href="#top" class="logo"><img src="assets/brand/logo-primary.png" alt="จำไว้ให้ AI" /><span>จำไว้ให้ AI</span></a>
+  <nav class="nav"><a href="#features">ฟีเจอร์</a><a href="#pricing">ราคา</a><a href="#trust">ความปลอดภัย</a><a href="#faq">คำถามที่พบบ่อย</a></nav>
+  <div class="tools">
+    <button class="btn" id="fs" aria-label="ขยายตัวอักษร">ก+</button>
+    <button class="btn" id="dk" aria-label="สลับโหมดสี">◐</button>
+    <button type="button" class="btn" id="loginBtn">เข้าสู่ระบบ</button>
+    <a class="btn p" href="user/line-app/index.html">เปิดแอป</a>
   </div>
-</header>
+</div></header>
 
 <main id="top">
-  <!-- HERO + WEB LOGIN + INTERACTIVE LINE CHAT DEMO -->
-  <section class="hero-section">
-    <div class="wrap hero-grid">
-      <div>
-        <span class="pill"><span class="pill-dot"></span>ใช้ใน LINE + เว็บเบราว์เซอร์ · ซิงก์บัญชีเดียวกัน</span>
-        <h1>ส่งเข้าแชต LINE<br /><em>ที่เหลือให้เราช่วยจำ</em></h1>
-        <p class="lead">
-          โยนสลิป รูปถ่าย โน้ต และรหัสสำคัญลงแชตเดียว AI ช่วยแยกหมวด สรุปยอดรายจ่าย กันสลิปซ้ำ ล็อกตู้นิรภัย PIN และสร้างการ์ดหารบิลพร้อม QR พร้อมเพย์ให้ทันที
-        </p>
-
-        <div class="cta-row">
-          <a class="btn line lg" data-oa-link href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">
-            เพิ่มเพื่อน LINE <span data-oa-handle>@jamwaihai</span>
-          </a>
-          <a class="btn lg" href="user/line-app/index.html">ทดลองเปิดหน้าแอป →</a>
-          <a class="btn gold lg" href="user/line-app/growth.html#split">หารบิล + QR พร้อมเพย์</a>
-        </div>
-
-        <!-- PROMINENT HERO WEB LOGIN CARD -->
-        <div class="login-card" id="heroLoginCard">
-          <div class="login-card-head">
-            <div class="login-card-title">
-              <span>🔑</span>
-              <span>เข้าสู่ระบบด้วยรหัสจาก LINE</span>
-            </div>
-            <span class="mode-chip demo" id="heroModeChip">โหมดทดลอง (Demo)</span>
-          </div>
-
-          <!-- Active Session State (hidden by default) -->
-          <div id="heroSessionActive" style="display:none;">
-            <p style="margin:0 0 0.75rem;font-size:0.9rem;color:var(--sub);">
-              เข้าสู่ระบบแล้วในชื่อ <strong id="heroSessionUser" style="color:var(--ink);"></strong>
-              (<span id="heroSessionModeLabel"></span>)
-            </p>
-            <div class="login-actions" style="margin-top:0;">
-              <a class="btn p" href="user/line-app/index.html">เข้าสู่แอปจำไว้ให้ →</a>
-              <button type="button" class="btn" id="heroLogoutBtn">ออกจากระบบ</button>
-            </div>
-          </div>
-
-          <!-- Login Form State -->
-          <form id="heroLoginForm" novalidate>
-            <div class="field-grid two-col">
-              <div class="field">
-                <label for="heroLoginId">เบอร์มือถือหรืออีเมลที่ผูกในแชต LINE</label>
-                <input
-                  id="heroLoginId"
-                  name="identifier"
-                  type="text"
-                  autocomplete="username"
-                  placeholder="08x-xxx-xxxx หรือ name@email.com"
-                  required
-                />
-              </div>
-              <div class="field">
-                <label for="heroLoginPass">รหัสผ่าน / PIN ถาวร (6+ ตัว)</label>
-                <div class="input-wrap">
-                  <input
-                    id="heroLoginPass"
-                    name="passcode"
-                    type="password"
-                    class="has-eye"
-                    autocomplete="current-password"
-                    minlength="6"
-                    placeholder="รหัสผ่าน 6 ตัวขึ้นไป"
-                    required
-                  />
-                  <button type="button" class="eye-btn" data-toggle-pass="heroLoginPass" aria-label="แสดงหรือซ่อนรหัสผ่าน">ดู</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="line-hint">
-              <span>
-                ตั้งรหัสใน LINE OA <strong data-oa-handle>@jamwaihai</strong>: พิมพ์ <code>ตั้งรหัสเว็บ เบอร์หรืออีเมล รหัส6ตัว</code>
-              </span>
-              <button type="button" class="copy-mini" data-copy-cmd="ตั้งรหัสเว็บ name@email.com MyPass123">คัดลอกคำสั่ง</button>
-            </div>
-
-            <div class="msg-box" id="heroLoginMsg" role="alert"></div>
-
-            <div class="login-actions">
-              <button type="submit" class="btn p" id="heroLoginSubmit">เข้าสู่ระบบด้วยรหัสจาก LINE →</button>
-              <button type="button" class="btn" id="heroDemoLoginBtn">ลองเข้าสู่ระบบด้วยบัญชีทดลอง</button>
-            </div>
-
-            <div class="login-footer-links">
-              <span id="heroDemoHint" style="color:var(--sub);">
-                บัญชีทดลอง: <code style="font-size:0.78rem;">demo@jamwaihai.in.th</code> / <code style="font-size:0.78rem;">123456</code>
-              </span>
-              <button type="button" class="text-link-btn subtle" id="heroConnBtn">ตั้งค่าเชื่อมต่อ API</button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <!-- INTERACTIVE LINE CHAT DEMO -->
-      <div id="demo-chat">
-        <div class="phone" aria-label="ตัวอย่างแชต LINE โต้ตอบได้">
-          <div class="screen">
-            <div class="ph-head">
-              <div class="ph-brand">
-                <img src="assets/brand/logo-primary.png" alt="จำไว้ให้ AI" />
-                <div>
-                  <strong>จำไว้ให้ AI <span data-oa-handle style="font-weight:600;opacity:.9">@jamwaihai</span></strong>
-                  <span>ลองกดปุ่มหรือพิมพ์แชตทดสอบได้เลย</span>
-                </div>
-              </div>
-              <button type="button" class="ph-reset" id="chatResetBtn">รีเซ็ต</button>
-            </div>
-
-            <div class="chat-feed" id="chatMessages" aria-live="polite"></div>
-
-            <div class="chip-bar" aria-label="ตัวอย่างข้อความด่วน">
-              <button type="button" class="chat-chip" data-demo-msg="ส่งสลิปค่าไฟ ฿1,180">ส่งสลิปค่าไฟ ฿1,180</button>
-              <button type="button" class="chat-chip" data-demo-msg="รหัส Wi-Fi บ้าน: HomeNet2026!">รหัส Wi-Fi บ้าน</button>
-              <button type="button" class="chat-chip" data-demo-msg="ตั้งรหัสเว็บ demo@jamwaihai.in.th 123456">ตั้งรหัสเว็บ</button>
-              <button type="button" class="chat-chip" data-demo-msg="สรุปเดือนนี้">สรุปเดือนนี้</button>
-            </div>
-
-            <form class="chat-form" id="chatDemoForm">
-              <input
-                id="chatInput"
-                type="text"
-                maxlength="160"
-                placeholder="พิมพ์ลองส่ง เช่น กาแฟ 85 บาท หรือ นัดหมอพรุ่งนี้..."
-                aria-label="พิมพ์ข้อความทดสอบแชต LINE"
-              />
-              <button type="submit" id="chatSendBtn">ส่ง</button>
-            </form>
-          </div>
-        </div>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <span class="tag">ใช้ใน LINE • ไม่ต้องโหลดแอป</span>
+      <h1>ส่งเข้าแชต LINE<br><em>ให้เราช่วยจำ</em></h1>
+      <p class="lead">สลิป รูปถ่าย โน้ต และรหัสสำคัญ ครบในแชตเดียว</p>
+      <div class="cta">
+        <a class="btn line lg" data-oa-link href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">เพิ่มเพื่อน LINE <span data-oa-handle>@jamwaihai</span></a>
+        <a class="btn lg" href="user/line-app/index.html">ลองดูหน้าแอป →</a>
       </div>
     </div>
-  </section>
-
-  <!-- 3 STEPS -->
-  <section class="band tight">
-    <div class="wrap">
-      <div class="steps">
-        <div class="step-card">
-          <b class="step-num num">1</b>
-          <div>
-            <strong>เพิ่มเพื่อน LINE @jamwaihai</strong><br />
-            <span>ไม่ต้องโหลดแอปเพิ่ม เริ่มใช้ฟรีทันที</span>
-          </div>
-        </div>
-        <div class="step-card">
-          <b class="step-num num">2</b>
-          <div>
-            <strong>ส่งสลิป รูป หรือตั้งรหัสเว็บ</strong><br />
-            <span>AI แยก 8 หมวด + หักเงินต้นให้อัตโนมัติ</span>
-          </div>
-        </div>
-        <div class="step-card">
-          <b class="step-num num">3</b>
-          <div>
-            <strong>ค้นหา สรุป และหารบิลได้ทันที</strong><br />
-            <span>เปิดดูทั้งใน LINE และบนเบราว์เซอร์</span>
-          </div>
+    <div class="phone" aria-hidden="true"><div class="screen">
+      <div class="ph-h"><i></i>จำไว้ให้ AI</div>
+      <div class="chat">
+        <div class="b me"><svg viewBox="0 0 400 260" style="display:block;width:100%;border-radius:.8rem"><rect width="400" height="260" fill="#E9F3EE"/><rect x="100" y="16" width="200" height="228" rx="14" fill="#fff"/><rect x="100" y="16" width="200" height="46" rx="14" fill="#0E5A42"/><rect x="100" y="44" width="200" height="18" fill="#0E5A42"/><circle cx="200" cy="100" r="18" fill="#E59A2B"/><path d="M192 100l6 6 11-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="168" font-size="34" font-family="sans-serif" font-weight="800" fill="#16211D" text-anchor="middle">1,180.00</text><rect x="125" y="196" width="150" height="8" rx="4" fill="#E8E5DC"/><rect x="125" y="214" width="110" height="8" rx="4" fill="#E8E5DC"/></svg></div>
+        <div class="b ai"><b>บันทึกแล้ว</b><br>ค่าไฟ <span class="num"><b>฿1,180</b></span> · หมวดบิล</div>
+        <div class="mini">
+          <div><svg viewBox="0 0 200 64" style="display:block;width:100%;height:64px"><rect width="200" height="64" fill="#EADBC8"/><path d="M70 14h60l-8 34a10 10 0 0 1-10 8H88a10 10 0 0 1-10-8z" fill="#fff"/><ellipse cx="100" cy="14" rx="30" ry="6" fill="#6B4226"/></svg><span>มุมกาแฟ</span></div>
+          <div><svg viewBox="0 0 200 64" style="display:block;width:100%;height:64px"><rect width="200" height="64" fill="#ECF6F0"/><rect x="30" y="12" width="140" height="40" rx="8" fill="#fff"/><text x="100" y="40" font-size="22" font-family="sans-serif" font-weight="800" fill="#0E5A42" text-anchor="middle">฿20</text></svg><span>คูปอง</span></div>
         </div>
       </div>
-    </div>
-  </section>
+    </div></div>
+  </div>
+</div>
 
-  <!-- FEATURES -->
-  <section id="features" class="band">
-    <div class="wrap">
-      <h2>ครบทุกเครื่องมือช่วยจำและคุมเงินในที่เดียว</h2>
-      <p class="sec-sub">ออกแบบเพื่อชีวิตประจำวันคนไทย — ไว อ่านง่าย รองรับปุ่มขยายตัวอักษร ก+ และโหมดมืด</p>
-      <div class="grid g3">
-        <article class="card">
-          <div class="feat-icon">🗂️</div>
-          <h3>บอร์ดความจำ 8 หมวดหมู่</h3>
-          <p>จัดระเบียบสลิป เช็กลิสต์ นัดหมาย ความรู้ คูปอง พิกัดร้าน และรูปภาพ ค้นหาภาษาคนเจอทันที</p>
-          <a class="card-link" href="user/line-app/index.html#board">ดูบอร์ดความจำ →</a>
-        </article>
+<div class="wrap" style="padding-bottom:2rem"><div class="steps">
+  <div><b class="num">1</b>เพิ่มเพื่อน</div><div><b class="num">2</b>ส่งรูปหรือสลิป</div><div><b class="num">3</b>ค้นหาทันที</div>
+</div></div>
 
-        <article class="card">
-          <div class="feat-icon">🧾</div>
-          <h3>อ่านสลิป &amp; กันหักซ้ำ 100%</h3>
-          <p>อ่านยอดเงินจากสลิปธนาคารไทยอัตโนมัติ แกะ Mini-QR SHA-256 กันสลิปซ้ำ พร้อมกราฟและหลายกระเป๋าเงิน</p>
-          <a class="card-link" href="user/line-app/index.html#finance">ดูหน้าการเงิน →</a>
-        </article>
+<section id="features" style="padding-top:1.5rem"><div class="wrap">
+  <h2>มีครบในที่เดียว</h2>
+  <div class="grid g2" style="margin-top:1.2rem">
+    <div class="card feat">
+      <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" style="width:100%;height:130px;display:block"><rect width="400" height="150" fill="#FEF8E7"/><rect x="30" y="24" width="150" height="102" rx="10" fill="#fff"/><rect x="40" y="34" width="130" height="50" rx="6" fill="#EADBC8"/><rect x="40" y="94" width="90" height="8" rx="4" fill="#E8E5DC"/><rect x="200" y="24" width="170" height="48" rx="10" fill="#ECF6F0"/><rect x="200" y="82" width="170" height="44" rx="10" fill="#EDF4FB"/></svg>
+      <div><h3>บอร์ดความจำแนบภาพ</h3><p>สลิป คูปอง รูปไอเดีย เช็กลิสต์</p></div></div>
+    <div class="card feat">
+      <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" style="width:100%;height:130px;display:block"><rect width="400" height="150" fill="#E9F3EE"/><rect x="40" y="26" width="320" height="26" rx="13" fill="#fff"/><rect x="40" y="26" width="200" height="26" rx="13" fill="#0E5A42"/><rect x="40" y="66" width="320" height="26" rx="13" fill="#fff"/><rect x="40" y="66" width="120" height="26" rx="13" fill="#E59A2B"/><rect x="40" y="106" width="320" height="26" rx="13" fill="#fff"/><rect x="40" y="106" width="70" height="26" rx="13" fill="#0E5A42"/></svg>
+      <div><h3>สรุปรายจ่ายจากสลิป</h3><p>อ่านยอดอัตโนมัติ กันสลิปซ้ำ</p></div></div>
+    <div class="card feat">
+      <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" style="width:100%;height:130px;display:block"><rect width="400" height="150" fill="#F4F0FA"/><rect x="160" y="64" width="80" height="62" rx="12" fill="#0E5A42"/><path d="M175 64v-14a25 25 0 0 1 50 0v14" stroke="#0E5A42" stroke-width="10" fill="none"/><circle cx="200" cy="92" r="8" fill="#FFFDF9"/><rect x="195" y="94" width="10" height="18" rx="4" fill="#FFFDF9"/></svg>
+      <div><h3>ตู้นิรภัยล็อก PIN</h3><p>เก็บรหัส Wi-Fi และเลขบัญชีส่วนตัว</p></div></div>
+    <div class="card feat">
+      <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" style="width:100%;height:130px;display:block"><rect width="400" height="150" fill="#FDF3E1"/><rect x="150" y="12" width="100" height="126" rx="14" fill="#16211D"/><rect x="158" y="22" width="84" height="106" rx="8" fill="#0E5A42"/><rect x="168" y="38" width="64" height="10" rx="5" fill="#FFFDF9"/><rect x="168" y="60" width="44" height="8" rx="4" fill="#E59A2B"/><rect x="168" y="78" width="54" height="8" rx="4" fill="#ffffff88"/><rect x="168" y="96" width="34" height="8" rx="4" fill="#ffffff88"/></svg>
+      <div><h3>แชร์สรุป &amp; ชวนเพื่อน</h3><p>รับโควตาและสิทธิ์ Pro พิเศษทั้งคู่</p></div></div>
+  </div>
+</div></section>
 
-        <article class="card">
-          <div class="feat-icon">🔐</div>
-          <h3>ตู้นิรภัย Privacy Vault</h3>
-          <p>เก็บรหัส Wi-Fi เลขบัญชี และเอกสารสำคัญ เข้ารหัส AES-256-GCM ล็อกด้วย PIN และไม่แสดงรหัสผ่านดิบในแชต</p>
-          <a class="card-link" href="user/line-app/index.html#vault">เปิดตู้นิรภัย PIN →</a>
-        </article>
+<section id="trust" style="padding-top:1rem"><div class="wrap">
+  <div class="trust">
+    <h2>ปลอดภัยตาม PDPA</h2>
+    <ul><li>ไม่เทรน AI</li><li>ลบรูปทันทีได้</li><li>ล็อกด้วย PIN (AES-256-GCM)</li><li>ลบข้อมูลได้เองทุกเมื่อ</li></ul>
+    <p id="trustMeta" style="margin:0 0 1.2rem;font-size:.92rem;opacity:.92">จัดเก็บบน Supabase (PostgreSQL + Private Storage Bucket: jamwaihai-media) · ติดต่อ DPO: privacy@jamwaihai.in.th</p>
+    <a class="btn lg" href="user/web/trust.html#pdpa-rights">อ่านคู่มือ &amp; PDPA →</a>
+  </div>
+</div></section>
 
-        <article class="card">
-          <div class="feat-icon gold">💸</div>
-          <h3>การ์ดหารบิล + QR พร้อมเพย์</h3>
-          <p>เลือกรายจ่ายจากสลิปแล้วสร้างภาพการ์ดหารบิลพร้อม QR พร้อมเพย์สแกนโอนคืนตามยอดต่อคน แชร์เข้ากลุ่ม LINE ได้เลย</p>
-          <a class="card-link" href="user/line-app/growth.html#split">ลองสร้างการ์ดหารบิล →</a>
-        </article>
+<section id="richmenu" style="padding-top:1rem"><div class="wrap rm-wrap">
+  <h2>เมนูลัดในแชต LINE</h2>
+  <p class="sec-sub">แตะเมนูได้จากหน้าแชต ไม่ต้องจำคำสั่ง</p>
+  <div class="rm" role="navigation" aria-label="ตัวอย่างเมนูลัดใน LINE">
+    <a class="rm-light" href="user/line-app/index.html#board">จดสลิป / รูป</a>
+    <a class="rm-dark" href="user/line-app/index.html#board">บอร์ดความจำ</a>
+    <a class="rm-light" href="user/line-app/index.html#finance">สรุปการเงิน</a>
+    <a class="rm-dark" href="user/line-app/index.html#vault">ตู้นิรภัย PIN</a>
+    <a class="rm-light" href="user/line-app/index.html#share-ref">ชวนเพื่อน<br>+30 วัน</a>
+    <a class="rm-dark rm-avoid-bird" href="user/web/trust.html#help">คู่มือ &amp; PDPA</a>
+  </div>
+</div></section>
 
-        <article class="card">
-          <div class="feat-icon">💻</div>
-          <h3>ดูบนเว็บด้วยรหัสจาก LINE</h3>
-          <p>ตั้งเบอร์หรืออีเมล + รหัสผ่านถาวรในแชต LINE เพื่อล็อกอินเปิดดูบนคอมหรือแท็บเล็ตได้ทุกที่ เข้ารหัสด้วย scrypt</p>
-          <button type="button" class="text-link-btn" id="featureOpenLoginBtn" style="margin-top:0.75rem;display:inline-block;">เข้าสู่ระบบเว็บตอนนี้ →</button>
-        </article>
+<section id="pricing" style="padding-top:1rem"><div class="wrap">
+  <h2>ราคา</h2>
+  <div class="grid g2" style="padding-top:1.4rem">
+    <div class="card price-card"><h3>ฟรี</h3><div class="price num">฿0</div>
+      <p><span id="freeQuotaText">150</span> รายการ/เดือน · บอร์ดและตู้นิรภัยใช้ฟรี</p>
+      <a class="btn lg" style="width:100%;margin-top:1rem" data-oa-link href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">เริ่มใช้ฟรี</a></div>
+    <div class="card price-card pro"><span class="tag">แนะนำ</span><h3>Pro</h3><div class="price num">฿<span id="proPriceText">590</span> <small>/ ปี</small></div>
+      <p>จ่ายครั้งเดียวผ่าน PromptPay · ไม่ตัดอัตโนมัติ · คืนเงินใน 7 วัน</p>
+      <a class="btn p lg" style="width:100%;margin-top:1rem" href="user/line-app/index.html#more">ดูแพ็กเกจในแอป</a></div>
+  </div>
+</div></section>
 
-        <article class="card">
-          <div class="feat-icon gold">✨</div>
-          <h3>การ์ดสรุป IG Story &amp; ชวนเพื่อน</h3>
-          <p>แปลงสรุปรายจ่ายเป็นภาพสวยพร้อมแชร์ IG Story และชวนเพื่อนรับโบนัสสิทธิ์ Pro ฟรี +30 วันทั้งคู่</p>
-          <a class="card-link" href="user/line-app/growth.html#story">เปิด Share Studio →</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- RICH MENU PREVIEW -->
-  <section id="richmenu" class="band tight">
-    <div class="wrap rm-wrap">
-      <h2>เมนูลัดในแชต LINE</h2>
-      <p class="sec-sub">แตะสลับหน้าได้ทันทีจากห้องแชต ไม่ต้องจำคำสั่ง — กดที่ช่องด้านล่างเพื่อลองเปิดแต่ละหน้าได้เลย</p>
-      <div class="rm" role="navigation" aria-label="ตัวอย่างเมนูลัดใน LINE">
-        <a class="rm-light" href="user/line-app/index.html#board">จดสลิป / รูป</a>
-        <a class="rm-dark" href="user/line-app/index.html#board">บอร์ดความจำ</a>
-        <a class="rm-light" href="user/line-app/index.html#finance">สรุปการเงิน</a>
-        <a class="rm-dark" href="user/line-app/index.html#vault">ตู้นิรภัย PIN</a>
-        <a class="rm-light" href="user/line-app/growth.html#split">หารบิล<br />&amp; แชร์</a>
-        <a class="rm-dark rm-avoid-bird" href="user/web/trust.html">คู่มือ &amp; PDPA</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRICING -->
-  <section id="pricing" class="band">
-    <div class="wrap">
-      <h2>ราคาโปร่งใส ไม่มีตัดบัตรอัตโนมัติ</h2>
-      <p class="sec-sub">เริ่มใช้ฟรีได้เลย อัปเกรด Pro เมื่อใช้งานจริงจัง จ่ายครั้งเดียวต่อปีผ่านพร้อมเพย์</p>
-      <div class="grid g2">
-        <div class="card price-card">
-          <h3>แพ็กเกจ Free</h3>
-          <div class="price-amount num">฿0 <small>/ ตลอดชีพ</small></div>
-          <ul class="price-list">
-            <li>วิเคราะห์ด้วย AI ได้ <strong id="freeQuotaText" class="num">150</strong> รายการ / เดือน</li>
-            <li>บอร์ดความจำ 8 หมวด + กระเป๋าเงิน + กันสลิปซ้ำ Mini-QR</li>
-            <li>ตู้นิรภัย Privacy Vault ล็อก PIN เข้ารหัส AES-256-GCM</li>
-            <li>การ์ดหารบิลพร้อม QR พร้อมเพย์ และเข้าดูบนเว็บด้วยรหัส LINE</li>
-          </ul>
-          <a class="btn lg" style="width:100%;" data-oa-link href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">เริ่มใช้ฟรีใน LINE</a>
-        </div>
-
-        <div class="card price-card pro">
-          <span class="pro-ribbon">คุ้มที่สุด · แนะนำ</span>
-          <h3>แพ็กเกจ Pro (รายปี)</h3>
-          <div class="price-amount num">฿<span id="proPriceText">590</span> <small>/ ปี (เฉลี่ย 49 บ./ด.)</small></div>
-          <ul class="price-list">
-            <li>โควตา AI สูงถึง <strong id="proQuotaText" class="num">5,000</strong> รายการ / เดือน (Fair Usage)</li>
-            <li><strong>โอนพร้อมเพย์ครั้งเดียว + ตรวจสลิปโดยทีมงาน</strong> อนุมัติเปิดสิทธิ์ครบ 365 วัน</li>
-            <li><strong>ไม่ผูกบัตรเครดิต · ไม่ตัดเงินอัตโนมัติ</strong> · รับประกันคืนเงินใน 7 วัน</li>
-            <li>การ์ดสรุป IG Story Studio + ค้นหาเชิงลึก + ส่งออกข้อมูล CSV/JSON</li>
-          </ul>
-          <a class="btn p lg" style="width:100%;" href="user/line-app/index.html#more">ดูวิธีอัปเกรด Pro ในแอป →</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PDPA TRUST BANNER -->
-  <section id="trust" class="band tight">
-    <div class="wrap">
-      <div class="trust-box">
-        <h2>ปลอดภัยระดับการเงิน สอดคล้อง พ.ร.บ. PDPA พ.ศ. 2562</h2>
-        <ul class="trust-list">
-          <li>ไม่นำสลิป ข้อความ หรือรหัสผ่านไปเทรน AI (API เชิงพาณิชย์)</li>
-          <li>เลือกเปิดโหมดลบรูปต้นฉบับทันทีหลังแกะข้อมูลเสร็จได้</li>
-          <li>ตู้นิรภัย AES-256-GCM + รหัสเว็บ scrypt ล็อก 15 นาทีเมื่อผิด 5 ครั้ง</li>
-          <li>สั่งลบบัญชีพร้อมไฟล์ทั้งหมดได้เองทุกเมื่อ (Right to Erasure)</li>
-        </ul>
-        <p id="trustMeta" style="margin:0 0 1.25rem;font-size:0.9rem;opacity:0.92;">
-          จัดเก็บบน Supabase (PostgreSQL + Private Storage Bucket: jamwaihai-media) · ติดต่อ DPO: privacy@jamwaihai.in.th
-        </p>
-        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
-          <a class="btn btn-white lg" href="user/web/trust.html#pdpa-rights">อ่านสิทธิ PDPA &amp; นโยบายความเป็นส่วนตัว →</a>
-          <a class="btn lg" style="background:rgba(255,255,255,0.12);color:#FFFFFF;border-color:rgba(255,255,255,0.35);" href="user/web/trust.html#help">คู่มือ &amp; FAQ ทั้งหมด</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section id="faq" class="band">
-    <div class="wrap" style="max-width:48rem;">
-      <h2 style="margin-bottom:1rem;">คำถามที่พบบ่อย</h2>
-      <details class="faq" open>
-        <summary>ต้องโหลดแอปเพิ่มไหม หรือใช้งานบนคอมพิวเตอร์ได้หรือไม่?</summary>
-        <p>ไม่ต้องโหลดแอปเพิ่มครับ ใช้ผ่าน LINE <span data-oa-handle>@jamwaihai</span> ที่มีอยู่แล้วได้เลย และหากต้องการเปิดดูบนคอมหรือเบราว์เซอร์ เพียงพิมพ์ <code>ตั้งรหัสเว็บ เบอร์หรืออีเมล รหัส6ตัว</code> ในแชต LINE แล้วกลับมาล็อกอินที่หน้านี้ได้ทันที</p>
-      </details>
-      <details class="faq">
-        <summary>ข้อมูลสลิปและรหัสผ่านในตู้นิรภัยปลอดภัยตาม PDPA ไหม?</summary>
-        <p id="faqSecurity">เราประมวลผลผ่าน API เชิงพาณิชย์ (OpenRouter / Google Gemini) โดยไม่นำข้อมูลลูกค้าไปเทรน AI จัดเก็บไฟล์ใน Supabase Private Storage (jamwaihai-media) เข้ารหัส Privacy Vault ด้วย AES-256-GCM และคุณสามารถสั่งลบบัญชีพร้อมไฟล์ทั้งหมดได้เองทุกเมื่อ</p>
-      </details>
-      <details class="faq">
-        <summary>แพ็กเกจ Pro 590 บาท/ปี จ่ายอย่างไร และตัดเงินอัตโนมัติไหม?</summary>
-        <p>ไม่มีการผูกบัตรและไม่มีการตัดเงินอัตโนมัติครับ โอนครั้งเดียว 590 บาทผ่าน QR พร้อมเพย์แล้วแนบสลิปในหน้าแอป ทีมงานจะตรวจสอบและอนุมัติเปิดสิทธิ์ Pro 365 วันให้ พร้อมรับประกันคืนเงินใน 7 วันตามเงื่อนไข</p>
-      </details>
-      <details class="faq">
-        <summary>ฟีเจอร์การ์ดหารบิลพร้อม QR พร้อมเพย์ ใช้งานอย่างไร?</summary>
-        <p>กดปุ่ม "หารบิล" จากรายการรายจ่ายในแอป หรือเข้าหน้า <a href="user/line-app/growth.html#split" style="color:var(--brand);font-weight:700;text-decoration:underline;">หารบิล + QR พร้อมเพย์</a> ใส่จำนวนคนและเบอร์พร้อมเพย์ของคุณ ระบบจะสร้างภาพการ์ดหารบิลพร้อม QR ให้เพื่อนสแกนโอนคืนตรงยอดต่อคนทันที</p>
-      </details>
-      <p style="margin-top:1rem;">
-        <a href="user/web/trust.html#help" style="color:var(--brand);font-weight:700;">ดูคู่มือและคำถามที่พบบ่อยทั้งหมด →</a>
-      </p>
-    </div>
-  </section>
+<section id="faq" style="padding-top:1rem"><div class="wrap" style="max-width:46rem">
+  <h2 style="margin-bottom:1rem">คำถามที่พบบ่อย</h2>
+  <details><summary>ต้องโหลดแอปเพิ่มไหม?</summary><p>ไม่ต้อง ใช้ผ่าน LINE ที่มีอยู่แล้ว</p></details>
+  <details><summary>ข้อมูลปลอดภัยไหม?</summary><p id="faqSecurity">ไม่นำไปเทรน AI เก็บไฟล์แบบส่วนตัวบน Supabase (PostgreSQL + Private Storage Bucket: jamwaihai-media) และลบข้อมูลได้เองทุกเมื่อ</p></details>
+  <details><summary>Pro ตัดเงินอัตโนมัติไหม?</summary><p>ไม่ จ่ายครั้งเดียวต่อปี ขอคืนได้ใน 7 วัน</p></details>
+  <details><summary>ใช้ยากไหม?</summary><p>แค่พิมพ์หรือส่งรูปในแชต และขยายตัวอักษรได้ด้วยปุ่ม ก+</p></details>
+  <p style="margin-top:1rem"><a href="user/web/trust.html#help" style="color:var(--brand);font-weight:700">ดูคู่มือ &amp; PDPA ทั้งหมด →</a></p>
+</div></section>
 </main>
 
-<!-- FOOTER (ZERO ADMIN LINKS) -->
-<footer class="site-footer">
-  <div class="wrap ft">
-    <div>
-      <a href="#top" class="logo">
-        <img src="assets/brand/logo-primary.png" alt="จำไว้ให้ AI" style="width:30px;height:30px;" />
-        <span>จำไว้ให้ AI</span>
-      </a>
-      <p style="margin:0.3rem 0 0;font-size:0.82rem;">ผู้ช่วยจดจำ สลิป การเงิน ตู้นิรภัย และหารบิล สอดคล้อง พ.ร.บ. PDPA พ.ศ. 2562</p>
-    </div>
-    <nav aria-label="ลิงก์ส่วนท้าย">
-      <a href="user/line-app/index.html">แอปหลัก</a>
-      <a href="user/line-app/growth.html">หารบิล &amp; IG Story</a>
-      <a href="user/web/trust.html">นโยบาย PDPA &amp; คู่มือ</a>
-      <a data-oa-link href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">LINE <span data-oa-handle>@jamwaihai</span></a>
-    </nav>
-  </div>
-</footer>
+<footer><div class="wrap ft">
+  <a href="#top" class="logo">จำไว้ให้ AI</a>
+  <nav><a href="user/line-app/index.html">หน้าแอป</a><a href="user/web/trust.html">นโยบาย PDPA &amp; คู่มือ</a><a data-oa-link href="https://line.me/R/ti/p/@jamwaihai" target="_blank" rel="noopener">LINE <span data-oa-handle>@jamwaihai</span></a></nav>
+</div></footer>
 
-<!-- WEB LOGIN MODAL -->
-<div class="modal-backdrop" id="webLoginModal" role="dialog" aria-modal="true" aria-labelledby="modalLoginTitle" aria-hidden="true">
-  <div class="modal-dialog">
+<div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle" hidden>
+  <div class="modal-card">
     <div class="modal-head">
-      <div>
-        <h2 id="modalLoginTitle" style="font-size:1.15rem;margin:0;color:var(--brand);">เข้าสู่ระบบด้วยรหัสจาก LINE</h2>
-        <p style="margin:0.15rem 0 0;font-size:0.8rem;color:var(--sub);">เชื่อมต่อข้อมูลบอร์ด การเงิน และตู้นิรภัยจากบัญชี LINE ของคุณ</p>
-      </div>
-      <button type="button" class="modal-close" id="closeLoginModalBtn" aria-label="ปิดหน้าต่างเข้าสู่ระบบ">✕</button>
+      <h3 id="loginModalTitle">เข้าสู่ระบบ</h3>
+      <button type="button" class="modal-close" id="loginCloseBtn" aria-label="ปิดหน้าต่าง">✕</button>
     </div>
 
-    <form id="modalLoginForm" novalidate>
-      <div class="field-grid">
-        <div class="field">
-          <label for="modalLoginId">เบอร์มือถือหรืออีเมลที่ผูกในแชต LINE</label>
-          <input
-            id="modalLoginId"
-            name="identifier"
-            type="text"
-            autocomplete="username"
-            placeholder="08x-xxx-xxxx หรือ name@email.com"
-            required
-          />
-        </div>
-        <div class="field">
-          <label for="modalLoginPass">รหัสผ่าน / PIN ถาวร (6+ ตัว)</label>
-          <div class="input-wrap">
-            <input
-              id="modalLoginPass"
-              name="passcode"
-              type="password"
-              class="has-eye"
-              autocomplete="current-password"
-              minlength="6"
-              placeholder="รหัสผ่าน 6 ตัวขึ้นไป"
-              required
-            />
-            <button type="button" class="eye-btn" data-toggle-pass="modalLoginPass" aria-label="แสดงหรือซ่อนรหัสผ่าน">ดู</button>
-          </div>
-        </div>
+    <div id="loginFormView">
+      <p class="modal-sub">ใช้เบอร์โทรหรืออีเมล และรหัสผ่านที่ตั้งไว้ในแชต LINE (ตั้งรหัสเว็บ)</p>
+      <form id="loginForm" novalidate>
+        <label class="modal-label" for="loginId">เบอร์โทรหรืออีเมล</label>
+        <input class="modal-input" id="loginId" name="identifier" type="text" autocomplete="username" placeholder="เช่น 0812345678 หรือ you@email.com" required />
+        <label class="modal-label" for="loginPass">รหัสผ่าน</label>
+        <input class="modal-input" id="loginPass" name="passcode" type="password" autocomplete="current-password" placeholder="รหัสผ่าน 6 ตัวขึ้นไป" required />
+        <p class="modal-err" id="loginErr" role="alert" hidden></p>
+        <button type="submit" class="btn p" id="loginSubmitBtn" style="width:100%">เข้าสู่ระบบ</button>
+      </form>
+      <div class="modal-demo">
+        <span>บัญชีทดลอง: demo@jamwaihai.in.th / 123456</span>
+        <button type="button" class="link-btn" id="fillDemoBtn">เติมอัตโนมัติ</button>
       </div>
+    </div>
 
-      <div class="line-hint">
-        <span>วิธีตั้งรหัสในแชต LINE <strong data-oa-handle>@jamwaihai</strong>: พิมพ์ <code>ตั้งรหัสเว็บ เบอร์หรืออีเมล รหัส6ตัว</code></span>
+    <div id="loginActiveView" hidden>
+      <p class="modal-sub">เข้าสู่ระบบเรียบร้อยแล้ว</p>
+      <div class="modal-user" id="loginUserLabel">บัญชีของคุณ</div>
+      <div style="display:grid;gap:.6rem">
+        <a class="btn p" href="user/line-app/index.html" style="width:100%">เข้าสู่แอป →</a>
+        <button type="button" class="btn" id="logoutBtn" style="width:100%">ออกจากระบบ</button>
       </div>
-
-      <div class="msg-box" id="modalLoginMsg" role="alert"></div>
-
-      <div class="login-actions">
-        <button type="submit" class="btn p" id="modalLoginSubmit" style="width:100%;">เข้าสู่ระบบ →</button>
-        <button type="button" class="btn" id="modalDemoLoginBtn" style="width:100%;">ลองเข้าสู่ระบบด้วยบัญชีทดลอง</button>
-      </div>
-
-      <div class="login-footer-links">
-        <span id="modalModeNote" style="color:var(--sub);"></span>
-        <button type="button" class="text-link-btn subtle" id="modalConnBtn">ตั้งค่าเชื่อมต่อ API</button>
-      </div>
-    </form>
+    </div>
   </div>
 </div>
 
 <script>
-(function () {
-  'use strict';
+const CFG=window.JAMWAIHAI_CONFIG||{};
+const RT=window.JamwaihaiRuntime||null;
+const R=document.documentElement;
+const K=(CFG.STORAGE_KEYS&&CFG.STORAGE_KEYS.LANDING_PREFS)||'jamwaihai_landing_prefs_v1';
+let U={};
+try{U=JSON.parse(localStorage.getItem(K)||localStorage.getItem('jam_landing_ui')||'{}')||{}}catch(e){}
+const apply=()=>{R.classList.toggle('large',!!U.large);R.classList.toggle('dark',!!U.dark)};
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(U))}catch(e){}};
+document.getElementById('fs').onclick=()=>{U.large=!U.large;sv();apply()};
+document.getElementById('dk').onclick=()=>{U.dark=!U.dark;sv();apply()};
+if(CFG.LINE_OA_URL){document.querySelectorAll('[data-oa-link]').forEach(a=>a.setAttribute('href',CFG.LINE_OA_URL))}
+if(CFG.LINE_OA_HANDLE){document.querySelectorAll('[data-oa-handle]').forEach(el=>el.textContent=CFG.LINE_OA_HANDLE)}
+if(CFG.FREE_QUOTA_LIMIT){const fq=document.getElementById('freeQuotaText');if(fq)fq.textContent=String(CFG.FREE_QUOTA_LIMIT)}
+if(CFG.PRO_PRICE_THB){const pp=document.getElementById('proPriceText');if(pp)pp.textContent=String(CFG.PRO_PRICE_THB)}
+const tm=document.getElementById('trustMeta');
+if(tm&&CFG.STORAGE_BACKEND_NAME&&CFG.DPO_EMAIL){tm.textContent='จัดเก็บบน '+CFG.STORAGE_BACKEND_NAME+' · ติดต่อ DPO: '+CFG.DPO_EMAIL+' · '+(CFG.PDPA_SLA_TEXT||'')}
+const fs=document.getElementById('faqSecurity');
+if(fs&&CFG.STORAGE_BACKEND_NAME){fs.textContent='ไม่นำไปเทรน AI เก็บไฟล์แบบส่วนตัวบน '+CFG.STORAGE_BACKEND_NAME+' และลบข้อมูลได้เองทุกเมื่อ'}
+apply();
 
-  var CFG = window.JAMWAIHAI_CONFIG || {};
-  var RT = window.JamwaihaiRuntime || null;
-  var R = document.documentElement;
-  var PREF_KEY = (CFG.STORAGE_KEYS && CFG.STORAGE_KEYS.LANDING_PREFS) || 'jamwaihai_landing_prefs_v1';
+/* Minimal login modal wiring */
+const loginBtn=document.getElementById('loginBtn');
+const loginModal=document.getElementById('loginModal');
+const loginCloseBtn=document.getElementById('loginCloseBtn');
+const loginFormView=document.getElementById('loginFormView');
+const loginActiveView=document.getElementById('loginActiveView');
+const loginForm=document.getElementById('loginForm');
+const loginId=document.getElementById('loginId');
+const loginPass=document.getElementById('loginPass');
+const loginErr=document.getElementById('loginErr');
+const loginSubmitBtn=document.getElementById('loginSubmitBtn');
+const loginUserLabel=document.getElementById('loginUserLabel');
+const fillDemoBtn=document.getElementById('fillDemoBtn');
+const logoutBtn=document.getElementById('logoutBtn');
 
-  /* ===== 1. Font Size & Dark Mode Preferences ===== */
-  var uiPrefs = {};
-  try {
-    uiPrefs = JSON.parse(localStorage.getItem(PREF_KEY) || localStorage.getItem('jam_landing_ui') || '{}') || {};
-  } catch (_e) {
-    uiPrefs = {};
+const getSession=()=>{
+  if(RT&&typeof RT.getWebSession==='function'){try{return RT.getWebSession()}catch(e){}}
+  return null;
+};
+const syncAuthUi=()=>{
+  const s=getSession();
+  if(s){
+    loginBtn.textContent='บัญชีของฉัน';
+    loginFormView.hidden=true;
+    loginActiveView.hidden=false;
+    const label=(s.user&&(s.user.webLoginId||s.user.displayName))||'บัญชีของคุณ';
+    loginUserLabel.textContent=label;
+  }else{
+    loginBtn.textContent='เข้าสู่ระบบ';
+    loginFormView.hidden=false;
+    loginActiveView.hidden=true;
   }
-  function applyPrefs() {
-    R.classList.toggle('large', Boolean(uiPrefs.large));
-    R.classList.toggle('dark', Boolean(uiPrefs.dark));
-  }
-  function savePrefs() {
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(uiPrefs)); } catch (_e) {}
-  }
-  document.getElementById('fs').addEventListener('click', function () {
-    uiPrefs.large = !uiPrefs.large;
-    savePrefs();
-    applyPrefs();
-  });
-  document.getElementById('dk').addEventListener('click', function () {
-    uiPrefs.dark = !uiPrefs.dark;
-    savePrefs();
-    applyPrefs();
-  });
-  applyPrefs();
+};
+const setErr=(msg)=>{
+  if(!msg){loginErr.hidden=true;loginErr.textContent='';return}
+  loginErr.textContent=msg;
+  loginErr.hidden=false;
+};
+const openLoginModal=()=>{
+  setErr('');
+  syncAuthUi();
+  loginModal.hidden=false;
+  if(!loginFormView.hidden)loginId.focus();
+};
+const closeLoginModal=()=>{
+  loginModal.hidden=true;
+  setErr('');
+};
 
-  /* ===== 2. Public Config Hydration ===== */
-  function applyPublicConfig(pub) {
-    if (!pub) return;
-    if (pub.lineOaUrl) {
-      document.querySelectorAll('[data-oa-link]').forEach(function (a) {
-        a.setAttribute('href', pub.lineOaUrl);
-      });
-    }
-    if (pub.lineOaHandle) {
-      document.querySelectorAll('[data-oa-handle]').forEach(function (el) {
-        el.textContent = pub.lineOaHandle;
-      });
-    }
-    var fq = document.getElementById('freeQuotaText');
-    if (fq && pub.freeQuotaLimit) fq.textContent = Number(pub.freeQuotaLimit).toLocaleString('th-TH');
-    var pq = document.getElementById('proQuotaText');
-    if (pq && pub.proQuotaLimit) pq.textContent = Number(pub.proQuotaLimit).toLocaleString('th-TH');
-    var pp = document.getElementById('proPriceText');
-    if (pp && pub.proPriceThb) pp.textContent = Number(pub.proPriceThb).toLocaleString('th-TH');
+loginBtn.addEventListener('click',openLoginModal);
+loginCloseBtn.addEventListener('click',closeLoginModal);
+loginModal.addEventListener('click',(e)=>{if(e.target===loginModal)closeLoginModal()});
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&!loginModal.hidden)closeLoginModal()});
 
-    var tm = document.getElementById('trustMeta');
-    if (tm) {
-      var backendName = CFG.STORAGE_BACKEND_NAME || 'Supabase (PostgreSQL + Private Storage Bucket: jamwaihai-media)';
-      var dpo = pub.dpoEmail || CFG.DPO_EMAIL || 'privacy@jamwaihai.in.th';
-      tm.textContent = 'จัดเก็บบน ' + backendName + ' · ติดต่อ DPO: ' + dpo + ' · ' + (CFG.PDPA_SLA_TEXT || '');
-    }
-  }
+fillDemoBtn.addEventListener('click',()=>{
+  const demo=CFG.DEMO_WEB_LOGIN||{identifier:'demo@jamwaihai.in.th',passcode:'123456'};
+  loginId.value=demo.identifier;
+  loginPass.value=demo.passcode;
+  setErr('');
+});
 
-  async function hydrateConfig() {
-    if (RT && typeof RT.loadPublicConfig === 'function') {
-      var pub = await RT.loadPublicConfig();
-      applyPublicConfig(pub);
-    } else {
-      applyPublicConfig({
-        lineOaUrl: CFG.LINE_OA_URL,
-        lineOaHandle: CFG.LINE_OA_HANDLE,
-        freeQuotaLimit: CFG.FREE_QUOTA_LIMIT || 150,
-        proQuotaLimit: CFG.PRO_QUOTA_LIMIT || 5000,
-        proPriceThb: CFG.PRO_PRICE_THB || 590,
-        dpoEmail: CFG.DPO_EMAIL,
-      });
-    }
-  }
+logoutBtn.addEventListener('click',()=>{
+  if(RT&&typeof RT.clearWebSession==='function'){try{RT.clearWebSession()}catch(e){}}
+  syncAuthUi();
+  loginId.focus();
+});
 
-  /* ===== 3. Web Login Card + Modal State ===== */
-  var modalEl = document.getElementById('webLoginModal');
-  var openModalBtn = document.getElementById('openLoginModalBtn');
-  var closeModalBtn = document.getElementById('closeLoginModalBtn');
-  var featureOpenLoginBtn = document.getElementById('featureOpenLoginBtn');
-
-  function openLoginModal() {
-    modalEl.classList.add('open');
-    modalEl.setAttribute('aria-hidden', 'false');
-    var idInput = document.getElementById('modalLoginId');
-    if (idInput) setTimeout(function () { idInput.focus(); }, 40);
-  }
-  function closeLoginModal() {
-    modalEl.classList.remove('open');
-    modalEl.setAttribute('aria-hidden', 'true');
-  }
-  openModalBtn.addEventListener('click', function () {
-    var session = RT && typeof RT.getWebSession === 'function' ? RT.getWebSession() : null;
-    if (session) {
-      window.location.href = 'user/line-app/index.html';
+loginForm.addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  setErr('');
+  const identifier=loginId.value.trim();
+  const passcode=loginPass.value.trim();
+  if(!identifier||!passcode){setErr('กรุณากรอกเบอร์โทรหรืออีเมล และรหัสผ่านให้ครบ');return}
+  if(!RT||typeof RT.webLogin!=='function'){setErr('ระบบเข้าสู่ระบบยังไม่พร้อมใช้งาน');return}
+  loginSubmitBtn.disabled=true;
+  loginSubmitBtn.textContent='กำลังตรวจสอบ...';
+  try{
+    const res=await RT.webLogin({identifier,passcode});
+    if(res&&res.ok){
+      window.location.href='user/line-app/index.html';
       return;
     }
-    openLoginModal();
-  });
-  featureOpenLoginBtn.addEventListener('click', openLoginModal);
-  closeModalBtn.addEventListener('click', closeLoginModal);
-  modalEl.addEventListener('click', function (ev) {
-    if (ev.target === modalEl) closeLoginModal();
-  });
-  window.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && modalEl.classList.contains('open')) closeLoginModal();
-  });
-
-  document.querySelectorAll('[data-toggle-pass]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var target = document.getElementById(btn.getAttribute('data-toggle-pass'));
-      if (!target) return;
-      var show = target.type === 'password';
-      target.type = show ? 'text' : 'password';
-      btn.textContent = show ? 'ซ่อน' : 'ดู';
-    });
-  });
-
-  document.querySelectorAll('[data-copy-cmd]').forEach(function (btn) {
-    btn.addEventListener('click', async function () {
-      var text = btn.getAttribute('data-copy-cmd') || '';
-      var ok = RT ? await RT.safeCopyText(text) : false;
-      var orig = btn.textContent;
-      btn.textContent = ok ? 'คัดลอกแล้ว ✓' : 'คัดลอกไม่สำเร็จ';
-      setTimeout(function () { btn.textContent = orig; }, 1800);
-    });
-  });
-
-  function syncLoginUiMode() {
-    var isDemo = RT ? RT.isDemoMode() : true;
-    var session = RT && typeof RT.getWebSession === 'function' ? RT.getWebSession() : null;
-    var modeChip = document.getElementById('heroModeChip');
-    var demoBtn = document.getElementById('heroDemoLoginBtn');
-    var modalDemoBtn = document.getElementById('modalDemoLoginBtn');
-    var demoHint = document.getElementById('heroDemoHint');
-    var modalNote = document.getElementById('modalModeNote');
-    var activeBox = document.getElementById('heroSessionActive');
-    var formBox = document.getElementById('heroLoginForm');
-
-    if (modeChip) {
-      if (isDemo) {
-        modeChip.textContent = 'โหมดทดลอง (Demo)';
-        modeChip.className = 'mode-chip demo';
-      } else {
-        modeChip.textContent = 'เชื่อมต่อ API จริง';
-        modeChip.className = 'mode-chip';
-      }
-    }
-    if (demoBtn) demoBtn.style.display = isDemo ? '' : 'none';
-    if (modalDemoBtn) modalDemoBtn.style.display = isDemo ? '' : 'none';
-    if (demoHint) {
-      demoHint.innerHTML = isDemo
-        ? 'บัญชีทดลอง: <code style="font-size:0.78rem;">demo@jamwaihai.in.th</code> / <code style="font-size:0.78rem;">123456</code>'
-        : 'กำลังเชื่อมต่อกับเซิร์ฟเวอร์จริง (' + (RT ? RT.escapeHtml(RT.getApiBaseUrl()) : '') + ')';
-    }
-    if (modalNote) {
-      modalNote.textContent = isDemo
-        ? 'โหมดทดลอง: demo@jamwaihai.in.th / 123456'
-        : 'โหมดเชื่อมต่อ API จริง';
-    }
-
-    if (session) {
-      var userLabel = (session.user && (session.user.webLoginId || session.user.displayName)) || 'บัญชีของคุณ';
-      activeBox.style.display = 'block';
-      formBox.style.display = 'none';
-      document.getElementById('heroSessionUser').textContent = userLabel;
-      document.getElementById('heroSessionModeLabel').textContent = session.mode === 'live' ? 'เชื่อมต่อจริง' : 'โหมดทดลอง';
-      openModalBtn.textContent = 'เข้าสู่แอปต่อ →';
-    } else {
-      activeBox.style.display = 'none';
-      formBox.style.display = 'block';
-      openModalBtn.textContent = 'เข้าสู่ระบบเว็บ';
-    }
+    setErr((res&&res.error)||'เบอร์โทร/อีเมล หรือรหัสผ่านไม่ถูกต้อง');
+  }catch(err){
+    setErr((err&&err.message)||'ไม่สามารถเข้าสู่ระบบได้ในขณะนี้');
+  }finally{
+    loginSubmitBtn.disabled=false;
+    loginSubmitBtn.textContent='เข้าสู่ระบบ';
   }
+});
 
-  function showFormMsg(el, ok, text) {
-    if (!el) return;
-    el.textContent = text;
-    el.className = 'msg-box show ' + (ok ? 'ok' : 'err');
-  }
-
-  async function submitWebLogin(idInput, passInput, msgEl, submitBtn) {
-    var identifier = (idInput.value || '').trim();
-    var passcode = (passInput.value || '').trim();
-    if (!identifier || !passcode) {
-      showFormMsg(msgEl, false, 'กรุณากรอกเบอร์มือถือ/อีเมล และรหัสผ่านให้ครบถ้วน');
-      return;
-    }
-    var origText = submitBtn.textContent;
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'กำลังตรวจสอบ...';
-    try {
-      var res = RT
-        ? await RT.webLogin({ identifier: identifier, passcode: passcode })
-        : { ok: false, error: 'ไม่พบสคริปต์ config.js' };
-      if (res && res.ok) {
-        showFormMsg(msgEl, true, 'เข้าสู่ระบบสำเร็จ! กำลังเปิดหน้าแอปจำไว้ให้ AI...');
-        syncLoginUiMode();
-        setTimeout(function () {
-          window.location.href = 'user/line-app/index.html';
-        }, 380);
-      } else {
-        showFormMsg(msgEl, false, (res && res.error) || 'เบอร์/อีเมล หรือรหัสผ่านไม่ถูกต้อง');
-      }
-    } catch (err) {
-      showFormMsg(msgEl, false, (err && err.message) || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = origText;
-    }
-  }
-
-  document.getElementById('heroLoginForm').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    submitWebLogin(
-      document.getElementById('heroLoginId'),
-      document.getElementById('heroLoginPass'),
-      document.getElementById('heroLoginMsg'),
-      document.getElementById('heroLoginSubmit')
-    );
-  });
-
-  document.getElementById('modalLoginForm').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    submitWebLogin(
-      document.getElementById('modalLoginId'),
-      document.getElementById('modalLoginPass'),
-      document.getElementById('modalLoginMsg'),
-      document.getElementById('modalLoginSubmit')
-    );
-  });
-
-  function triggerDemoLogin(idEl, passEl, msgEl, btnEl) {
-    var demoCred = CFG.DEMO_WEB_LOGIN || { identifier: 'demo@jamwaihai.in.th', passcode: '123456' };
-    idEl.value = demoCred.identifier;
-    passEl.value = demoCred.passcode;
-    submitWebLogin(idEl, passEl, msgEl, btnEl);
-  }
-
-  document.getElementById('heroDemoLoginBtn').addEventListener('click', function () {
-    triggerDemoLogin(
-      document.getElementById('heroLoginId'),
-      document.getElementById('heroLoginPass'),
-      document.getElementById('heroLoginMsg'),
-      document.getElementById('heroLoginSubmit')
-    );
-  });
-  document.getElementById('modalDemoLoginBtn').addEventListener('click', function () {
-    triggerDemoLogin(
-      document.getElementById('modalLoginId'),
-      document.getElementById('modalLoginPass'),
-      document.getElementById('modalLoginMsg'),
-      document.getElementById('modalLoginSubmit')
-    );
-  });
-
-  document.getElementById('heroLogoutBtn').addEventListener('click', function () {
-    if (RT && typeof RT.clearWebSession === 'function') RT.clearWebSession();
-    syncLoginUiMode();
-  });
-
-  function openApiSettings() {
-    if (!RT || typeof RT.openConnectionModal !== 'function') return;
-    RT.openConnectionModal({
-      onSaved: function () {
-        syncLoginUiMode();
-        hydrateConfig();
-      },
-    });
-  }
-  document.getElementById('heroConnBtn').addEventListener('click', openApiSettings);
-  document.getElementById('modalConnBtn').addEventListener('click', function () {
-    closeLoginModal();
-    openApiSettings();
-  });
-
-  /* ===== 4. Interactive LINE Chat Demo ===== */
-  var chatFeed = document.getElementById('chatMessages');
-  var chatInput = document.getElementById('chatInput');
-  var chatForm = document.getElementById('chatDemoForm');
-  var esc = function (s) { return RT ? RT.escapeHtml(s) : String(s || ''); };
-
-  function appendUserBubble(text) {
-    var div = document.createElement('div');
-    div.className = 'bubble me';
-    div.textContent = text;
-    chatFeed.appendChild(div);
-    chatFeed.scrollTop = chatFeed.scrollHeight;
-  }
-
-  function appendAiBubble(opts) {
-    var div = document.createElement('div');
-    div.className = 'bubble ai';
-    var tagCls = opts.tagClass ? ' ' + opts.tagClass : '';
-    var html =
-      '<span class="ai-tag' + tagCls + '">' + esc(opts.tag) + '</span><br />' +
-      '<strong>' + esc(opts.title) + '</strong><br />' +
-      '<span>' + esc(opts.body) + '</span>';
-    if (opts.meta) {
-      html += '<span class="ai-meta">' + esc(opts.meta) + '</span>';
-    }
-    if (opts.linkHref && opts.linkLabel) {
-      html += '<a class="ai-cta" href="' + esc(opts.linkHref) + '">' + esc(opts.linkLabel) + '</a>';
-    }
-    div.innerHTML = html;
-    chatFeed.appendChild(div);
-    chatFeed.scrollTop = chatFeed.scrollHeight;
-  }
-
-  function classifyDemoMessage(rawText) {
-    var t = String(rawText || '').trim();
-    var low = t.toLowerCase();
-
-    if (/ตั้งรหัสเว็บ|เปลี่ยนรหัสเว็บ/.test(t)) {
-      return {
-        tag: 'เข้าสู่ระบบเว็บ · scrypt',
-        tagClass: 'blue',
-        title: 'ผูกบัญชีเข้าดูบนเว็บเรียบร้อยแล้ว!',
-        body: 'บันทึกเบอร์/อีเมลและเข้ารหัสรหัสผ่านแบบทางเดียว (scrypt) แล้ว สามารถล็อกอินบนหน้าเว็บได้เลย',
-        meta: 'ป้องกันเดารหัส: ล็อก 15 นาทีเมื่อกรอกผิด 5 ครั้ง · พิมพ์ "ลบรหัสเว็บ" ได้ทุกเมื่อ',
-        linkHref: '#heroLoginCard',
-        linkLabel: 'ลองล็อกอินที่หน้าเว็บ',
-      };
-    }
-
-    if (/รหัส|wi-?fi|พาส|password|pin|เลขบัญชี|บัตรประชาชน|บัตรเครดิต/.test(low)) {
-      return {
-        tag: 'Privacy Vault · AES-256-GCM',
-        tagClass: 'vault',
-        title: 'ตรวจพบข้อมูลลับ — ย้ายเข้าตู้นิรภัยแล้ว',
-        body: 'ระบบเข้ารหัสเก็บใน Privacy Vault และไม่แสดงรหัสผ่านดิบในแชต LINE เพื่อความปลอดภัย',
-        meta: 'ไม่สร้าง Vector Embedding · ไม่นำไปเทรน AI · ปลดล็อกด้วย PIN ในแอป',
-        linkHref: 'user/line-app/index.html#vault',
-        linkLabel: 'เปิดตู้นิรภัย PIN →',
-      };
-    }
-
-    if (/สรุป|เดือนนี้|ยอดคงเหลือ|รายจ่ายทั้งหมด/.test(t)) {
-      return {
-        tag: 'สรุป SQL แม่นยำ · เขตเวลาไทย',
-        tagClass: 'gold',
-        title: 'ภาพรวมเดือนนี้: จ่ายแล้ว ฿9,420.00',
-        body: 'รายรับ ฿35,000 · คงเหลือ ฿25,580 · หมวดสูงสุด: ค่าอาหาร (฿3,890) และค่าบิล (฿2,380)',
-        meta: 'คำนวณด้วย SQL NUMERIC(12,2) ไม่ให้ AI เดายอด',
-        linkHref: 'user/line-app/index.html#finance',
-        linkLabel: 'ดูกราฟการเงิน D3 →',
-      };
-    }
-
-    if (/หารบิล|แบ่งเงิน|หารค่า/.test(t)) {
-      return {
-        tag: 'การ์ดหารบิล + QR พร้อมเพย์',
-        tagClass: 'gold',
-        title: 'พร้อมสร้างการ์ดหารบิลส่งเข้ากลุ่มเพื่อน',
-        body: 'ระบุจำนวนคนและเบอร์พร้อมเพย์ของคุณ ระบบสร้างภาพการ์ดพร้อม QR สแกนโอนคืนตรงยอดต่อคนทันที',
-        meta: 'รองรับพร้อมเพย์เบอร์มือถือ 10 หลัก และเลขบัตร 13 หลัก',
-        linkHref: 'user/line-app/growth.html#split',
-        linkLabel: 'สร้างการ์ดหารบิล →',
-      };
-    }
-
-    var amtMatch = t.replace(/,/g, '').match(/(\d+(?:\.\d{1,2})?)/);
-    if (amtMatch && /สลิป|บาท|฿|ค่า|กาแฟ|ข้าว|อาหาร|โอน|ซื้อ|จ่าย|บิล|grab|หมูกระทะ|ชาบู/.test(low)) {
-      var amt = Number(amtMatch[1]);
-      var formatted = Number.isFinite(amt) ? '฿' + amt.toLocaleString('th-TH', { minimumFractionDigits: amt % 1 ? 2 : 0 }) : '';
-      var subCat = /ไฟ|น้ำ|เน็ต|หอ|บิล/.test(t)
-        ? 'ค่าบิล/สาธารณูปโภค'
-        : /กาแฟ|ข้าว|อาหาร|หมูกระทะ|ชาบู/.test(t)
-          ? 'อาหารและเครื่องดื่ม'
-          : 'รายจ่ายทั่วไป';
-      return {
-        tag: 'การเงิน/สลิป · หักยอดแล้ว',
-        title: 'บันทึกรายจ่าย ' + formatted + ' สำเร็จ',
-        body: 'หมวดหมู่: ' + subCat + ' · ตรวจ Mini-QR แล้วไม่พบสลิปซ้ำ และอัปเดตยอดกระเป๋าหลักเรียบร้อย',
-        meta: 'ต้องการให้เพื่อนช่วยหารยอดนี้ กดสร้างการ์ดหารบิลได้ทันที',
-        linkHref: 'user/line-app/growth.html?amount=' + encodeURIComponent(String(amt)) + '&title=' + encodeURIComponent(t.slice(0, 40)) + '#split',
-        linkLabel: 'หารบิลยอดนี้ →',
-      };
-    }
-
-    if (/นัด|พรุ่งนี้|ประชุม|หมอ|เตือน/.test(t)) {
-      return {
-        tag: 'นัดหมาย/กำหนดการ',
-        tagClass: 'blue',
-        title: 'จดนัดหมายลงบอร์ดเรียบร้อย',
-        body: 'บันทึก "' + t.slice(0, 60) + '" ลงหมวดนัดหมายแล้ว ค้นหาหรือปักหมุดบนหน้าบอร์ดได้ทันที',
-        meta: 'หมวด: นัดหมาย (Appointment)',
-        linkHref: 'user/line-app/index.html#board',
-        linkLabel: 'ดูบนบอร์ดความจำ →',
-      };
-    }
-
-    if (/คูปอง|ส่วนลด|โค้ด|โปร/.test(t)) {
-      return {
-        tag: 'คูปอง & ส่วนลด',
-        tagClass: 'gold',
-        title: 'เก็บคูปองเข้าหมวดคูปองแล้ว',
-        body: 'บันทึก "' + t.slice(0, 60) + '" พร้อมแท็กค้นหา หยิบใช้หน้าร้านได้ทันทีไม่จมหายในแชต',
-        meta: 'หมวด: คูปอง (Coupon)',
-        linkHref: 'user/line-app/index.html#board',
-        linkLabel: 'เปิดดูคูปอง →',
-      };
-    }
-
-    return {
-      tag: 'บอร์ดความจำ · โน้ต/ความรู้',
-      title: 'จำไว้ให้เรียบร้อยแล้ว!',
-      body: 'จัดเก็บ "' + t.slice(0, 64) + '" ลงบอร์ดความจำและติดแท็กค้นหาภาษาคนให้อัตโนมัติ',
-      meta: 'พิมพ์ค้นหาเมื่อไรก็เจอ หรือเปิดดูทั้งหมดในหน้าแอป',
-      linkHref: 'user/line-app/index.html#board',
-      linkLabel: 'เปิดบอร์ดความจำ →',
-    };
-  }
-
-  function handleDemoSend(text) {
-    var clean = String(text || '').trim();
-    if (!clean) return;
-    appendUserBubble(clean);
-    var reply = classifyDemoMessage(clean);
-    setTimeout(function () {
-      appendAiBubble(reply);
-    }, 180);
-  }
-
-  function resetDemoChat() {
-    chatFeed.innerHTML = '';
-    appendUserBubble('ส่งสลิปค่าไฟ กฟน. ฿1,180');
-    appendAiBubble({
-      tag: 'การเงิน/สลิป · กันสลิปซ้ำแล้ว',
-      title: 'บันทึกค่าไฟ ฿1,180 เรียบร้อย',
-      body: 'หมวดบิล/สาธารณูปโภค · หักจากกระเป๋าหลักแล้ว ลองกดปุ่มด้านล่างหรือพิมพ์ข้อความของคุณเองได้เลยครับ',
-      meta: 'AI Router: OpenRouter (Qwen Vision / DeepSeek)',
-    });
-  }
-
-  document.querySelectorAll('[data-demo-msg]').forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      handleDemoSend(chip.getAttribute('data-demo-msg'));
-    });
-  });
-
-  chatForm.addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var val = chatInput.value.trim();
-    if (!val) return;
-    chatInput.value = '';
-    handleDemoSend(val);
-  });
-
-  document.getElementById('chatResetBtn').addEventListener('click', resetDemoChat);
-
-  resetDemoChat();
-  syncLoginUiMode();
-  hydrateConfig();
-})();
+syncAuthUi();
 </script>
 </body>
 </html>
